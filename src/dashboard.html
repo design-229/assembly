@@ -105,7 +105,6 @@
   .agent-row:hover { background: var(--panel2); }
   .agent-row .nm { font-weight: 600; font-size: 13px; } .agent-row .st { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .agent-row .ct { color: var(--faint); font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; }
-  #floor svg { display: block; width: 100%; height: auto; }
   .f-top { fill: var(--m-top); } .f-left { fill: var(--m-left); } .f-right { fill: var(--m-right); }
   .st-g { cursor: pointer; }
   .st-g polygon { stroke: var(--m-edge); stroke-width: .8; stroke-linejoin: round; transition: fill .4s; }
@@ -133,14 +132,34 @@
   .bubble { font-size: 14px; text-anchor: middle; pointer-events: none; }
   .core-ring { fill: none; stroke: var(--gold); stroke-width: 2; opacity: .5; }
   .running .core-ring { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); animation: pulse 2s infinite; }
-  .floor-head { display: flex; align-items: baseline; gap: 10px; padding: 13px 16px 0; flex-wrap: wrap; }
-  .floor-head .hint { margin-left: auto; color: var(--muted); font-size: 12.5px; }
-  #floorPanel:fullscreen, #floorPanel.fs { background: var(--bg); border: 0; border-radius: 0; display: flex; flex-direction: column; padding: 8px 16px 16px; }
-  #floorPanel:fullscreen #floor, #floorPanel.fs #floor { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-  #floorPanel:fullscreen #floor > div, #floorPanel.fs #floor > div { width: 100%; height: 100%; display: flex; justify-content: center; }
-  #floorPanel:fullscreen #floor svg, #floorPanel.fs #floor svg { width: 100%; height: 100%; }
-  #floorPanel.fs { position: fixed; inset: 0; z-index: 50; }
-  #floorPanel:fullscreen .floor-head h2, #floorPanel.fs .floor-head h2 { font-size: 15px !important; }
+  .grid2m { display: block; } .grid2m > .col { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 14px; align-items: start; }
+  #floorPanel { position: relative; padding: 0; overflow: hidden; border-radius: 14px; height: calc(100vh - var(--toph, 60px) - 30px); min-height: 560px; background: radial-gradient(ellipse at 50% 38%, #0f1d3a 0%, #070b16 72%); }
+  [data-theme="light"] #floorPanel { background: var(--floor); }
+  #floorPanel:fullscreen, #floorPanel.fs { height: 100vh; border-radius: 0; border: 0; } #floorPanel.fs { position: fixed; inset: 0; z-index: 50; }
+  #floor { position: absolute; inset: 0; }
+  .hud { position: absolute; z-index: 4; background: color-mix(in srgb, var(--panel) 80%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid color-mix(in srgb, var(--blue) 38%, var(--line2)); border-radius: 12px; padding: 10px 12px; box-shadow: 0 0 20px color-mix(in srgb, var(--blue) 12%, transparent); }
+  .hud h3 { margin: 0 0 7px; font-size: 10.5px; letter-spacing: .15em; color: var(--blue); font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 600; }
+  .hud-title { top: 12px; left: 12px; width: 250px; } .hud-brand { font-size: 21px; font-weight: 800; letter-spacing: .12em; line-height: 1.1; }
+  .hud-pipe { top: 12px; left: 274px; right: 246px; display: flex; flex-direction: column; } .hud-pipe .stages { display: flex; align-items: stretch; gap: 3px; overflow-x: auto; padding-bottom: 2px; }
+  .pst { flex: 1 1 0; min-width: 52px; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 9px; border: 1px solid var(--line2); text-align: center; font-size: 11px; line-height: 1.2; color: var(--faint); background: color-mix(in srgb, var(--bg2) 60%, transparent); }
+  .pst b { font-size: 11.5px; color: var(--muted); font-weight: 600; } .pst i { font-style: normal; font-size: 10px; }
+  .pst.done { border-color: color-mix(in srgb, var(--green) 55%, transparent); } .pst.done b { color: var(--text); } .pst.done i { color: var(--green); }
+  .pst.on { border-color: var(--gold); box-shadow: 0 0 12px var(--glow); animation: pulse 2s infinite; } .pst.on b { color: var(--gold2); } .pst.on i { color: var(--gold2); }
+  .pst.fail { border-color: var(--red); } .pst.fail i { color: var(--red); } .pst.skip { opacity: .55; }
+  .pst-arrow { align-self: center; color: var(--faint); font-size: 14px; }
+  .hud-metrics { top: 12px; right: 12px; width: 222px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; } .hud-metrics h3 { grid-column: 1 / -1; margin: 0; }
+  .hud-metrics .k { font-size: 10px; color: var(--muted); letter-spacing: .04em; } .hud-metrics .v { font-size: 16px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .hud-agents { top: 150px; left: 12px; width: 224px; max-height: calc(100% - 240px); overflow-y: auto; padding-bottom: 6px; }
+  .hud-agents .ar { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 8px; cursor: pointer; } .hud-agents .ar:hover { background: var(--panel2); }
+  .hud-agents .ar b { font-size: 12.5px; font-weight: 600; display: block; } .hud-agents .ar small { font-size: 10.5px; color: var(--faint); } .hud-agents .ar em { font-style: normal; font-size: 10.5px; color: var(--faint); }
+  .hud-agents .ar.on em { color: var(--gold2); }
+  .hud-depts { bottom: 12px; left: 12px; right: 430px; } .hud-depts .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .dchip { border: 1px solid var(--line2); border-radius: 99px; padding: 3px 10px; font-size: 11px; background: color-mix(in srgb, var(--bg2) 65%, transparent); cursor: pointer; white-space: nowrap; } .dchip:hover { border-color: var(--gold); } .dchip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; } .dchip b { color: var(--muted); font-weight: 600; margin-left: 5px; }
+  .hud-out { bottom: 12px; right: 12px; width: 404px; } .hud-out .kv2 { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12px; } .hud-out .row { margin-top: 8px; }
+  .hud-ctl { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; gap: 5px; }
+  .hud-ctl button { width: 34px; padding: 6px 0; text-align: center; background: color-mix(in srgb, var(--panel) 80%, transparent); backdrop-filter: blur(8px); }
+  @media (max-width: 1180px) { .hud-pipe { left: 12px; right: 12px; top: 112px; } .hud-title { width: auto; right: 246px; } .hud-agents { top: 190px; max-height: calc(100% - 290px); width: 190px; } .hud-depts { right: 12px; bottom: 150px; } .hud-out { width: auto; left: 12px; } }
+  @media (max-width: 760px) { .hud-metrics, .hud-agents, .hud-depts { display: none; } .hud-title { right: 12px; } .hud-pipe { top: 78px; } }
   .tl { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 4px 4px 0; }
   .tl::before { content: ''; position: absolute; left: 4%; right: 4%; top: 37px; height: 1px; background: var(--line2); }
   .tl .ev { text-align: center; min-width: 0; }
@@ -198,10 +217,9 @@
   .chip2.seat { border-color: var(--gold); color: var(--text); background: color-mix(in srgb, var(--gold) 16%, transparent); }
   .chip2.on { background: var(--gold); color: #1a1405; border-color: var(--gold); animation: pulse 1.2s infinite; }
   .chip2:hover { border-color: var(--text); }
-  .f3wrap { position: relative; height: max(460px, calc(100vh - 215px)); margin: 6px 0 0; } .f3wrap canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .f3wrap { position: absolute; inset: 0; } .f3wrap canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
   .f3tip { position: absolute; display: none; pointer-events: none; background: color-mix(in srgb, var(--bg) 92%, transparent); border: 1px solid var(--gold); border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.45; max-width: 240px; z-index: 3; }
-  .f3ctl { position: absolute; top: 8px; right: 10px; display: flex; gap: 4px; } .f3help { position: absolute; left: 12px; bottom: 8px; font-size: 11.5px; color: var(--faint); pointer-events: none; }
-  #floorPanel:fullscreen .f3wrap, #floorPanel.fs .f3wrap { height: 100%; }
+  .f3ctl { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 5px; z-index: 4; } .f3ctl button { width: 34px; padding: 6px 0; text-align: center; background: color-mix(in srgb, var(--panel) 80%, transparent); } .f3help { display: none; }
   .orgd summary { cursor: pointer; padding: 6px 0; font-weight: 600; } .orgd .seat { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 4px; padding: 0 4px; } .orgd li { font-size: 12.5px; margin: 2px 0; }
   .task.failed { border-color: color-mix(in srgb, var(--red) 50%, transparent); } .task.cancelled { opacity: .55; text-decoration: line-through; }
   .tag { padding: 0 6px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); }
@@ -270,8 +288,14 @@
   <section data-tab="floor">
     <div class="grid2m">
       <div class="panel" id="floorPanel">
-        <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="hint">Numbers = the pipeline steps, in order, through the people who handle them</span><button class="small ghost" id="fsBtn" title="Show the factory floor full screen (Esc to leave)">⛶ Full screen</button></div>
         <div id="floor"></div>
+        <div class="hud hud-title" id="hudTitle"></div>
+        <div class="hud hud-pipe" id="hudPipe"></div>
+        <div class="hud hud-metrics" id="hudMetrics"></div>
+        <div class="hud hud-agents" id="hudAgents"></div>
+        <div class="hud hud-depts" id="hudDepts"></div>
+        <div class="hud hud-out" id="hudOut"></div>
+        <button class="small" id="fsBtn" title="Full screen (Esc to leave)">⛶</button>
       </div>
       <div class="col">
         <div class="panel"><div class="ph"><h2>Run</h2><span class="meta" id="runMeta"></span></div><div class="pb" id="runCtl"></div></div>
@@ -531,7 +555,6 @@ function renderBanners(p) {
 // ---------- floor tab
 function renderFloorTab(p) {
   const st = statusOf(p);
-  $('floorStage').textContent = `${STAGE_LABEL[p.live.stage] || 'Not started'} (${(STATUS_TEXT[st] || st).toLowerCase()})`;
   renderQueue(p); renderRun(p); renderFloor(p); renderAgents(p); renderBoard(p);
 }
 
@@ -693,7 +716,7 @@ function f3Project(w, h) {
     const x1 = dx * cyw - dy * sy, y1b = dx * sy + dy * cyw;
     const y2 = y1b * cp - z * sp, z2 = y1b * sp + z * cp;
     const dep = c.dist + y2;
-    return dep < 0.3 ? null : [w / 2 + (f * x1) / dep, h / 2 - (f * z2) / dep, dep];
+    return dep < 0.3 ? null : [w / 2 + (w > 900 ? 110 : 0) + (f * x1) / dep, h / 2 - 26 - (f * z2) / dep, dep];
   };
   return { pr, camPos, f };
 }
@@ -710,7 +733,10 @@ function f3Draw() {
   const k = T.light ? 1.12 : 1;
   // ground
   const g = [[-sc.X / 2 - 4, -sc.Y / 2 - 4], [sc.X / 2 + 4, -sc.Y / 2 - 4], [sc.X / 2 + 4, sc.Y / 2 + 4], [-sc.X / 2 - 4, sc.Y / 2 + 4]].map(([x, y]) => pr(x, y, 0));
-  if (g.every(Boolean)) { ctx.beginPath(); g.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = T.floor; ctx.fill(); }
+  if (g.every(Boolean)) { ctx.beginPath(); g.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = T.light ? T.floor : 'rgba(10,18,38,.85)'; ctx.fill(); }
+  ctx.lineWidth = 1; ctx.strokeStyle = T.light ? 'rgba(120,100,60,.12)' : 'rgba(90,140,255,.13)';
+  for (let gx = Math.ceil((-sc.X / 2 - 4) / 2) * 2; gx <= sc.X / 2 + 4; gx += 2) { const a = pr(gx, -sc.Y / 2 - 4, 0), b = pr(gx, sc.Y / 2 + 4, 0); if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
+  for (let gy = Math.ceil((-sc.Y / 2 - 4) / 2) * 2; gy <= sc.Y / 2 + 4; gy += 2) { const a = pr(-sc.X / 2 - 4, gy, 0), b = pr(sc.X / 2 + 4, gy, 0); if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
   // carpets
   for (const cp of sc.carpets) {
     const live = sc.agents.some((a) => a.did === cp.id && a.seat && D.act.has(a.seat));
@@ -718,7 +744,7 @@ function f3Draw() {
     if (!pts.every(Boolean)) continue;
     ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
     ctx.fillStyle = rgb(cp.c, 1, T.light ? 0.2 : 0.16); ctx.fill();
-    ctx.lineWidth = live ? 2.2 : 1; ctx.strokeStyle = live ? T.gold : rgb(cp.c, 1, 0.55); ctx.stroke();
+    ctx.lineWidth = live ? 2.4 : 1.4; ctx.strokeStyle = live ? T.gold : rgb(cp.c, 1.2, 0.8); if (!T.light) { ctx.shadowColor = live ? T.gold : rgb(cp.c, 1, 1); ctx.shadowBlur = live ? 16 : 9; } ctx.stroke(); ctx.shadowBlur = 0;
   }
   // halos under working seats
   for (const a of sc.agents) {
@@ -771,8 +797,8 @@ function f3Draw() {
     const pts = poly(sc.seatPos[s1], sc.seatPos[s2]); if (pts.length < 2) continue;
     const hot = D.act.has(s1) || D.act.has(s2);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = hot ? 'rgba(246,207,122,.35)' : 'rgba(150,160,175,.22)'; ctx.lineWidth = hot ? 7 : 4; ctx.stroke();
-    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = hot ? T.gold2 : T.light ? 'rgba(90,100,115,.7)' : 'rgba(170,180,195,.55)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = hot ? 'rgba(246,207,122,.35)' : T.light ? 'rgba(150,160,175,.22)' : 'rgba(90,170,255,.2)'; ctx.lineWidth = hot ? 7 : 4; ctx.stroke();
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = hot ? T.gold2 : T.light ? 'rgba(90,100,115,.7)' : 'rgba(110,190,255,.8)'; ctx.lineWidth = 1.8;
     if (hot) { ctx.setLineDash([7, 6]); ctx.lineDashOffset = -now * 30; } ctx.stroke(); ctx.setLineDash([]);
     path.push([sc.seatPos[s1], sc.seatPos[s2]]);
   }
@@ -817,7 +843,7 @@ function f3Draw() {
 function f3Fit() {
   const sc = F3.scene, w = F3.cv.clientWidth, h = F3.cv.clientHeight; if (!sc || !w) return;
   const f = Math.min(w * 1.1, h * 1.5);
-  F3.cam = { yaw: -0.55, pitch: 0.95, tx: 0, ty: 1, dist: Math.max(f * sc.X * 0.98 / w, f * sc.Y * 1.2 / h), fit: 0 };
+  F3.cam = { yaw: -0.55, pitch: 0.95, tx: 0, ty: 1, dist: Math.max(f * sc.X * 1.25 / w, f * sc.Y * 1.55 / h), fit: 0 };
   F3.cam.fit = F3.cam.dist;
 }
 
@@ -827,7 +853,8 @@ function f3Mount() {
   const cv = document.createElement('canvas');
   const tip = h('div', { class: 'f3tip' });
   const ctl = h('div', { class: 'f3ctl' }, h('button', { class: 'small', title: 'Zoom in', onclick: () => f3Zoom(0.8) }, '+'), h('button', { class: 'small', title: 'Zoom out', onclick: () => f3Zoom(1.25) }, '−'), h('button', { class: 'small', title: 'Look straight down', onclick: () => { F3.cam.pitch = 1.45; F3.cam.yaw = 0; F3.dirty = true; } }, 'Top'), h('button', { class: 'small', title: 'Reset the view', onclick: () => { f3Fit(); F3.dirty = true; } }, 'Reset'));
-  el.append(cv, tip, ctl, h('div', { class: 'f3help' }, 'Drag to rotate · scroll to zoom · right-drag to move · click an agent'));
+  ctl.append($('fsBtn'));
+  el.append(cv, tip, ctl);
   Object.assign(F3, { el, cv, tip, ctx: cv.getContext('2d') });
   $('floor').replaceChildren(el);
   const size = () => { const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, hh = cv.clientHeight; if (!w) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); if (!F3.cam) f3Fit(); F3.dirty = true; } };
@@ -864,11 +891,65 @@ function f3Mount() {
   };
   requestAnimationFrame(loop);
 }
+function f3Focus(did) {
+  const c = F3.scene?.carpets.find((x) => x.id === did); if (!c || !F3.cam) return;
+  F3.cam.tx = c.x + c.w / 2; F3.cam.ty = c.y + c.h / 2; F3.cam.dist = Math.max(4, F3.cam.fit * 0.42); F3.dirty = true;
+}
 function f3Zoom(k) { if (!F3.cam) return; F3.cam.dist = Math.max(4, Math.min(F3.cam.fit * 2.2, F3.cam.dist * k)); F3.dirty = true; }
 function f3Click(a) {
   if (!a) return;
   if (a.seat) { if (locked(cur())) { setMode('ask'); } else setMode(MODE === 'task' ? 'task' : 'agent', a.seat === 'lead' ? 'all' : a.seat); if ($('shell').classList.contains('nochat')) setChat(true); $('cmdText').focus(); }
   else { setView('org'); openRole(a.r.id); }
+}
+
+const STAGESHORT = { analyse: 'Requirements', prd: 'PRD', acceptance: 'Acceptance', research: 'Research', architecture: 'Architecture', 'data-ai': 'Data & AI', ux: 'Design', plan: 'Planning', delivery: 'Delivery plan', verify: 'Build & checks', qa: 'Testing', accessibility: 'Accessibility', review: 'Review', security: 'Security', 'deploy-plan': 'Deploy plan', release: 'Release', launch: 'Launch', retro: 'Retro' };
+function renderHud(p, act, campus) {
+  const st = statusOf(p), profile = p.orgProfile || 'lean';
+  const finished = p.doneAt && (!p.running || p.live.status === 'done');
+  const endAt = finished ? p.doneAt : !p.running ? (p.live.updatedAt || p.startedAt) : null;
+  const tests = p.live.tests || p.jobs.at(-1)?.finalTests || p.baseline?.tests;
+  const stageName = `${STAGE_LABEL[p.live.stage] || 'Not started'}`;
+  paint('hudTitle', [p.id, st, stageName, profile], () => [
+    h('div', { class: 'hud-brand' }, 'ASSEMBLY'),
+    h('div', { class: 'muted', style: 'font-size:12px;margin-top:2px' }, `Software factory · ${profile} organisation`),
+    h('div', { class: 'row', style: 'margin-top:8px;gap:8px' }, badge(st), h('span', { class: 'muted mono', style: 'font-size:11.5px' }, stageName))]);
+  // the pipeline: this run's stage tasks, in order; before a run starts, the profile's roles
+  const stages = p.board.filter((t) => /\/stage-/.test(t.id));
+  const lastJob = stages.length ? stages[stages.length - 1].id.split('/')[0] : null;
+  const mine = stages.filter((t) => t.id.startsWith(lastJob + '/'));
+  const items = mine.length ? mine.map((t) => ({ label: STAGESHORT[t.id.split('/stage-')[1]] || t.title, status: t.status, skipped: /^Not needed|^Skipped/.test(t.summary || '') })) : (FLOW[profile] || FLOW.lean).map((r) => ({ label: roleTitle(r), status: 'todo' }));
+  paint('hudPipe', [p.id, items.map((i) => i.label + i.status)], () => [
+    h('h3', {}, `SOFTWARE DEVELOPMENT PIPELINE · ${items.length} STEPS`),
+    h('div', { class: 'stages' }, items.flatMap((it, i) => {
+      const cls = ['done', 'approved'].includes(it.status) ? 'done' : ['in_progress', 'under_review', 'assigned'].includes(it.status) ? 'on' : ['failed', 'blocked'].includes(it.status) ? 'fail' : '';
+      const txt = it.skipped ? 'skipped' : cls === 'done' ? 'done' : cls === 'on' ? 'working' : cls === 'fail' ? 'stuck' : 'waiting';
+      const node = h('div', { class: `pst ${cls}${it.skipped ? ' skip' : ''}`, title: it.label }, h('span', { class: 'mono', style: 'font-size:10px;opacity:.7' }, String(i + 1)), h('b', {}, it.label), h('i', {}, txt));
+      return i ? [h('span', { class: 'pst-arrow' }, '›'), node] : [node];
+    }))]);
+  const tok = (p.usage?.by_model || []).reduce((a, m) => a + (m.input_tokens || 0) + (m.output_tokens || 0), 0);
+  const tile = (k, v) => [h('div', {}, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v))];
+  paint('hudMetrics', [p.id, tests, act.size, p.team.length, tok, p.usage?.llm_calls, p.interventions, Math.floor(Date.now() / 15000)], () => [
+    h('h3', {}, 'FACTORY METRICS'),
+    ...tile('TESTS', tests ? `${tests.passed}/${tests.passed + tests.failed}` : '–'), ...tile('AGENTS ACTIVE', `${act.size}/${p.team.length}`),
+    ...tile('MODEL TOKENS', fmt(tok)), ...tile('MODEL CALLS', String(p.usage?.llm_calls || 0)),
+    ...tile('ELAPSED', elapsed(p.startedAt, endAt)), ...tile('INTERVENTIONS', String(p.interventions))]);
+  const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
+  paint('hudAgents', [p.id, p.team.map((r) => r.key + r.runs), [...act], sel], () => [
+    h('h3', {}, 'AGENT ECOSYSTEM'),
+    ...p.team.map((r) => h('div', { class: 'ar' + (act.has(r.key) ? ' on' : ''), title: r.does, style: sel === r.key ? 'background:var(--panel2)' : '', onclick: () => { if (locked(cur())) return; setMode(MODE === 'task' ? 'task' : 'agent', r.key === 'lead' ? 'all' : r.key); if ($('shell').classList.contains('nochat')) setChat(true); $('cmdText').focus(); } },
+      h('span', { class: 'dot ' + (act.has(r.key) ? 'gold pulse' : r.runs ? 'green' : '') }), h('div', { style: 'min-width:0' }, h('b', {}, r.title), h('small', {}, act.has(r.key) ? 'working now' : r.runs ? `${r.runs} run${r.runs === 1 ? '' : 's'}` : 'idle')), h('em', {}, act.has(r.key) ? 'Active' : r.runs ? 'Ready' : '')))]);
+  if (campus) paint('hudDepts', [p.id, profile, campus.roles], () => [
+    h('h3', {}, `DEPARTMENTS · ${campus.roles} ROLES · CLICK TO FLY TO ONE`),
+    h('div', { class: 'chips' }, campus.departments.filter((d) => d.id !== 'executive').map((d) => h('span', { class: 'dchip', onclick: () => f3Focus(d.id) }, h('i', { style: `background:${DCOLOR[d.id] || '#9bb0c8'}` }), DSHORT[d.id] || d.name, h('b', {}, String(d.teams.reduce((n, t) => n + t.roles.length, 0))))))]);
+  const done = Object.values(p.jobs || []).filter((j) => j.status === 'done').length;
+  paint('hudOut', [p.id, st, tests, done, p.canDemo, p.demo?.url, DEMOBUSY.has(p.id), p.live.repo], () => [
+    h('h3', {}, 'OUTPUT & DEPLOYMENT'),
+    h('div', { class: 'kv2' }, h('span', { class: 'muted' }, 'Jobs shipped'), h('b', {}, `${done} of ${p.jobs.length}`), h('span', { class: 'muted' }, 'Tests'), h('b', {}, tests ? `${tests.passed}/${tests.passed + tests.failed} passing` : '–'),
+      h('span', { class: 'muted' }, 'Repository'), h('b', { class: 'mono', style: 'font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: p.live.repo || '' }, (p.live.repo || '–').split('/').slice(-2).join('/'))),
+    h('div', { class: 'row' },
+      p.canDemo ? h('button', { class: 'small gold', disabled: DEMOBUSY.has(p.id), onclick: () => openDemo(p) }, DEMOBUSY.has(p.id) ? 'Starting the app…' : p.demo ? '▶ Open demo' : '▶ Run the demo') : h('span', { class: 'muted', style: 'font-size:12px' }, 'The demo is ready once a job has shipped.'),
+      p.demo ? h('button', { class: 'small', onclick: () => stopDemo(p) }, '■ Stop demo') : null,
+      /^https?:\/\//.test(p.live.repo || '') ? h('a', { class: 'small', href: p.live.repo.replace(/\.git$/, ''), target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, 'Open repository ↗') : null)]);
 }
 
 function renderFloor(p) {
@@ -879,8 +960,9 @@ function renderFloor(p) {
   }
   f3Mount();
   const campus = ORGFLOOR[profile];
-  if (!campus) return;
   const act = new Set(p.activeAgents.map((a) => a.role));
+  renderHud(p, act, campus);
+  if (!campus) return;
   const working = p.running && !p.live.paused && !['done', 'blocked'].includes(p.live.status);
   if (working && !act.size && STAGE_ROLE[p.live.stage]) act.add(STAGE_ROLE[p.live.stage]);
   const books = Object.fromEntries(p.team.map((r) => [r.key, r]));
@@ -1105,8 +1187,9 @@ $('delGo').onclick = async () => {
   catch (e) { $('delMsg').textContent = e.message; $('delMsg').className = 'msg err'; }
 };
 // Full screen: the browser's own full screen when allowed, else the floor fills the window.
-function fsLabel() { const on = document.fullscreenElement === $('floorPanel') || $('floorPanel').classList.contains('fs'); $('fsBtn').textContent = on ? '✕ Exit full screen' : '⛶ Full screen'; }
+function fsLabel() { const on = document.fullscreenElement === $('floorPanel') || $('floorPanel').classList.contains('fs'); $('fsBtn').textContent = on ? '✕' : '⛶'; $('fsBtn').title = on ? 'Exit full screen (Esc)' : 'Full screen (Esc to leave)'; }
 function setWindowFs(on) { $('floorPanel').classList.toggle('fs', on); document.body.style.overflow = on ? 'hidden' : ''; fsLabel(); }
+{ const top = document.querySelector('.top'), setTop = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); setTop(); new ResizeObserver(setTop).observe(top); }
 $('fsBtn').onclick = async () => {
   if (document.fullscreenElement) return document.exitFullscreen();
   if ($('floorPanel').classList.contains('fs')) return setWindowFs(false);
