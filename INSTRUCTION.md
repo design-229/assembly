@@ -27,6 +27,23 @@ If the target app installs packages from a private registry, put that registry's
 
 If detection fails, `kiln.config.json` can override the app's commands and URLs (see `kiln.config.example.json`).
 
+## 2b. Choose a model you can actually run
+
+The factory makes hundreds of model calls with long prompts, so speed matters more than anything.
+
+- **Local models need a GPU or Apple Silicon.** On an Intel laptop running on the CPU, a 14B model reads about 11 tokens/s. One agent step then takes tens of minutes, which is too slow for a one-day run. Measure your own machine with `ollama run <model> --verbose`.
+- **Free hosted tiers are the practical choice.** Any provider with an OpenAI-compatible `/v1` endpoint and a free tier works. Pick a strong open-weight coding model there, such as a Qwen coder model. Set:
+  ```
+  KILN_LLM_BASE_URL=<provider's OpenAI-compatible base URL, ending in /v1>
+  KILN_LLM_API_KEY=<your key>
+  KILN_MODEL=<model id exactly as the provider lists it>
+  KILN_LLM_MIN_INTERVAL_MS=2000   # stay under free-tier rate limits
+  ```
+- **A shared event model:** if the organisers host one, use their URL and key the same way.
+- **Reviewer on a different model:** set `KILN_REVIEW_*` to a second provider or model, so the writer isn't its own only check, and you keep working if one provider rate-limits you.
+
+Then run `node bin/kiln.mjs doctor`. The model line must say that tool calling works.
+
 ## 3. Prove the setup before the job
 
 ```bash
