@@ -10,7 +10,7 @@
 - Seniority level: 3, Senior / Specialist
 - Experience: 8–12 years
 - Reporting manager: QA Team Lead (`qa-team-lead`)
-- Direct reports: QA Engineer – Junior (`qa-engineer-junior`)
+- Direct reports: None
 - Collaborating agents: QA Team Lead (`qa-team-lead`), QA Engineer – Mid (`qa-engineer-mid`), Full-Stack Developer – Senior (`eng-fullstack-senior`), Software Architect (`eng-software-architect`), Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Product Management
 - Runs as an agent in the factory when its staffing profile is active.
 
@@ -60,7 +60,7 @@ Level authority: Handles complex work, reviews junior and mid-level work, identi
 
 - Reports to: QA Team Lead (`qa-team-lead`)
 - Works with: QA Team Lead (`qa-team-lead`), QA Engineer – Mid (`qa-engineer-mid`), Full-Stack Developer – Senior (`eng-fullstack-senior`), Software Architect (`eng-software-architect`), Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Product Management
-- Reviews work of: QA Engineer – Mid (`qa-engineer-mid`), QA Engineer – Junior (`qa-engineer-junior`), Manual Testing Specialist (`qa-manual-testing-specialist`), Regression Testing Specialist (`qa-regression-testing-specialist`)
+- Reviews work of: QA Engineer – Mid (`qa-engineer-mid`)
 - Escalates to: QA Team Lead (`qa-team-lead`)
 - Approves, where authorised: qa-release
 

@@ -1,6 +1,6 @@
 # Agent directory
 
-276 roles. "Agent" marks the roles that run in the factory when their staffing profile is active.
+278 roles. "Agent" marks the roles that run in the factory when their staffing profile is active.
 
 | Role | Id | Department | Team | Level | Experience | Reports to | Agent |
 |---|---|---|---|---|---|---|---|
@@ -60,12 +60,12 @@
 | [Database Architect](departments/engineering/agents/eng-database-architect.md) | `eng-database-architect` | Software Architecture & Engineering | architecture | 4 | 12–18 years | Chief Architect |  |
 | [Integration Architect](departments/engineering/agents/eng-integration-architect.md) | `eng-integration-architect` | Software Architecture & Engineering | architecture | 4 | 12–18 years | Chief Architect |  |
 | [Technical Lead](departments/engineering/agents/eng-technical-lead.md) | `eng-technical-lead` | Software Architecture & Engineering | leadership | 4 | 12–18 years | Engineering Manager | yes |
-| [Frontend Developer – Senior](departments/engineering/agents/eng-frontend-senior.md) | `eng-frontend-senior` | Software Architecture & Engineering | frontend | 3 | 8–12 years | Technical Lead |  |
+| [Frontend Developer – Senior](departments/engineering/agents/eng-frontend-senior.md) | `eng-frontend-senior` | Software Architecture & Engineering | frontend | 3 | 8–12 years | Frontend Lead |  |
 | [Frontend Developer – Mid](departments/engineering/agents/eng-frontend-mid.md) | `eng-frontend-mid` | Software Architecture & Engineering | frontend | 2 | 3–7 years | Frontend Developer – Senior |  |
 | [Frontend Developer – Junior](departments/engineering/agents/eng-frontend-junior.md) | `eng-frontend-junior` | Software Architecture & Engineering | frontend | 1 | 0–3 years | Frontend Developer – Senior |  |
 | [Web Application Developer](departments/engineering/agents/eng-web-application-developer.md) | `eng-web-application-developer` | Software Architecture & Engineering | frontend | 2 | 3–7 years | Frontend Developer – Senior |  |
 | [Mobile Application Developer](departments/engineering/agents/eng-mobile-application-developer.md) | `eng-mobile-application-developer` | Software Architecture & Engineering | frontend | 3 | 8–12 years | Frontend Developer – Senior |  |
-| [Backend Developer – Senior](departments/engineering/agents/eng-backend-senior.md) | `eng-backend-senior` | Software Architecture & Engineering | backend | 3 | 8–12 years | Technical Lead |  |
+| [Backend Developer – Senior](departments/engineering/agents/eng-backend-senior.md) | `eng-backend-senior` | Software Architecture & Engineering | backend | 3 | 8–12 years | Backend Lead |  |
 | [Backend Developer – Mid](departments/engineering/agents/eng-backend-mid.md) | `eng-backend-mid` | Software Architecture & Engineering | backend | 2 | 3–7 years | Backend Developer – Senior |  |
 | [Backend Developer – Junior](departments/engineering/agents/eng-backend-junior.md) | `eng-backend-junior` | Software Architecture & Engineering | backend | 1 | 0–3 years | Backend Developer – Senior |  |
 | [API Developer](departments/engineering/agents/eng-api-developer.md) | `eng-api-developer` | Software Architecture & Engineering | backend | 2 | 3–7 years | Backend Developer – Senior |  |
@@ -79,31 +79,33 @@
 | [Data Modelling Specialist](departments/engineering/agents/eng-data-modelling-specialist.md) | `eng-data-modelling-specialist` | Software Architecture & Engineering | data-platform | 3 | 8–12 years | Database Engineer – Senior |  |
 | [Performance Engineer](departments/engineering/agents/eng-performance-engineer.md) | `eng-performance-engineer` | Software Architecture & Engineering | data-platform | 3 | 8–12 years | Database Engineer – Senior |  |
 | [Secure Coding Specialist](departments/engineering/agents/eng-secure-coding-specialist.md) | `eng-secure-coding-specialist` | Software Architecture & Engineering | secure-coding | 3 | 8–12 years | Technical Lead |  |
+| [Frontend Lead](departments/engineering/agents/eng-frontend-lead.md) | `eng-frontend-lead` | Software Architecture & Engineering | frontend | 4 | 12–18 years | Technical Lead |  |
+| [Backend Lead](departments/engineering/agents/eng-backend-lead.md) | `eng-backend-lead` | Software Architecture & Engineering | backend | 4 | 12–18 years | Technical Lead |  |
+| [UI Engineer (accessible components, design-system implementation)](departments/engineering/agents/eng-ui-engineer.md) | `eng-ui-engineer` | Software Architecture & Engineering | frontend | 3 | 8–12 years | Frontend Lead |  |
+| [iOS Developer](departments/engineering/agents/eng-mobile-ios-developer.md) | `eng-mobile-ios-developer` | Software Architecture & Engineering | mobile | 3 | 8–12 years | Frontend Lead |  |
+| [Android Developer](departments/engineering/agents/eng-mobile-android-developer.md) | `eng-mobile-android-developer` | Software Architecture & Engineering | mobile | 3 | 8–12 years | Frontend Lead |  |
+| [Realtime & Messaging Engineer (websockets, presence, in-app team chat and notifications)](departments/engineering/agents/eng-realtime-engineer.md) | `eng-realtime-engineer` | Software Architecture & Engineering | backend | 3 | 8–12 years | Backend Lead |  |
+| [Identity & Access Engineer](departments/engineering/agents/eng-auth-engineer.md) | `eng-auth-engineer` | Software Architecture & Engineering | backend | 3 | 8–12 years | Backend Lead |  |
+| [Event-Driven Systems Engineer (queues, jobs, outbox, idempotency)](departments/engineering/agents/eng-event-driven-engineer.md) | `eng-event-driven-engineer` | Software Architecture & Engineering | backend | 3 | 8–12 years | Backend Lead |  |
+| [Payments & Billing Engineer](departments/engineering/agents/eng-payments-engineer.md) | `eng-payments-engineer` | Software Architecture & Engineering | backend | 3 | 8–12 years | Backend Lead |  |
+| [Search Engineer](departments/engineering/agents/eng-search-engineer.md) | `eng-search-engineer` | Software Architecture & Engineering | backend | 3 | 8–12 years | Backend Lead |  |
+| [Code Reviewer – Senior (reviews for correctness, security, maintainability; never the author)](departments/engineering/agents/eng-code-reviewer.md) | `eng-code-reviewer` | Software Architecture & Engineering | review | 3 | 8–12 years | Technical Lead |  |
+| [Build & Tooling Engineer](departments/engineering/agents/eng-build-tooling-engineer.md) | `eng-build-tooling-engineer` | Software Architecture & Engineering | review | 3 | 8–12 years | Technical Lead |  |
+| [Developer Experience Engineer](departments/engineering/agents/eng-developer-experience-engineer.md) | `eng-developer-experience-engineer` | Software Architecture & Engineering | review | 3 | 8–12 years | Engineering Manager |  |
+| [Legacy Modernisation Engineer](departments/engineering/agents/eng-legacy-modernisation-engineer.md) | `eng-legacy-modernisation-engineer` | Software Architecture & Engineering | secure-coding | 3 | 8–12 years | Technical Lead |  |
 | [Head of QA](departments/qa/agents/qa-head.md) | `qa-head` | QA & Software Testing | leadership | 5 | 18–25 years | Chief Technology Officer |  |
 | [QA Manager](departments/qa/agents/qa-manager.md) | `qa-manager` | QA & Software Testing | leadership | 5 | 18–25 years | Head of QA |  |
-| [Test Strategy Manager](departments/qa/agents/qa-test-strategy-manager.md) | `qa-test-strategy-manager` | QA & Software Testing | governance | 5 | 18–25 years | Head of QA |  |
 | [QA Team Lead](departments/qa/agents/qa-team-lead.md) | `qa-team-lead` | QA & Software Testing | functional | 4 | 12–18 years | QA Manager |  |
 | [QA Engineer – Senior](departments/qa/agents/qa-engineer-senior.md) | `qa-engineer-senior` | QA & Software Testing | functional | 3 | 8–12 years | QA Team Lead | yes |
 | [QA Engineer – Mid](departments/qa/agents/qa-engineer-mid.md) | `qa-engineer-mid` | QA & Software Testing | functional | 2 | 3–7 years | QA Team Lead |  |
-| [QA Engineer – Junior](departments/qa/agents/qa-engineer-junior.md) | `qa-engineer-junior` | QA & Software Testing | functional | 1 | 0–3 years | QA Engineer – Senior |  |
-| [Manual Testing Specialist](departments/qa/agents/qa-manual-testing-specialist.md) | `qa-manual-testing-specialist` | QA & Software Testing | functional | 2 | 3–7 years | QA Team Lead |  |
-| [Functional Testing Specialist](departments/qa/agents/qa-functional-testing-specialist.md) | `qa-functional-testing-specialist` | QA & Software Testing | functional | 2 | 3–7 years | QA Team Lead |  |
-| [Regression Testing Specialist](departments/qa/agents/qa-regression-testing-specialist.md) | `qa-regression-testing-specialist` | QA & Software Testing | functional | 2 | 3–7 years | QA Team Lead |  |
 | [Test Automation Architect](departments/qa/agents/qa-test-automation-architect.md) | `qa-test-automation-architect` | QA & Software Testing | automation | 4 | 12–18 years | QA Manager |  |
 | [Automation Engineer – Senior](departments/qa/agents/qa-automation-engineer-senior.md) | `qa-automation-engineer-senior` | QA & Software Testing | automation | 3 | 8–12 years | Test Automation Architect |  |
-| [Automation Engineer – Mid](departments/qa/agents/qa-automation-engineer-mid.md) | `qa-automation-engineer-mid` | QA & Software Testing | automation | 2 | 3–7 years | Automation Engineer – Senior |  |
-| [Test Framework Developer](departments/qa/agents/qa-test-framework-developer.md) | `qa-test-framework-developer` | QA & Software Testing | automation | 3 | 8–12 years | Test Automation Architect |  |
-| [API Automation Specialist](departments/qa/agents/qa-api-automation-specialist.md) | `qa-api-automation-specialist` | QA & Software Testing | automation | 2 | 3–7 years | Test Automation Architect |  |
 | [Performance Testing Specialist](departments/qa/agents/qa-performance-testing-specialist.md) | `qa-performance-testing-specialist` | QA & Software Testing | specialised | 3 | 8–12 years | QA Team Lead |  |
 | [API Testing Specialist](departments/qa/agents/qa-api-testing-specialist.md) | `qa-api-testing-specialist` | QA & Software Testing | specialised | 2 | 3–7 years | QA Team Lead |  |
 | [Accessibility Testing Specialist](departments/qa/agents/qa-accessibility-testing-specialist.md) | `qa-accessibility-testing-specialist` | QA & Software Testing | specialised | 3 | 8–12 years | QA Team Lead |  |
 | [Cross-Browser Testing Specialist](departments/qa/agents/qa-cross-browser-testing-specialist.md) | `qa-cross-browser-testing-specialist` | QA & Software Testing | specialised | 2 | 3–7 years | QA Team Lead |  |
-| [Mobile Testing Specialist](departments/qa/agents/qa-mobile-testing-specialist.md) | `qa-mobile-testing-specialist` | QA & Software Testing | specialised | 2 | 3–7 years | QA Team Lead |  |
-| [Integration Testing Specialist](departments/qa/agents/qa-integration-testing-specialist.md) | `qa-integration-testing-specialist` | QA & Software Testing | specialised | 2 | 3–7 years | QA Team Lead |  |
 | [UAT Coordinator](departments/qa/agents/qa-uat-coordinator.md) | `qa-uat-coordinator` | QA & Software Testing | specialised | 3 | 8–12 years | QA Team Lead |  |
-| [Test Analyst](departments/qa/agents/qa-test-analyst.md) | `qa-test-analyst` | QA & Software Testing | governance | 2 | 3–7 years | Test Strategy Manager |  |
-| [QA Documentation Specialist](departments/qa/agents/qa-documentation-specialist.md) | `qa-documentation-specialist` | QA & Software Testing | governance | 2 | 3–7 years | Test Strategy Manager |  |
-| [Defect Management Analyst](departments/qa/agents/qa-defect-management-analyst.md) | `qa-defect-management-analyst` | QA & Software Testing | governance | 2 | 3–7 years | Test Strategy Manager |  |
+| [Test Analyst](departments/qa/agents/qa-test-analyst.md) | `qa-test-analyst` | QA & Software Testing | governance | 2 | 3–7 years | Head of QA |  |
 | [Head of DevOps](departments/devops/agents/devops-head.md) | `devops-head` | DevOps & Infrastructure | leadership | 5 | 18–25 years | Chief Technology Officer |  |
 | [DevOps Manager](departments/devops/agents/devops-manager.md) | `devops-manager` | DevOps & Infrastructure | leadership | 5 | 18–25 years | Head of DevOps |  |
 | [DevOps Team Lead](departments/devops/agents/devops-team-lead.md) | `devops-team-lead` | DevOps & Infrastructure | devops | 4 | 12–18 years | DevOps Manager |  |

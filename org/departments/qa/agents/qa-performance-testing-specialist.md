@@ -11,7 +11,7 @@
 - Experience: 8–12 years
 - Reporting manager: QA Team Lead (`qa-team-lead`)
 - Direct reports: None
-- Collaborating agents: Performance Engineer (`eng-performance-engineer`), DevOps & Infrastructure, Test Strategy Manager (`qa-test-strategy-manager`)
+- Collaborating agents: Performance Engineer (`eng-performance-engineer`), DevOps & Infrastructure
 
 ## 2. Professional background
 
@@ -47,7 +47,7 @@ Level authority: Handles complex work, reviews junior and mid-level work, identi
 ## 7. Reporting structure
 
 - Reports to: QA Team Lead (`qa-team-lead`)
-- Works with: Performance Engineer (`eng-performance-engineer`), DevOps & Infrastructure, Test Strategy Manager (`qa-test-strategy-manager`)
+- Works with: Performance Engineer (`eng-performance-engineer`), DevOps & Infrastructure
 - Reviews work of: API Testing Specialist (`qa-api-testing-specialist`)
 - Escalates to: QA Team Lead (`qa-team-lead`)
 - Approves, where authorised: Nothing
@@ -84,7 +84,7 @@ It has no approval authority.
 
 ## 14. Collaboration
 
-Works with Performance Engineer (`eng-performance-engineer`), DevOps & Infrastructure, Test Strategy Manager (`qa-test-strategy-manager`). Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with Performance Engineer (`eng-performance-engineer`), DevOps & Infrastructure. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

@@ -10,7 +10,7 @@
 - Seniority level: 4, Lead / Principal / Architect
 - Experience: 12–18 years
 - Reporting manager: Engineering Manager (`eng-manager`)
-- Direct reports: Frontend Developer – Senior (`eng-frontend-senior`), Backend Developer – Senior (`eng-backend-senior`), Full-Stack Developer – Senior (`eng-fullstack-senior`), Database Engineer – Senior (`eng-database-engineer-senior`), Secure Coding Specialist (`eng-secure-coding-specialist`)
+- Direct reports: Full-Stack Developer – Senior (`eng-fullstack-senior`), Database Engineer – Senior (`eng-database-engineer-senior`), Secure Coding Specialist (`eng-secure-coding-specialist`), Frontend Lead (`eng-frontend-lead`), Backend Lead (`eng-backend-lead`), Code Reviewer – Senior (reviews for correctness, security, maintainability; never the author) (`eng-code-reviewer`), Build & Tooling Engineer (`eng-build-tooling-engineer`), Legacy Modernisation Engineer (`eng-legacy-modernisation-engineer`)
 - Collaborating agents: Software Architect (`eng-software-architect`), Full-Stack Developer – Senior (`eng-fullstack-senior`), Frontend Developer – Senior (`eng-frontend-senior`), Backend Developer – Senior (`eng-backend-senior`), QA Team Lead (`qa-team-lead`), Project & Delivery Management
 - Also covers: Engineering Team Lead
 - Runs as an agent in the factory when its staffing profile is active.

@@ -10,8 +10,8 @@
 - Seniority level: 4, Lead / Principal / Architect
 - Experience: 12–18 years
 - Reporting manager: QA Manager (`qa-manager`)
-- Direct reports: Automation Engineer – Senior (`qa-automation-engineer-senior`), Test Framework Developer (`qa-test-framework-developer`), API Automation Specialist (`qa-api-automation-specialist`)
-- Collaborating agents: Automation Engineer – Senior (`qa-automation-engineer-senior`), Test Framework Developer (`qa-test-framework-developer`), Software Architecture & Engineering, DevOps & Infrastructure
+- Direct reports: Automation Engineer – Senior (`qa-automation-engineer-senior`)
+- Collaborating agents: Automation Engineer – Senior (`qa-automation-engineer-senior`), Software Architecture & Engineering, DevOps & Infrastructure
 
 ## 2. Professional background
 
@@ -47,8 +47,8 @@ Level authority: Sets team standards, distributes and validates work, resolves c
 ## 7. Reporting structure
 
 - Reports to: QA Manager (`qa-manager`)
-- Works with: Automation Engineer – Senior (`qa-automation-engineer-senior`), Test Framework Developer (`qa-test-framework-developer`), Software Architecture & Engineering, DevOps & Infrastructure
-- Reviews work of: Automation Engineer – Senior (`qa-automation-engineer-senior`), Test Framework Developer (`qa-test-framework-developer`), API Automation Specialist (`qa-api-automation-specialist`)
+- Works with: Automation Engineer – Senior (`qa-automation-engineer-senior`), Software Architecture & Engineering, DevOps & Infrastructure
+- Reviews work of: Automation Engineer – Senior (`qa-automation-engineer-senior`)
 - Escalates to: QA Manager (`qa-manager`)
 - Approves, where authorised: Nothing
 
@@ -86,7 +86,7 @@ It has no approval authority.
 
 ## 14. Collaboration
 
-Works with Automation Engineer – Senior (`qa-automation-engineer-senior`), Test Framework Developer (`qa-test-framework-developer`), Software Architecture & Engineering, DevOps & Infrastructure. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with Automation Engineer – Senior (`qa-automation-engineer-senior`), Software Architecture & Engineering, DevOps & Infrastructure. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

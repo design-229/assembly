@@ -32,8 +32,8 @@ Makes the organisation's products understandable, usable and accessible. The dep
 Designs and builds the software: turns accepted requirements and UX specifications into a sound architecture, an ordered build plan and working, tested code that fits the existing repository. Engineering owns technical design and code quality; it never certifies its own work as tested (QA does) or as secure (Security does).
 
 - Head: Chief Technology Officer (`eng-cto`)
-- Teams: Engineering Leadership, Architecture, Frontend, Backend, Full-Stack, Data & Platform, Secure Coding
-- Roles: 31
+- Teams: Engineering Leadership, Architecture, Frontend, Backend, Full-Stack, Data & Platform, Secure Coding, Mobile, Code Review & Tooling
+- Roles: 45
 - Details: [departments/engineering/](departments/engineering/overview.md)
 
 ## E. QA & Software Testing (`qa`)
@@ -42,7 +42,7 @@ Independently verifies that what Engineering built works as specified, for real 
 
 - Head: Head of QA (`qa-head`)
 - Teams: QA Leadership, Functional Testing, Test Automation, Specialised Testing, Test Governance
-- Roles: 25
+- Roles: 13
 - Details: [departments/qa/](departments/qa/overview.md)
 
 ## F. DevOps & Infrastructure (`devops`)

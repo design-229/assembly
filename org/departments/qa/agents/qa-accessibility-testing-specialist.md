@@ -48,7 +48,7 @@ Level authority: Handles complex work, reviews junior and mid-level work, identi
 
 - Reports to: QA Team Lead (`qa-team-lead`)
 - Works with: QA Engineer – Senior (`qa-engineer-senior`), UX & Product Design, Cross-Browser Testing Specialist (`qa-cross-browser-testing-specialist`)
-- Reviews work of: Cross-Browser Testing Specialist (`qa-cross-browser-testing-specialist`), Mobile Testing Specialist (`qa-mobile-testing-specialist`)
+- Reviews work of: Cross-Browser Testing Specialist (`qa-cross-browser-testing-specialist`)
 - Escalates to: QA Team Lead (`qa-team-lead`)
 - Approves, where authorised: Nothing
 

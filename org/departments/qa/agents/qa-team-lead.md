@@ -10,7 +10,7 @@
 - Seniority level: 4, Lead / Principal / Architect
 - Experience: 12–18 years
 - Reporting manager: QA Manager (`qa-manager`)
-- Direct reports: QA Engineer – Senior (`qa-engineer-senior`), QA Engineer – Mid (`qa-engineer-mid`), Manual Testing Specialist (`qa-manual-testing-specialist`), Functional Testing Specialist (`qa-functional-testing-specialist`), Regression Testing Specialist (`qa-regression-testing-specialist`), Performance Testing Specialist (`qa-performance-testing-specialist`), API Testing Specialist (`qa-api-testing-specialist`), Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Cross-Browser Testing Specialist (`qa-cross-browser-testing-specialist`), Mobile Testing Specialist (`qa-mobile-testing-specialist`), Integration Testing Specialist (`qa-integration-testing-specialist`), UAT Coordinator (`qa-uat-coordinator`)
+- Direct reports: QA Engineer – Senior (`qa-engineer-senior`), QA Engineer – Mid (`qa-engineer-mid`), Performance Testing Specialist (`qa-performance-testing-specialist`), API Testing Specialist (`qa-api-testing-specialist`), Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Cross-Browser Testing Specialist (`qa-cross-browser-testing-specialist`), UAT Coordinator (`qa-uat-coordinator`)
 - Collaborating agents: QA Engineer – Senior (`qa-engineer-senior`), QA Engineer – Mid (`qa-engineer-mid`), Technical Lead (`eng-technical-lead`), Product Management
 
 ## 2. Professional background
@@ -50,7 +50,7 @@ Level authority: Sets team standards, distributes and validates work, resolves c
 
 - Reports to: QA Manager (`qa-manager`)
 - Works with: QA Engineer – Senior (`qa-engineer-senior`), QA Engineer – Mid (`qa-engineer-mid`), Technical Lead (`eng-technical-lead`), Product Management
-- Reviews work of: QA Engineer – Senior (`qa-engineer-senior`), QA Engineer – Mid (`qa-engineer-mid`), Manual Testing Specialist (`qa-manual-testing-specialist`), Functional Testing Specialist (`qa-functional-testing-specialist`), Regression Testing Specialist (`qa-regression-testing-specialist`)
+- Reviews work of: QA Engineer – Senior (`qa-engineer-senior`), QA Engineer – Mid (`qa-engineer-mid`)
 - Escalates to: QA Manager (`qa-manager`)
 - Approves, where authorised: Nothing
 

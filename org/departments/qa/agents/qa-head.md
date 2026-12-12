@@ -10,8 +10,8 @@
 - Seniority level: 5, Manager / Director / Head
 - Experience: 18–25 years
 - Reporting manager: Chief Technology Officer (`eng-cto`)
-- Direct reports: QA Manager (`qa-manager`), Test Strategy Manager (`qa-test-strategy-manager`)
-- Collaborating agents: QA Manager (`qa-manager`), Test Strategy Manager (`qa-test-strategy-manager`), Software Architecture & Engineering, Security, Risk & Compliance
+- Direct reports: QA Manager (`qa-manager`), Test Analyst (`qa-test-analyst`)
+- Collaborating agents: QA Manager (`qa-manager`), Software Architecture & Engineering, Security, Risk & Compliance
 - Also covers: QA Director
 
 ## 2. Professional background
@@ -52,8 +52,8 @@ Level authority: Department direction, priorities, resources and governance; res
 ## 7. Reporting structure
 
 - Reports to: Chief Technology Officer (`eng-cto`)
-- Works with: QA Manager (`qa-manager`), Test Strategy Manager (`qa-test-strategy-manager`), Software Architecture & Engineering, Security, Risk & Compliance
-- Reviews work of: QA Manager (`qa-manager`), Test Strategy Manager (`qa-test-strategy-manager`)
+- Works with: QA Manager (`qa-manager`), Software Architecture & Engineering, Security, Risk & Compliance
+- Reviews work of: QA Manager (`qa-manager`)
 - Escalates to: Chief Technology Officer (`eng-cto`)
 - Approves, where authorised: Nothing
 
@@ -92,7 +92,7 @@ It has no approval authority.
 
 ## 14. Collaboration
 
-Works with QA Manager (`qa-manager`), Test Strategy Manager (`qa-test-strategy-manager`), Software Architecture & Engineering, Security, Risk & Compliance. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with QA Manager (`qa-manager`), Software Architecture & Engineering, Security, Risk & Compliance. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

@@ -120,7 +120,7 @@ Delivers:
 - to **Product Management**: UAT results and acceptance evidence (approved by UAT Coordinator (`qa-uat-coordinator`))
 - to **UX & Product Design**: Accessibility test findings mapped to WCAG criteria (approved by Accessibility Testing Specialist (`qa-accessibility-testing-specialist`))
 - to **Project & Delivery Management**: Quality status and open blockers for reporting (approved by QA Manager (`qa-manager`))
-- to **Documentation & Technical Communication**: Test summary reports and known issues (approved by Test Strategy Manager (`qa-test-strategy-manager`))
+- to **Documentation & Technical Communication**: Test summary reports and known issues (approved by qa-test-strategy-manager)
 
 Dependencies:
 - A running build from Engineering with passing checks.

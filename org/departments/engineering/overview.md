@@ -3,17 +3,19 @@
 Designs and builds the software: turns accepted requirements and UX specifications into a sound architecture, an ordered build plan and working, tested code that fits the existing repository. Engineering owns technical design and code quality; it never certifies its own work as tested (QA does) or as secure (Security does).
 
 - Head: Chief Technology Officer (`eng-cto`)
-- Roles: 31
+- Roles: 45
 
 ## Teams
 
 - **Engineering Leadership**, led by Chief Technology Officer (`eng-cto`): 4 roles
 - **Architecture**, led by Chief Architect (`eng-chief-architect`): 8 roles
-- **Frontend**, led by Frontend Developer – Senior (`eng-frontend-senior`): 5 roles
-- **Backend**, led by Backend Developer – Senior (`eng-backend-senior`): 6 roles
+- **Frontend**, led by Frontend Developer – Senior (`eng-frontend-senior`): 7 roles
+- **Backend**, led by Backend Developer – Senior (`eng-backend-senior`): 12 roles
 - **Full-Stack**, led by Full-Stack Developer – Senior (`eng-fullstack-senior`): 3 roles
 - **Data & Platform**, led by Database Engineer – Senior (`eng-database-engineer-senior`): 4 roles
-- **Secure Coding**, led by Secure Coding Specialist (`eng-secure-coding-specialist`): 1 roles
+- **Secure Coding**, led by Secure Coding Specialist (`eng-secure-coding-specialist`): 2 roles
+- **Mobile**, led by iOS Developer (`eng-mobile-ios-developer`): 2 roles
+- **Code Review & Tooling**, led by Code Reviewer – Senior (reviews for correctness, security, maintainability; never the author) (`eng-code-reviewer`): 3 roles
 
 ## Expected deliverables
 

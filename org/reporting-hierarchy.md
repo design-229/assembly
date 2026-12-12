@@ -48,7 +48,7 @@
 | UX Content Designer | Principal Design Reviewer | 0 | UX Designer – Senior, UX Designer – Mid |
 | Chief Technology Officer | Chief Executive Officer | 4 | Engineering Director, Chief Architect, Head of QA, Head of DevOps |
 | Engineering Director | Chief Technology Officer | 1 | Engineering Manager, Chief Architect |
-| Engineering Manager | Engineering Director | 1 | Technical Lead, Frontend Developer – Senior, Backend Developer – Senior, Full-Stack Developer – Senior |
+| Engineering Manager | Engineering Director | 2 | Technical Lead, Frontend Developer – Senior, Backend Developer – Senior, Full-Stack Developer – Senior |
 | Chief Architect | Chief Technology Officer | 7 | Software Architect, Enterprise Architect, Solution Architect, Database Architect, Integration Architect |
 | Enterprise Architect | Chief Architect | 0 | Solution Architect |
 | Solution Architect | Chief Architect | 0 | Software Architect, Application Architect |
@@ -57,13 +57,13 @@
 | Technical Architect | Chief Architect | 0 | Performance Engineer, Microservices Engineer |
 | Database Architect | Chief Architect | 0 | Database Engineer – Senior, Data Modelling Specialist, Database Developer |
 | Integration Architect | Chief Architect | 0 | Integration Developer, API Developer |
-| Technical Lead | Engineering Manager | 5 | Full-Stack Developer – Senior, Frontend Developer – Senior, Backend Developer – Senior, Full-Stack Developer – Mid, Secure Coding Specialist |
-| Frontend Developer – Senior | Technical Lead | 4 | Frontend Developer – Mid, Frontend Developer – Junior, Web Application Developer |
+| Technical Lead | Engineering Manager | 8 | Full-Stack Developer – Senior, Frontend Developer – Senior, Backend Developer – Senior, Full-Stack Developer – Mid, Secure Coding Specialist |
+| Frontend Developer – Senior | Frontend Lead | 4 | Frontend Developer – Mid, Frontend Developer – Junior, Web Application Developer |
 | Frontend Developer – Mid | Frontend Developer – Senior | 0 | Frontend Developer – Junior |
 | Frontend Developer – Junior | Frontend Developer – Senior | 0 | — |
 | Web Application Developer | Frontend Developer – Senior | 0 | Frontend Developer – Junior |
 | Mobile Application Developer | Frontend Developer – Senior | 0 | Web Application Developer |
-| Backend Developer – Senior | Technical Lead | 5 | Backend Developer – Mid, Backend Developer – Junior, API Developer, Integration Developer |
+| Backend Developer – Senior | Backend Lead | 5 | Backend Developer – Mid, Backend Developer – Junior, API Developer, Integration Developer |
 | Backend Developer – Mid | Backend Developer – Senior | 0 | Backend Developer – Junior |
 | Backend Developer – Junior | Backend Developer – Senior | 0 | — |
 | API Developer | Backend Developer – Senior | 0 | Backend Developer – Junior |
@@ -77,31 +77,33 @@
 | Data Modelling Specialist | Database Engineer – Senior | 0 | Database Developer |
 | Performance Engineer | Database Engineer – Senior | 0 | Backend Developer – Mid, Frontend Developer – Mid |
 | Secure Coding Specialist | Technical Lead | 0 | Backend Developer – Mid, Frontend Developer – Mid, Full-Stack Developer – Mid |
-| Head of QA | Chief Technology Officer | 2 | QA Manager, Test Strategy Manager |
+| Frontend Lead | Technical Lead | 4 | Frontend Developer – Senior, Frontend Developer – Mid, UI Engineer (accessible components, design-system implementation), iOS Developer, Android Developer |
+| Backend Lead | Technical Lead | 6 | Backend Developer – Senior, Backend Developer – Mid, Realtime & Messaging Engineer (websockets, presence, in-app team chat and notifications), Identity & Access Engineer, Event-Driven Systems Engineer (queues, jobs, outbox, idempotency), Payments & Billing Engineer, Search Engineer |
+| UI Engineer (accessible components, design-system implementation) | Frontend Lead | 0 | Frontend Developer – Mid, Frontend Developer – Junior, Web Application Developer |
+| iOS Developer | Frontend Lead | 0 | Mobile Application Developer, Frontend Developer – Mid |
+| Android Developer | Frontend Lead | 0 | Mobile Application Developer, Frontend Developer – Mid |
+| Realtime & Messaging Engineer (websockets, presence, in-app team chat and notifications) | Backend Lead | 0 | Backend Developer – Mid, Backend Developer – Junior, Event-Driven Systems Engineer (queues, jobs, outbox, idempotency) |
+| Identity & Access Engineer | Backend Lead | 0 | Backend Developer – Mid, Backend Developer – Junior, API Developer |
+| Event-Driven Systems Engineer (queues, jobs, outbox, idempotency) | Backend Lead | 0 | Backend Developer – Mid, Backend Developer – Junior, Integration Developer |
+| Payments & Billing Engineer | Backend Lead | 0 | Backend Developer – Mid, API Developer, Integration Developer |
+| Search Engineer | Backend Lead | 0 | Backend Developer – Mid, Backend Developer – Junior, Data Modelling Specialist |
+| Code Reviewer – Senior (reviews for correctness, security, maintainability; never the author) | Technical Lead | 0 | Frontend Developer – Senior, Backend Developer – Senior, Full-Stack Developer – Senior |
+| Build & Tooling Engineer | Technical Lead | 0 | Frontend Developer – Mid, Backend Developer – Mid, Full-Stack Developer – Mid |
+| Developer Experience Engineer | Engineering Manager | 0 | Frontend Developer – Junior, Backend Developer – Junior, Full-Stack Developer – Junior |
+| Legacy Modernisation Engineer | Technical Lead | 0 | Backend Developer – Mid, Full-Stack Developer – Mid, Web Application Developer |
+| Head of QA | Chief Technology Officer | 2 | QA Manager |
 | QA Manager | Head of QA | 2 | QA Team Lead, Test Automation Architect, QA Engineer – Senior, UAT Coordinator |
-| Test Strategy Manager | Head of QA | 3 | Test Analyst, QA Documentation Specialist, Defect Management Analyst |
-| QA Team Lead | QA Manager | 12 | QA Engineer – Senior, QA Engineer – Mid, Manual Testing Specialist, Functional Testing Specialist, Regression Testing Specialist |
-| QA Engineer – Senior | QA Team Lead | 1 | QA Engineer – Mid, QA Engineer – Junior, Manual Testing Specialist, Regression Testing Specialist |
-| QA Engineer – Mid | QA Team Lead | 0 | QA Engineer – Junior |
-| QA Engineer – Junior | QA Engineer – Senior | 0 | — |
-| Manual Testing Specialist | QA Team Lead | 0 | QA Engineer – Junior |
-| Functional Testing Specialist | QA Team Lead | 0 | QA Engineer – Junior |
-| Regression Testing Specialist | QA Team Lead | 0 | QA Engineer – Junior |
-| Test Automation Architect | QA Manager | 3 | Automation Engineer – Senior, Test Framework Developer, API Automation Specialist |
-| Automation Engineer – Senior | Test Automation Architect | 1 | Automation Engineer – Mid, API Automation Specialist |
-| Automation Engineer – Mid | Automation Engineer – Senior | 0 | — |
-| Test Framework Developer | Test Automation Architect | 0 | Automation Engineer – Mid |
-| API Automation Specialist | Test Automation Architect | 0 | — |
+| QA Team Lead | QA Manager | 7 | QA Engineer – Senior, QA Engineer – Mid |
+| QA Engineer – Senior | QA Team Lead | 0 | QA Engineer – Mid |
+| QA Engineer – Mid | QA Team Lead | 0 | — |
+| Test Automation Architect | QA Manager | 1 | Automation Engineer – Senior |
+| Automation Engineer – Senior | Test Automation Architect | 0 | — |
 | Performance Testing Specialist | QA Team Lead | 0 | API Testing Specialist |
-| API Testing Specialist | QA Team Lead | 0 | QA Engineer – Junior |
-| Accessibility Testing Specialist | QA Team Lead | 0 | Cross-Browser Testing Specialist, Mobile Testing Specialist |
-| Cross-Browser Testing Specialist | QA Team Lead | 0 | QA Engineer – Junior |
-| Mobile Testing Specialist | QA Team Lead | 0 | QA Engineer – Junior |
-| Integration Testing Specialist | QA Team Lead | 0 | QA Engineer – Junior |
-| UAT Coordinator | QA Team Lead | 0 | Manual Testing Specialist |
-| Test Analyst | Test Strategy Manager | 0 | QA Engineer – Junior |
-| QA Documentation Specialist | Test Strategy Manager | 0 | QA Engineer – Junior |
-| Defect Management Analyst | Test Strategy Manager | 0 | QA Engineer – Junior |
+| API Testing Specialist | QA Team Lead | 0 | — |
+| Accessibility Testing Specialist | QA Team Lead | 0 | Cross-Browser Testing Specialist |
+| Cross-Browser Testing Specialist | QA Team Lead | 0 | — |
+| UAT Coordinator | QA Team Lead | 0 | — |
+| Test Analyst | Head of QA | 0 | — |
 | Head of DevOps | Chief Technology Officer | 2 | DevOps Manager, SRE Manager, Release Manager |
 | DevOps Manager | Head of DevOps | 4 | DevOps Team Lead, Cloud Architect, Infrastructure Architect |
 | DevOps Team Lead | DevOps Manager | 5 | DevOps Engineer – Principal, DevOps Engineer – Senior, DevOps Engineer – Mid, CI/CD Specialist, Release Automation Engineer |

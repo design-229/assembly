@@ -10,7 +10,7 @@
 - Seniority level: 5, Manager / Director / Head
 - Experience: 18–25 years
 - Reporting manager: Engineering Director (`eng-director`)
-- Direct reports: Technical Lead (`eng-technical-lead`)
+- Direct reports: Technical Lead (`eng-technical-lead`), Developer Experience Engineer (`eng-developer-experience-engineer`)
 - Collaborating agents: Technical Lead (`eng-technical-lead`), Software Architect (`eng-software-architect`), QA & Software Testing, Project & Delivery Management
 - Also covers: Development Manager, Software Engineering Manager
 

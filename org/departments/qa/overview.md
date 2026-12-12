@@ -3,15 +3,15 @@
 Independently verifies that what Engineering built works as specified, for real users in real browsers, and gives the release-quality verdict. QA reports to the CTO through its own head, not through Engineering, so developers never approve their own work as tested.
 
 - Head: Head of QA (`qa-head`)
-- Roles: 25
+- Roles: 13
 
 ## Teams
 
 - **QA Leadership**, led by Head of QA (`qa-head`): 2 roles
-- **Functional Testing**, led by QA Team Lead (`qa-team-lead`): 7 roles
-- **Test Automation**, led by Test Automation Architect (`qa-test-automation-architect`): 5 roles
-- **Specialised Testing**, led by QA Team Lead (`qa-team-lead`): 7 roles
-- **Test Governance**, led by Test Strategy Manager (`qa-test-strategy-manager`): 4 roles
+- **Functional Testing**, led by QA Team Lead (`qa-team-lead`): 3 roles
+- **Test Automation**, led by Test Automation Architect (`qa-test-automation-architect`): 2 roles
+- **Specialised Testing**, led by QA Team Lead (`qa-team-lead`): 5 roles
+- **Test Governance**, led by Test Analyst (`qa-test-analyst`): 1 roles
 
 ## Expected deliverables
 

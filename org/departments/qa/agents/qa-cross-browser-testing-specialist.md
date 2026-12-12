@@ -11,7 +11,7 @@
 - Experience: 3–7 years
 - Reporting manager: QA Team Lead (`qa-team-lead`)
 - Direct reports: None
-- Collaborating agents: Mobile Testing Specialist (`qa-mobile-testing-specialist`), Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Software Architecture & Engineering
+- Collaborating agents: Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Software Architecture & Engineering
 
 ## 2. Professional background
 
@@ -47,8 +47,8 @@ Level authority: Owns routine tasks end to end, solves domain problems, peer-rev
 ## 7. Reporting structure
 
 - Reports to: QA Team Lead (`qa-team-lead`)
-- Works with: Mobile Testing Specialist (`qa-mobile-testing-specialist`), Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Software Architecture & Engineering
-- Reviews work of: QA Engineer – Junior (`qa-engineer-junior`)
+- Works with: Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Software Architecture & Engineering
+- Reviews work of: Nobody (submits its own work for review)
 - Escalates to: QA Team Lead (`qa-team-lead`)
 - Approves, where authorised: Nothing
 
@@ -83,7 +83,7 @@ It has no approval authority.
 
 ## 14. Collaboration
 
-Works with Mobile Testing Specialist (`qa-mobile-testing-specialist`), Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Software Architecture & Engineering. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with Accessibility Testing Specialist (`qa-accessibility-testing-specialist`), Software Architecture & Engineering. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

@@ -132,3 +132,59 @@ Finds and fixes performance bottlenecks in code, so the application meets its la
 ### Secure Coding Specialist
 
 Raises the security quality of code at the point it is written, so Security's review finds fewer issues and engineers fix the ones it does find quickly.
+
+### Frontend Lead
+
+Owns the technical direction and quality bar of every client application, so web and mobile work lands consistent, accessible and fast.
+
+### Backend Lead
+
+Owns the shape, reliability and security of server-side code, so specialist backend engineers build coherent services rather than a pile of endpoints.
+
+### UI Engineer (accessible components, design-system implementation)
+
+Makes the shared component library correct and accessible, so feature screens inherit good behaviour instead of reinventing it.
+
+### iOS Developer
+
+Delivers the iOS client so it behaves reliably on real devices, offline and under store review.
+
+### Android Developer
+
+Delivers the Android client so it behaves reliably on real devices, offline and under store review.
+
+### Realtime & Messaging Engineer (websockets, presence, in-app team chat and notifications)
+
+Makes live features such as in-app team chat, presence and notifications dependable, ordered and cheap to run at scale.
+
+### Identity & Access Engineer
+
+Ensures every request is made by a known identity with the right permissions, and that sign-in is both safe and usable.
+
+### Event-Driven Systems Engineer (queues, jobs, outbox, idempotency)
+
+Moves slow and cross-service work off the request path without losing, duplicating or reordering business effects.
+
+### Payments & Billing Engineer
+
+Makes money movement correct, traceable and reconcilable, and keeps card data out of the product's systems.
+
+### Search Engineer
+
+Lets users find the right item quickly, with relevance that is measured rather than guessed.
+
+### Code Reviewer – Senior (reviews for correctness, security, maintainability; never the author)
+
+Is the independent second pair of eyes on every change, so nothing merges on its author's word alone.
+
+### Build & Tooling Engineer
+
+Keeps builds fast, repeatable and the lint and test gates meaningful so engineers trust them.
+
+### Developer Experience Engineer
+
+Shortens the distance from an idea to merged, running code by removing recurring friction from engineering work.
+
+### Legacy Modernisation Engineer
+
+Reduces the risk and cost of ageing code by replacing it in small, proven steps rather than risky rewrites.
