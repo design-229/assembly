@@ -86,6 +86,10 @@ export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSt
     { role: 'user', content: user },
   ];
   let idle = 0;
+  // Repeat guard: the same call with the same arguments and no file change in between
+  // gets its earlier result back with a warning instead of running again.
+  const seen = new Map();
+  const WRITE_TOOLS = new Set(['write_file', 'edit_file', 'delete_file']);
   reporter?.update({ agents_active: (reporter.state.agents_active || 0) + 1 });
   logger?.event('agent_start', { agent: name, model: llm.model });
   try {
@@ -129,11 +133,22 @@ export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSt
         if (!tool) result = `Unknown tool "${call.name}". Available: ${[...toolMap.keys()].join(', ')}`;
         else if (args === null) result = 'Your arguments were not valid JSON. Send them again as a JSON object.';
         else {
-          onToolCall?.(call.name, args);
-          try {
-            result = await tool.run(args, ctx);
-          } catch (err) {
-            result = `Error: ${err?.message || err}`;
+          const key = `${call.name} ${JSON.stringify(args)}`;
+          const prev = seen.get(key);
+          if (prev && call.name !== 'finish') {
+            prev.count += 1;
+            if (prev.count >= 6) throw new Error(`${name} repeated the same ${call.name} call ${prev.count} times without progress`);
+            result = `You already made this exact call ${prev.count - 1} time(s) and nothing has changed since, so it was not run again. ` +
+              `Its result was:\n${String(prev.text).slice(0, 2000)}\n\nDo something different: change the command or arguments, edit a file, or call finish.`;
+          } else {
+            onToolCall?.(call.name, args);
+            try {
+              result = await tool.run(args, ctx);
+            } catch (err) {
+              result = `Error: ${err?.message || err}`;
+            }
+            if (WRITE_TOOLS.has(call.name) && typeof result === 'string' && !/^(Refused|Error)/.test(result)) seen.clear();
+            else if (!(result && typeof result === 'object' && result.__finish)) seen.set(key, { count: 1, text: typeof result === 'string' ? result : JSON.stringify(result) });
           }
         }
         if (result && typeof result === 'object' && result.__finish) {

@@ -244,3 +244,32 @@ test('human: answer from another shell is used, counted and logged; timeout uses
     console.log = log;
   }
 });
+
+test('agent: repeat guard stops identical calls from running again', async () => {
+  const { runAgent } = await import('../src/agent.mjs');
+  let runs = 0;
+  const probe = { name: 'probe', description: 'p', parameters: { type: 'object', properties: {} }, async run() { runs += 1; return 'Refused: nope'; } };
+  const fin = { name: 'finish', description: 'f', parameters: { type: 'object', properties: {} }, async run(a) { return { __finish: true, value: 'ok' }; } };
+  let n = 0;
+  const llm = { model: 'm', async chat() { n += 1; return n <= 3 ? { tool_calls: [{ id: `c${n}`, function: { name: 'probe', arguments: '{}' } }] } : { tool_calls: [{ id: 'f', function: { name: 'finish', arguments: '{}' } }] }; } };
+  const out = await runAgent({ name: 't', llm, system: 's', user: 'u', tools: [probe, fin] });
+  assert.equal(out, 'ok');
+  assert.equal(runs, 1);
+});
+
+test('agent: endless identical calls end the agent early', async () => {
+  const { runAgent } = await import('../src/agent.mjs');
+  const probe = { name: 'probe', description: 'p', parameters: { type: 'object', properties: {} }, async run() { return 'same'; } };
+  const llm = { model: 'm', async chat() { return { tool_calls: [{ id: 'x', function: { name: 'probe', arguments: '{}' } }] }; } };
+  await assert.rejects(runAgent({ name: 't', llm, system: 's', user: 'u', tools: [probe], maxSteps: 60 }), /repeated the same probe call 6 times/);
+});
+
+test('tools: forgives cd prefix and 2>&1, still blocks unsafe commands', async () => {
+  const { prepareCommand } = await import('../src/tools.mjs');
+  const root = process.cwd();
+  assert.equal(prepareCommand('cd /testbed && pnpm test -- a.test.ts 2>&1 | head -50', root).cmd, 'pnpm test -- a.test.ts | head -50');
+  assert.equal(prepareCommand('cd src && ls', root).cwd, root + '/src');
+  assert.equal(prepareCommand("node -e 'let a=1; console.log(a)'", root).error, undefined);
+  for (const bad of ['pnpm test && git push', 'echo x > f', 'pnpm test; ls', 'cat $(ls)', 'git commit -m x', 'pnpm --filter web dev', 'curl https://example.com', 'rm -rf /'])
+    assert.ok(prepareCommand(bad, root).error, bad);
+});

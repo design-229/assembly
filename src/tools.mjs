@@ -28,28 +28,99 @@ const ALLOWED = [
   /^npx\s/,
   /^node\s/,
   /^git\s+(status|diff|log|show|ls-files|grep|blame)\b/,
-  /^(ls|cat|head|tail|wc|grep|rg|find|pwd|echo|sed\s+-n|jq)\b/,
+  /^(ls|cat|head|tail|wc|grep|rg|find|pwd|echo|sed\s+-n|jq|od|xxd|hexdump|sort|uniq|cut|tr|diff|file|stat|true)\b/,
   /^curl\s/,
   /^docker\s+compose\s+(ps|logs|exec)\b/,
 ];
 
-export function checkCommand(cmd) {
-  const c = String(cmd || '').trim();
-  if (!c) return 'Empty command.';
-  if (/[;&`<>]|\$\(|\|\|/.test(c)) return 'Use one simple command: no ;, &&, ||, redirects, backticks or $( ). A single | pipe is fine.';
-  if (/\b(sudo|rm\s+-rf?|chmod|chown|mkfs|kill)\b|\s-delete\b|\s-exec\b|\bsed\s+-i\b/.test(c)) return 'That command is not allowed here. Edit files with the file tools.';
-  const segments = c.split('|').map((s) => s.trim());
-  for (const seg of segments) {
-    if (!ALLOWED.some((r) => r.test(seg))) return `Not allowed: "${seg.split(/\s+/)[0]}". Allowed: pnpm, npx, node, read-only git, ls/cat/grep/find, curl to localhost, docker compose ps/logs/exec.`;
+const ALLOWED_HINT = 'Allowed: pnpm, npx, node, read-only git, ls/cat/grep/find/head/tail/sed -n/od, curl to localhost, docker compose ps/logs/exec.';
+
+// Splits a command on unquoted && and | (quote-aware). Rejects ;, ||, &, redirects,
+// backticks and $( ) outside single quotes. Returns { segments, ops } or { error }.
+export function splitShell(cmd) {
+  const c = String(cmd);
+  const segments = [];
+  const ops = [];
+  let cur = '';
+  let q = null;
+  for (let i = 0; i < c.length; i++) {
+    const ch = c[i];
+    if (q) {
+      if (ch === q) q = null;
+      else if (q === '"' && (ch === '`' || (ch === '$' && c[i + 1] === '('))) return { error: 'No command substitution (backticks or $( )).' };
+      cur += ch;
+      continue;
+    }
+    if (ch === "'" || ch === '"') { q = ch; cur += ch; continue; }
+    if (ch === '\\') { cur += ch + (c[i + 1] ?? ''); i++; continue; }
+    if (ch === '&' && c[i + 1] === '&') { segments.push(cur.trim()); ops.push('&&'); cur = ''; i++; continue; }
+    if (ch === '|' && c[i + 1] === '|') return { error: 'No || chains; run the commands one at a time.' };
+    if (ch === '|') { segments.push(cur.trim()); ops.push('|'); cur = ''; continue; }
+    if (ch === ';') return { error: 'No ; chains; use && or run the commands one at a time.' };
+    if (ch === '&') return { error: 'No background jobs (&).' };
+    if (ch === '<' || ch === '>') return { error: 'No redirects; output is captured for you, and files are written with the file tools.' };
+    if (ch === '`' || (ch === '$' && c[i + 1] === '(')) return { error: 'No command substitution (backticks or $( )).' };
+    cur += ch;
   }
-  if (/^pnpm\s+(run\s+)?(dev|start|serve|preview)\b/.test(c) || /\bvite(\s+dev)?\s*$/.test(c)) return 'Do not start servers; the factory runs the app for browser checks.';
-  if (/^pnpm\s+(publish|login|logout|dlx)\b/.test(c) || /\bnpm\s+publish\b/.test(c)) return 'That pnpm command is not allowed.';
-  if (/--watch\b/.test(c)) return 'Watch mode would never exit. Run once.';
-  if (/^curl\s/.test(c)) {
-    const urls = c.match(/https?:\/\/[^\s'"]+/g) || [];
+  if (q) return { error: 'Unbalanced quotes.' };
+  segments.push(cur.trim());
+  if (segments.some((x) => !x)) return { error: 'Empty part in the command.' };
+  return { segments, ops };
+}
+
+function checkSegment(seg) {
+  if (/\b(sudo|rm\s+-rf?|chmod|chown|mkfs|kill)\b|\s-delete\b|\s-exec\b|\bsed\s+-i\b/.test(seg)) return 'That command is not allowed here. Edit files with the file tools.';
+  if (/^git\b/.test(seg) && /\b(push|commit|reset|checkout|rebase|merge|stash|clean)\b/.test(seg)) return 'git commit/push and other history changes are done by the factory, not agents.';
+  if (!ALLOWED.some((r) => r.test(seg))) return `Not allowed: "${seg.split(/\s+/)[0]}". ${ALLOWED_HINT}`;
+  if (/^pnpm\s+(.*\s)?(run\s+)?(dev|start|serve|preview)(\s|$)/.test(seg) && !/\s(test|vitest)\b/.test(seg)) return 'Do not start servers; the factory runs the app for browser checks.';
+  if (/\bvite(\s+dev)?\s*$/.test(seg)) return 'Do not start servers; the factory runs the app for browser checks.';
+  if (/^pnpm\s+(publish|login|logout|dlx)\b/.test(seg) || /\bnpm\s+publish\b/.test(seg)) return 'That pnpm command is not allowed.';
+  if (/--watch\b/.test(seg)) return 'Watch mode would never exit. Run once.';
+  if (/^curl\s/.test(seg)) {
+    const urls = seg.match(/https?:\/\/[^\s'"]+/g) || [];
     if (!urls.length || urls.some((u) => !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(u))) return 'curl may only call the local app (localhost).';
   }
   return null;
+}
+
+/**
+ * Turns what a model typed into a safe command. Forgives common habits:
+ * a leading "cd <dir> &&" (commands always run in the repo root, or in a folder
+ * inside it), and "2>&1" / "2>/dev/null" (output is always captured).
+ * Returns { cmd, cwd, notes } or { error }.
+ */
+export function prepareCommand(command, repoDir) {
+  let c = String(command || '').trim();
+  const notes = [];
+  if (!c) return { error: 'Empty command.' };
+  c = c.replace(/\s+2>&1(?=\s|$)/g, '').replace(/\s+(?:2|&)?>\s*\/dev\/null(?=\s|$)/g, '').trim();
+  let cwd = repoDir;
+  const cdMatch = c.match(/^cd\s+("[^"]*"|'[^']*'|[^\s&|;]+)\s*(?:&&\s*([\s\S]*))?$/);
+  if (cdMatch) {
+    const target = cdMatch[1].replace(/^["']|["']$/g, '');
+    const abs = path.resolve(repoDir, target);
+    if ((abs === repoDir || abs.startsWith(repoDir + path.sep)) && fs.existsSync(abs)) cwd = abs;
+    else notes.push(`Ignored "cd ${target}": commands always run in the repository root.`);
+    if (!cdMatch[2]) return { error: `cd on its own does nothing here. Commands run in the repository root; give paths relative to it.` };
+    c = cdMatch[2].trim();
+  }
+  const split = splitShell(c);
+  if (split.error) return { error: split.error };
+  for (const seg of split.segments) {
+    if (/^cd\b/.test(seg)) return { error: 'Use cd only at the start of a command.' };
+    const why = checkSegment(seg);
+    if (why) return { error: why };
+  }
+  c = split.segments
+    .map((seg) => seg.replace(/^npx\s+(?!--no\b)/, 'npx --no '))
+    .reduce((acc, seg, i) => (i === 0 ? seg : `${acc} ${split.ops[i - 1]} ${seg}`), '');
+  return { cmd: c, cwd, notes };
+}
+
+// Kept for callers and tests: returns a reason string, or null when allowed.
+export function checkCommand(cmd) {
+  const r = prepareCommand(cmd, process.cwd());
+  return r.error || null;
 }
 
 function numbered(text, start = 1) {
@@ -151,16 +222,15 @@ export const writeTools = [
 
 export const runTool = {
   name: 'run',
-  description: 'Run one shell command in the repo root, e.g. "pnpm --filter api test", "pnpm typecheck", "pnpm exec vitest run path/to/file.test.ts". Servers and watch mode are not allowed.',
+  description: 'Run a shell command in the repository root (you are already there; no cd needed). Examples: "pnpm --filter api test", "pnpm --filter web exec vitest run src/Notes.test.tsx", "pnpm typecheck", "git diff --stat". && and a | pipe are fine. Servers, watch mode, redirects and git commit/push are not allowed.',
   parameters: obj({ command: str('The command'), timeout_sec: { type: 'integer', description: 'Default 300, max 900' } }, ['command']),
   async run({ command, timeout_sec }, ctx) {
-    let cmd = String(command || '').trim();
-    const why = checkCommand(cmd);
-    if (why) return `Refused: ${why}`;
-    cmd = cmd.replace(/^npx\s+(?!--no\b)/, 'npx --no ');
-    const r = await run(cmd, { cwd: ctx.repoDir, timeoutMs: Math.min(900, timeout_sec || 300) * 1000, logger: ctx.logger, label: `agent:${ctx.agentName || 'agent'}` });
+    const prepared = prepareCommand(command, ctx.repoDir);
+    if (prepared.error) return `Refused: ${prepared.error}`;
+    const r = await run(prepared.cmd, { cwd: prepared.cwd, timeoutMs: Math.min(900, timeout_sec || 300) * 1000, logger: ctx.logger, label: `agent:${ctx.agentName || 'agent'}` });
     const out = r.out.length > 12000 ? `[...cut ${r.out.length - 12000} chars...]\n${r.out.slice(-12000)}` : r.out;
-    return `exit code ${r.code}${r.timedOut ? ' (timed out)' : ''}\n${out}`;
+    const note = prepared.notes.length ? `(${prepared.notes.join(' ')})\n` : '';
+    return `${note}exit code ${r.code}${r.timedOut ? ' (timed out)' : ''}\n${out}`;
   },
 };
 
