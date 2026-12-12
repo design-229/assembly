@@ -4,8 +4,8 @@
 const STAGE_TEXT = {
   setup: 'clone the repo, set the factory git identity, install, start and reset the database, run the existing checks as a baseline, protect existing test files',
   triage: 'an analyst agent reads the problem and the code and writes a testable spec; unclear points become questions to a person (blocking ones) or recorded decisions',
-  plan: 'a tech-lead agent splits the spec into ordered backend-then-frontend tasks with tests',
-  implement: 'an engineer agent does each task: code plus new tests, running the narrow checks itself',
+  plan: 'a tech-lead agent splits the spec into ordered backend-then-frontend tasks with tests and puts them on the task board',
+  implement: 'engineer agents claim tasks from the board one at a time (never two agents on one task, never a finished task twice) and write code plus new tests, running the narrow checks themselves',
   verify: 'the factory resets the database and runs typecheck, tests and build; a fixer agent repairs failures (bounded rounds); a verified checkpoint is pushed',
   'browser-qa': 'the factory starts the app; a QA agent signs in and clicks through every acceptance criterion in headless Chromium, with screenshots',
   review: 'an independent reviewer agent (a separate model when configured) reads the diff against the spec; serious findings go back to a fixer',
@@ -16,7 +16,7 @@ function fmtTests(t) {
   return t ? `${t.passed} passed, ${t.failed} failed` : 'no test summary found';
 }
 
-export function renderFactoryMd({ cfg, state, usage, decisions, stages, stuck = [], interventions = 0 }) {
+export function renderFactoryMd({ cfg, state, usage, decisions, stages, stuck = [], interventions = 0, chart = '', board = [] }) {
   const jobs = Object.entries(state.jobs || {}).filter(([, j]) => j.summary || j.status === 'running');
   const baseline = state.baseline;
   const lines = [];
@@ -27,6 +27,17 @@ export function renderFactoryMd({ cfg, state, usage, decisions, stages, stuck = 
   lines.push(`A pipeline of single-purpose agents on open models through an OpenAI-compatible API (builder: \`${cfg.llm.model}\`, reviewer: \`${cfg.llm.reviewModel}\`). No person writes code; the factory commits as \`${cfg.git.name}\`. Stages:`, '');
   for (const s of stages) lines.push(`1. **${s}**: ${STAGE_TEXT[s] || ''}`);
   lines.push('', 'Each new GitHub issue that arrives during the run goes through the same stages as its own job. Status goes to the live dashboard every minute.', '');
+  if (chart) {
+    lines.push('### The team', '');
+    lines.push('Each role has a token budget per run. An agent that reaches it is told to wrap up, gets two more steps, and is then stopped, so no loop can burn the day. Live books: `factory-logs/team.json`.', '');
+    lines.push(chart, '');
+  }
+  if (board.length) {
+    const done = board.filter((t) => t.status === 'done').length;
+    const failed = board.filter((t) => t.status === 'failed').length;
+    lines.push('### Task board', '');
+    lines.push(`${board.length} tasks: ${done} done, ${failed} ended early, ${board.length - done - failed} open. Full board: \`factory-logs/board.md\`.`, '');
+  }
 
   lines.push('## How it tested its own work', '');
   if (baseline) {

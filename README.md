@@ -20,6 +20,25 @@ setup → triage → plan → implement → verify → browser-qa → review →
 | review | An **independent reviewer**, which can be a different model, reads the diff against the spec. A fixer handles any serious findings. |
 | ship | Update the README, write `FACTORY.md`, commit and push. At the end, a fresh clone must install, reset, test and build before `done` is reported. |
 
+## The team
+
+kiln is organised like a small company. The **factory lead** is deterministic code: it runs the stages, owns the push gate and the commits, reports to the dashboard and asks people. It manages these roles:
+
+```
+Factory lead (code)
+├─ Analyst          triage: problem → testable spec
+├─ Tech lead        plan: spec → tasks on the board
+│  ├─ Engineer      claims one task at a time
+│  └─ Fixer         repairs failing checks and review findings
+├─ QA tester        real-browser checks
+├─ Reviewer         independent second check (own model when set)
+├─ Technical writer README
+└─ Release engineer fresh-clone fixes
+```
+
+- **Token budgets per role.** An agent that hits its budget is told to wrap up, gets two more steps, and is then stopped. An optional cap for the whole run is available too. Spending per role is in `factory-logs/team.json` and `FACTORY.md`.
+- **Task board with atomic checkout.** Tasks go on a board (`factory-logs/board.md`). An engineer claims one, and no task ever goes to two agents. The board, spec and plan survive a restart, so a resumed run picks up at the next open task instead of starting over.
+
 ## Safety rails
 
 - **Never makes things worse.** A push gate compares every check with the baseline. If a check that passed before now fails, the factory asks a person. The default answer keeps the last good commit on `main` and parks the work on a side branch.

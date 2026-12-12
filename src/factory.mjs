@@ -16,6 +16,7 @@ import { readTools, writeTools, runTool, browserTool, decisionTool, finishTool }
 import { AppRunner, detectCommands, copyEnvExamples, findUiRules, guessWebUrl, trackedTestFiles, gate, failureReport } from './repo.mjs';
 import * as P from './prompts.mjs';
 import { renderFactoryMd } from './factorymd.mjs';
+import { Team, TaskBoard, roleOf } from './team.mjs';
 
 export const STAGES = ['setup', 'triage', 'plan', 'implement', 'verify', 'browser-qa', 'review', 'ship'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -58,7 +59,10 @@ export class Factory {
       },
     });
     this.server = null;
-    this.progress = { done: 0, total: 0 };
+    this.state.board ||= [];
+    this.state.team ||= {};
+    this.team = new Team(this.state.team, { budgets: cfg.budgets, scale: cfg.budgetScale, runBudget: cfg.runTokenBudget, models: { default: cfg.llm.model, reviewer: cfg.llm.reviewModel } });
+    this.board = new TaskBoard(this.state.board);
   }
 
   save() {
@@ -190,8 +194,17 @@ export class Factory {
   async agent({ name, system, user, tools, llm = this.llm, maxSteps, withUi = false }) {
     const ctxText = P.context({ commands: this.commands, app: { webUrl: this.webUrl }, repoMap: this.repoMap });
     const sys = `${system}\n\n${ctxText}${withUi ? P.uiRulesBlock(this.uiRules) : ''}`;
+    const role = roleOf(name);
+    const budget = this.team.budgetFor(role, this.usage.totalTokens());
+    if (this.cfg.runTokenBudget && budget <= 0) {
+      this.logger.stuck(name, 'The run-wide token budget is used up', 'Skipped this agent; checks and the push gate still protect main.');
+      return null;
+    }
+    const before = { tokens: this.usage.totalTokens(), calls: this.usage.calls };
+    let res = null;
+    let overBudget = false;
     try {
-      return await runAgent({
+      res = await runAgent({
         name,
         llm,
         system: sys,
@@ -200,6 +213,8 @@ export class Factory {
         ctx: this.ctx(name),
         maxSteps: maxSteps || this.cfg.agentMaxSteps,
         maxContextChars: this.cfg.llm.contextChars,
+        tokenBudget: budget,
+        usage: this.usage,
         logger: this.logger,
         reporter: this.reporter,
         onToolCall: (tool, args) => {
@@ -207,7 +222,9 @@ export class Factory {
           this.reporter.setNow(`${name}: ${tool} ${String(what)}`.slice(0, 200));
         },
       });
+      return res;
     } catch (err) {
+      overBudget = Boolean(err.overBudget);
       this.logger.stuck(name, err.message, 'Agent ended early; the pipeline continues and later checks catch gaps.');
       if (/LLM unavailable|LLM 4\d\d/.test(err.message)) {
         await this.reporter.status('blocked', `Model problem: ${err.message.slice(0, 120)}`);
@@ -215,7 +232,19 @@ export class Factory {
         await this.reporter.status('working');
       }
       return null;
+    } finally {
+      this.team.record(role, { tokens: this.usage.totalTokens() - before.tokens, calls: this.usage.calls - before.calls, ok: res != null, overBudget });
+      this.writeTeam();
+      this.save();
     }
+  }
+
+  writeTeam() {
+    this.logger.writeFile('team.json', JSON.stringify(this.team.org(), null, 2));
+  }
+
+  writeBoard() {
+    this.logger.writeFile('board.md', this.board.render());
   }
 
   // ---------------------------------------------------------------- job
@@ -228,29 +257,44 @@ export class Factory {
     logger.info(`=== ${label} ===`);
 
     await reporter.stage('triage', `${label}: reading the problem and the code`);
-    const spec = await this.triage(key, label, text);
+    // On a restart, reuse the spec and plan instead of asking the model again.
+    const spec = js.spec || (await this.triage(key, label, text));
+    js.spec = spec;
     js.summary = spec.summary;
     js.requirements = (spec.requirements || []).length;
 
     await reporter.stage('plan', `${label}: planning the work`);
-    const plan = await this.plan(key, spec);
-    js.tasks = plan.tasks.map((t) => t.title);
-    this.progress.total += plan.tasks.length;
-    reporter.update({ progress: { ...this.progress } });
+    const tasks = js.plan || (await this.plan(key, spec)).tasks;
+    js.plan = tasks;
+    js.tasks = tasks.map((t) => t.title);
+    this.board.add(key, tasks);
+    this.writeBoard();
+    reporter.update({ progress: this.board.progress() });
     this.save();
 
     await reporter.stage('implement', `${label}: building`);
-    for (const [i, t] of plan.tasks.entries()) {
-      reporter.setNow(`${label}: task ${i + 1}/${plan.tasks.length} ${t.title}`);
-      await this.agent({
-        name: `implement-${key}-${t.id || i + 1}`,
+    // Engineers claim tasks from the board one at a time. Finished tasks are never redone.
+    const stale = this.board.inProgressIds();
+    const all = this.board.forJob(key);
+    for (let t; (t = this.board.claim(key, 'engineer', { staleIds: stale })); ) {
+      const n = all.indexOf(t) + 1;
+      const agentName = `implement-${key}-${t.id.split('/').pop()}`;
+      t.assignee = agentName;
+      this.writeBoard();
+      this.save();
+      reporter.setNow(`${label}: task ${n}/${all.length} ${t.title}`);
+      const before = this.usage.totalTokens();
+      const res = await this.agent({
+        name: agentName,
         system: P.IMPLEMENT,
         withUi: t.area !== 'backend',
-        user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nFull plan (for context):\n${plan.tasks.map((x, n) => `${n + 1}. [${x.area}] ${x.title}`).join('\n')}\n\nYOUR TASK (${i + 1}/${plan.tasks.length}): ${t.title}\nArea: ${t.area}\nDetails: ${t.details}\nTests to add: ${t.tests || 'as appropriate'}`,
+        user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nTask board (for context):\n${all.map((x, i) => `${i + 1}. [${x.status}] [${x.area}] ${x.title}`).join('\n')}\n\nYOUR TASK (${n}/${all.length}): ${t.title}\nArea: ${t.area}\nDetails: ${t.details}\nTests to add: ${t.tests || 'as appropriate'}`,
         tools: [...readTools, ...writeTools, runTool, decisionTool, finishTool('Finish the task', { type: 'object', properties: { summary: S, files_changed: arr(S), tests_added: arr(S) }, required: ['summary'] })],
       });
-      this.progress.done += 1;
-      reporter.update({ progress: { ...this.progress } });
+      this.board.complete(t.id, { ok: Boolean(res), summary: res?.summary || 'Agent ended early; verify and review cover the gap.', tokens: this.usage.totalTokens() - before });
+      reporter.update({ progress: this.board.progress() });
+      this.writeBoard();
+      this.save();
     }
 
     let check = await this.verifyLoop(key, label, spec);
@@ -540,6 +584,7 @@ export class Factory {
       const checks = inst.code === 0 ? await fresh.checks() : { ok: false, results: [] };
       const g = gate(checks, this.state.baseline);
       ok = inst.code === 0 && db.ok && g.ok;
+      if (checks.tests) this.state.finalTests = checks.tests;
       report = `install exit ${inst.code}\ndb ok=${db.ok}\n${db.out}\n${failureReport(checks)}`;
       if (fresh.commands.dbDown) await fresh.exec(fresh.commands.dbDown, 'fresh-db-down', 120000);
     }
@@ -563,7 +608,8 @@ export class Factory {
       }
     }
     await this.push('docs: update FACTORY.md and factory logs');
-    const t = this.lastCheck?.tests || this.state.baseline?.tests;
+    // Prefer the fresh-clone result: it is what the judges will see.
+    const t = this.state.finalTests || this.lastCheck?.tests || Object.values(this.state.jobs).at(-1)?.finalTests;
     const jobs = Object.values(this.state.jobs).filter((j) => j.status === 'done' && j.summary);
     const msg = `${jobs.length} job(s) shipped${t ? `, ${t.passed}/${t.passed + t.failed} tests passing` : ''}`;
     await reporter.stage('ship', 'Finished');
@@ -592,7 +638,7 @@ export class Factory {
 
   writeFactoryMd() {
     if (!this.logger.dir) return;
-    const md = renderFactoryMd({ cfg: this.cfg, state: this.state, usage: this.usage.toReport(), decisions: this.logger.read('decisions.md'), stages: STAGES, stuck: this.logger.stuckPoints, interventions: this.reporter.state.human_interventions });
+    const md = renderFactoryMd({ cfg: this.cfg, state: this.state, usage: this.usage.toReport(), decisions: this.logger.read('decisions.md'), stages: STAGES, stuck: this.logger.stuckPoints, interventions: this.reporter.state.human_interventions, chart: this.team.chart(), board: this.board.items });
     fs.writeFileSync(path.join(this.cfg.repoDir, 'FACTORY.md'), this.logger.redact(md));
   }
 }

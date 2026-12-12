@@ -8,6 +8,7 @@
     "apiUrl": "http://localhost:3000/health",
     "startTimeoutSec": 120
   },
+  "budgets": { "engineer": 2000000, "reviewer": 1000000 },
   "askTimeoutMin": 10,
   "maxQuestionsPerJob": 3
 }

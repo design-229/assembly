@@ -70,6 +70,8 @@ async function main() {
       console.log(`Started ${s.startedAt}${s.doneAt ? `, done ${s.doneAt}` : ''}`);
       console.log(`Human interventions: ${s.human_interventions}, restarts: ${s.restarts || 0}`);
       for (const [k, j] of Object.entries(s.jobs || {})) console.log(`- ${k}: ${j.status} ${j.label || ''} ${j.finalTests ? JSON.stringify(j.finalTests) : ''}`);
+      if (s.team && Object.keys(s.team).length) console.log(`Team: ${Object.entries(s.team).map(([r, b]) => `${r} ${b.runs} runs/${b.tokens} tok${b.overBudget ? ` (${b.overBudget} over budget)` : ''}`).join('; ')}`);
+      if (s.board?.length) for (const t of s.board) console.log(`  ${{ todo: '[ ]', in_progress: '[~]', done: '[x]', failed: '[!]' }[t.status]} ${t.id} ${t.title}`);
       if (s.usage) console.log(`LLM calls: ${s.usage.llm_calls}; ${(s.usage.by_model || []).map((m) => `${m.model} in=${m.input_tokens} out=${m.output_tokens}`).join('; ')}`);
       const log = path.join(cfg.repoDir, 'factory-logs', 'run.log');
       if (fs.existsSync(log)) console.log(`\nLast log lines:\n${fs.readFileSync(log, 'utf8').trim().split('\n').slice(-15).join('\n')}`);

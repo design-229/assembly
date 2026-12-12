@@ -67,7 +67,17 @@ function summarize(args) {
  * tools: [{ name, description, parameters, run(args, ctx) }]. The tool named "finish"
  * ends the loop; its run() may return a string to reject the result and keep going.
  */
-export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSteps = 60, maxContextChars = 120000, logger, reporter, onToolCall }) {
+export class BudgetError extends Error {
+  constructor(name, spent, budget) {
+    super(`${name} used its token budget (${spent} of ${budget})`);
+    this.overBudget = true;
+  }
+}
+
+export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSteps = 60, maxContextChars = 120000, logger, reporter, onToolCall, tokenBudget = 0, usage }) {
+  const spentSoFar = () => (usage?.totalTokens ? usage.totalTokens() - startTokens : 0);
+  const startTokens = usage?.totalTokens ? usage.totalTokens() : 0;
+  let graceSteps = null;
   const toolMap = new Map(tools.map((t) => [t.name, t]));
   const specs = tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
   let native = !llm.noTools;
@@ -93,6 +103,10 @@ export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSt
           continue;
         }
         throw err;
+      }
+      if (tokenBudget && graceSteps === null && spentSoFar() >= tokenBudget) {
+        graceSteps = 2; // replies it may still send after being told to finish
+        logger?.warn(`${name}: token budget reached (${spentSoFar()} of ${tokenBudget}); asking it to finish`);
       }
       let calls = (msg.tool_calls || []).map((tc) => ({ id: tc.id, name: tc.function?.name, raw: tc.function?.arguments }));
       if (native && calls.length) {
@@ -131,6 +145,11 @@ export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSt
         const content = cap(text, 14000);
         if (call.id) messages.push({ role: 'tool', tool_call_id: call.id, content });
         else messages.push({ role: 'user', content: `Result of ${call.name}:\n${content}` });
+      }
+      if (graceSteps !== null) {
+        if (graceSteps === 0) throw new BudgetError(name, spentSoFar(), tokenBudget);
+        graceSteps -= 1;
+        messages.push({ role: 'user', content: 'Your token budget for this task is used up. Call finish now with what you have done so far.' });
       }
     }
     throw new Error(`${name} hit the step limit (${maxSteps})`);

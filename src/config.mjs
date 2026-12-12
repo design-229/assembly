@@ -98,6 +98,10 @@ export function loadConfig(args = {}, env = process.env, cwd = process.cwd()) {
     maxFixRounds: num(env.KILN_MAX_FIX_ROUNDS ?? file.maxFixRounds, 4),
     maxReviewRounds: num(env.KILN_MAX_REVIEW_ROUNDS ?? file.maxReviewRounds, 2),
     agentMaxSteps: num(env.KILN_AGENT_MAX_STEPS ?? file.agentMaxSteps, 60),
+    // Per-role token budgets per agent run (see src/team.mjs), a multiplier, and an optional cap for the whole run.
+    budgets: file.budgets || {},
+    budgetScale: num(env.KILN_BUDGET_SCALE ?? file.budgetScale, 1),
+    runTokenBudget: num(env.KILN_RUN_TOKEN_BUDGET ?? file.runTokenBudget, 0),
     allowAnyModel: env.KILN_ALLOW_ANY_MODEL === '1' || args['allow-any-model'] === true,
     allowTestEdits: env.KILN_ALLOW_TEST_EDITS === '1',
     watchUntil: args['watch-until'] || env.KILN_WATCH_UNTIL || '',

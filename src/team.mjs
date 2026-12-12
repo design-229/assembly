@@ -1,0 +1,163 @@
+// The team: an org chart of roles with token budgets, and a task board where each
+// task is claimed by exactly one agent at a time. Both persist in state.json, so a
+// restart keeps the books and never redoes a finished task.
+
+export const ROLES = {
+  lead: { title: 'Factory lead', reportsTo: null, kind: 'code', does: 'Runs the stages, owns the push gate, commits, reports to the dashboard, asks people.' },
+  analyst: { title: 'Analyst', reportsTo: 'lead', does: 'Turns the problem into a testable spec; flags unclear points.' },
+  'tech-lead': { title: 'Tech lead', reportsTo: 'lead', does: 'Splits the spec into ordered tasks on the board.' },
+  engineer: { title: 'Engineer', reportsTo: 'tech-lead', does: 'Claims one task at a time; writes code and new tests.' },
+  fixer: { title: 'Fixer', reportsTo: 'tech-lead', does: 'Repairs failing checks and review findings.' },
+  qa: { title: 'QA tester', reportsTo: 'lead', does: 'Clicks through the running app in a real browser.' },
+  reviewer: { title: 'Reviewer', reportsTo: 'lead', does: 'Independent second check of every change (own model when set).' },
+  writer: { title: 'Technical writer', reportsTo: 'lead', does: 'Updates the README.' },
+  release: { title: 'Release engineer', reportsTo: 'lead', does: 'Makes a fresh clone install, test and build.' },
+};
+
+// Tokens per agent run. Generous: they stop runaway loops, not normal work.
+export const DEFAULT_BUDGETS = {
+  analyst: 600000,
+  'tech-lead': 400000,
+  engineer: 1500000,
+  fixer: 800000,
+  qa: 600000,
+  reviewer: 800000,
+  writer: 150000,
+  release: 600000,
+};
+
+const PREFIX = [
+  [/^triage-/, 'analyst'],
+  [/^plan-/, 'tech-lead'],
+  [/^implement-/, 'engineer'],
+  [/^fresh-fix/, 'release'],
+  [/^fix-/, 'fixer'],
+  [/^qa-/, 'qa'],
+  [/^review-/, 'reviewer'],
+  [/^docs-/, 'writer'],
+];
+
+export function roleOf(agentName) {
+  for (const [re, role] of PREFIX) if (re.test(agentName)) return role;
+  return 'engineer';
+}
+
+export class Team {
+  constructor(books = {}, { budgets = {}, scale = 1, runBudget = 0, models = {} } = {}) {
+    this.books = books; // persisted object: role -> { runs, tokens, calls, ok, failed, overBudget }
+    this.budgets = { ...DEFAULT_BUDGETS, ...budgets };
+    this.scale = scale > 0 ? scale : 1;
+    this.runBudget = runBudget;
+    this.models = models;
+  }
+
+  budgetFor(role, runTokensSoFar = 0) {
+    const own = Math.round((this.budgets[role] ?? DEFAULT_BUDGETS.engineer) * this.scale);
+    if (!this.runBudget) return own;
+    return Math.max(0, Math.min(own, this.runBudget - runTokensSoFar));
+  }
+
+  record(role, { tokens = 0, calls = 0, ok = true, overBudget = false } = {}) {
+    const b = (this.books[role] ||= { runs: 0, tokens: 0, calls: 0, ok: 0, failed: 0, overBudget: 0 });
+    b.runs += 1;
+    b.tokens += tokens;
+    b.calls += calls;
+    if (ok) b.ok += 1;
+    else b.failed += 1;
+    if (overBudget) b.overBudget += 1;
+  }
+
+  org() {
+    return Object.entries(ROLES).map(([id, r]) => ({
+      id,
+      title: r.title,
+      reportsTo: r.reportsTo,
+      model: r.kind === 'code' ? 'deterministic code' : this.models[id] || this.models.default,
+      budget: r.kind === 'code' ? null : this.budgetFor(id),
+      does: r.does,
+      ...(this.books[id] || {}),
+    }));
+  }
+
+  // Indented tree, lead at the top.
+  chart() {
+    const lines = [];
+    const walk = (id, depth) => {
+      const r = ROLES[id];
+      const b = this.books[id];
+      const stats = r.kind === 'code' ? '' : ` · budget ${fmt(this.budgetFor(id))}/run${b ? ` · ${b.runs} runs, ${fmt(b.tokens)} tokens${b.overBudget ? `, ${b.overBudget} over budget` : ''}` : ''}`;
+      lines.push(`${'  '.repeat(depth)}- **${r.title}**${stats}`);
+      for (const [child, c] of Object.entries(ROLES)) if (c.reportsTo === id) walk(child, depth + 1);
+    };
+    walk('lead', 0);
+    return lines.join('\n');
+  }
+}
+
+export class TaskBoard {
+  constructor(items = []) {
+    this.items = items; // persisted array
+  }
+
+  // Idempotent: re-adding a job's tasks after a restart keeps their status.
+  add(job, tasks) {
+    for (const t of tasks) {
+      const id = `${job}/${t.id}`;
+      if (this.items.some((x) => x.id === id)) continue;
+      this.items.push({ id, job, title: t.title, area: t.area, details: t.details, tests: t.tests, status: 'todo', assignee: null, attempts: 0, tokens: 0 });
+    }
+  }
+
+  // Atomic checkout: one task to one agent. A task left in_progress by a crash
+  // is claimable again; a task never goes to two agents at once.
+  claim(job, assignee, { maxAttempts = 2, staleIds = new Set() } = {}) {
+    const t = this.items.find((x) => x.job === job && x.attempts < maxAttempts && (x.status === 'todo' || (x.status === 'in_progress' && staleIds.has(x.id))));
+    if (!t) return null;
+    t.status = 'in_progress';
+    t.assignee = assignee;
+    t.attempts += 1;
+    t.startedAt = new Date().toISOString();
+    return t;
+  }
+
+  complete(id, { ok, summary = '', tokens = 0 }) {
+    const t = this.items.find((x) => x.id === id);
+    if (!t) return;
+    t.status = ok ? 'done' : 'failed';
+    t.summary = String(summary).slice(0, 300);
+    t.tokens += tokens;
+    t.finishedAt = new Date().toISOString();
+  }
+
+  forJob(job) {
+    return this.items.filter((x) => x.job === job);
+  }
+
+  inProgressIds() {
+    return new Set(this.items.filter((x) => x.status === 'in_progress').map((x) => x.id));
+  }
+
+  progress() {
+    return { done: this.items.filter((x) => x.status === 'done' || x.status === 'failed').length, total: this.items.length };
+  }
+
+  render() {
+    const icon = { todo: '[ ]', in_progress: '[~]', done: '[x]', failed: '[!]' };
+    const lines = ['# Task board', '', '`[ ]` todo · `[~]` in progress · `[x]` done · `[!]` failed (checks and review catch what is left)', ''];
+    let job = null;
+    for (const t of this.items) {
+      if (t.job !== job) {
+        job = t.job;
+        lines.push(`\n## ${job}\n`);
+      }
+      lines.push(`- ${icon[t.status]} **${t.title}** (${t.area || 'both'})${t.assignee ? ` · ${t.assignee}` : ''}${t.attempts > 1 ? ` · ${t.attempts} attempts` : ''}${t.tokens ? ` · ${fmt(t.tokens)} tokens` : ''}${t.summary ? `\n  - ${t.summary}` : ''}`);
+    }
+    return `${lines.join('\n')}\n`;
+  }
+}
+
+export function fmt(n) {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)}k`;
+  return String(n);
+}
