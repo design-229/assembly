@@ -312,7 +312,7 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
     let detail = '';
     try {
       // Ask a question with a known answer: a server can be reachable and still send nonsense.
-      const r = await fetch(`${llmCfg.baseUrl}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', ...(llmCfg.apiKey ? { authorization: `Bearer ${llmCfg.apiKey}` } : {}) }, body: JSON.stringify({ model: llmCfg.model, messages: [{ role: 'user', content: 'What is 7*6? Reply with just the number.' }], max_tokens: 12, temperature: 0 }), signal: AbortSignal.timeout(20000) });
+      const r = await fetch(`${llmCfg.baseUrl}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', ...(llmCfg.apiKey ? { authorization: `Bearer ${llmCfg.apiKey}` } : {}) }, body: JSON.stringify({ model: llmCfg.model, messages: [{ role: 'user', content: 'What is 7*6? Reply with just the number.' }], max_tokens: 200, temperature: 0 }), signal: AbortSignal.timeout(20000) });
       if (!r.ok) { detail = `HTTP ${r.status}`; }
       else {
         const msg = (await r.json())?.choices?.[0]?.message;
