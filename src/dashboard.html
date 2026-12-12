@@ -201,6 +201,8 @@
   .ag-g { cursor: pointer; } .ag-g polygon { stroke: var(--m-edge); stroke-width: .5; stroke-linejoin: round; } .ag-g:hover polygon { stroke: var(--gold); stroke-width: 1; }
   .st-g.seat .f-top { fill: color-mix(in srgb, var(--gold) 60%, var(--m-top)); } .st-g.seat .f-left { fill: color-mix(in srgb, var(--gold) 45%, var(--m-left)); } .st-g.seat .f-right { fill: color-mix(in srgb, var(--gold) 35%, var(--m-right)); }
   .st-g.seat.active .f-top { fill: var(--a-top); } .st-g.seat.active .f-left { fill: var(--a-left); } .st-g.seat.active .f-right { fill: var(--a-right); }
+  .pnum-dot { fill: var(--panel, #1c2129); stroke: var(--gold); stroke-width: 1; } .pnum-dot.act { fill: var(--gold); }
+  .pnum { font: 700 8px ui-monospace, monospace; fill: var(--gold2); text-anchor: middle; pointer-events: none; } .pnum-dot.act + .pnum { fill: #1a1405; }
   .fvseg button.on { border-color: var(--gold); color: var(--gold2); }
   .dlbl { font: 600 9px ui-monospace, monospace; fill: var(--text); text-anchor: middle; letter-spacing: .08em; } .dlbl.act { fill: var(--gold2); }
   .orgd summary { cursor: pointer; padding: 6px 0; font-weight: 600; } .orgd .seat { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 4px; padding: 0 4px; } .orgd li { font-size: 12.5px; margin: 2px 0; }
@@ -276,7 +278,7 @@
   <section data-tab="floor">
     <div class="grid2m">
       <div class="panel" id="floorPanel">
-        <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="fvseg" style="display:inline-flex;gap:4px;margin-left:auto;margin-right:10px"><button class="small" id="fvDept" title="Every department with all of its agents">Departments</button><button class="small" id="fvPipe" title="The pipeline stations">Pipeline</button></span><span class="hint">Click a station to instruct that agent</span><button class="small ghost" id="fsBtn" title="Show the factory floor full screen (Esc to leave)">⛶ Full screen</button></div>
+        <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="fvseg" style="display:inline-flex;gap:4px;margin-left:auto;margin-right:10px"><button class="small" id="fvDept" title="Every department with all of its agents">Departments</button><button class="small" id="fvPipe" title="The pipeline stations">Pipeline</button></span><span class="hint">Numbers = the pipeline steps in order, through the departments · click a gold agent to instruct it</span><button class="small ghost" id="fsBtn" title="Show the factory floor full screen (Esc to leave)">⛶ Full screen</button></div>
         <div id="floor"></div>
       </div>
       <div class="col">
@@ -615,6 +617,12 @@ const STATIONS = ORDER.map((r, i) => { const a = (-135 + (i * 360) / ORDER.lengt
 let FLOORVIEW = localStorage.getItem('assembly.floorview') || 'dept';
 const DSHORT = { executive: 'EXECUTIVE', business: 'BUSINESS', product: 'PRODUCT', ux: 'UX & DESIGN', engineering: 'ENGINEERING', qa: 'QA & TESTING', devops: 'DEVOPS', 'data-ai': 'DATA & AI', security: 'SECURITY', delivery: 'DELIVERY', documentation: 'DOCS', marketing: 'MARKETING' };
 const ORGFLOOR = {};
+// The pipeline's stages in order, as the agent that handles each one (the same order the task board uses).
+const FLOW = {
+  lean: ['analyst', 'architect', 'designer', 'tech-lead', 'engineer', 'qa', 'architect', 'release'],
+  standard: ['analyst', 'product-owner', 'architect', 'designer', 'tech-lead', 'engineer', 'qa', 'accessibility', 'architect', 'security', 'release'],
+  enterprise: ['analyst', 'product-manager', 'product-owner', 'ux-researcher', 'architect', 'data-ai', 'designer', 'tech-lead', 'project-manager', 'engineer', 'qa', 'accessibility', 'architect', 'security', 'devops', 'release', 'content', 'retrospective'],
+};
 // The floor as a campus: one platform per department, every agent a block on it. Blocks grow with
 // seniority; the agents that run in this project's profile are tall and gold; working ones glow.
 function deptFloor(p, o, act, working, talk, sel, books) {
@@ -639,6 +647,7 @@ function deptFloor(p, o, act, working, talk, sel, books) {
   const box = (x, y, w, d, hgt, z = 0) => poly([iso(x + w, y, z), iso(x + w, y + d, z), iso(x + w, y + d, z + hgt), iso(x + w, y, z + hgt)], 'f-right') + poly([iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + hgt), iso(x, y + d, z + hgt)], 'f-left') + poly([iso(x, y, z + hgt), iso(x + w, y, z + hgt), iso(x + w, y + d, z + hgt), iso(x, y + d, z + hgt)], 'f-top');
   let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="${working ? 'running' : ''}" role="img" aria-label="Factory floor: every department and its agents">`;
   const spot = {};
+  const profile = p.orgProfile || 'lean';
   let labels = '';
   for (const pl of plots.slice().sort((a, b) => a.x + a.y - (b.x + b.y))) {
     const live = pl.roles.some((r) => r.seat && act.has(r.seat));
@@ -655,6 +664,23 @@ function deptFloor(p, o, act, working, talk, sel, books) {
       svg += `<g ${attrs}><title>${tip.replace(/[<>&"]/g, '')}</title>${box(gx + off, gy + off, sz, sz, hgt, 0.02)}</g>`;
     }
   }
+  // The pipeline runs through the departments: a pipe from the agent of each stage to the next, with the
+  // step numbers on the agents, work packets travelling along it, and the active stage lit.
+  const flow = (FLOW[profile] || FLOW.lean).filter((r) => spot[r]);
+  const curve = (a, b) => `M${pt(a)} Q${((a[0] + b[0]) / 2).toFixed(1)},${(Math.min(a[1], b[1]) - 30).toFixed(1)} ${pt(b)}`;
+  let pipes = '', whole = '';
+  for (let i = 0; i < flow.length - 1; i++) {
+    if (flow[i] === flow[i + 1]) continue;
+    const a = spot[flow[i]], b = spot[flow[i + 1]], d = curve(a, b);
+    const hot = act.has(flow[i + 1]) || act.has(flow[i]);
+    pipes += `<path class="pipe ${hot ? 'flow' : ''}" d="${d}"/><path class="pipe-core" d="${d}"/>${hot ? `<path class="flowline" d="${d}"/>` : ''}`;
+    whole += (whole ? ' ' : `M${pt(a)} `) + `Q${((a[0] + b[0]) / 2).toFixed(1)},${(Math.min(a[1], b[1]) - 30).toFixed(1)} ${pt(b)}`;
+  }
+  if (working && whole) for (let i = 0; i < 4; i++) pipes += `<circle class="packet" r="3"><animateMotion dur="${Math.max(10, flow.length * 2.5)}s" begin="${-i * 3}s" repeatCount="indefinite" path="${whole}"/></circle>`;
+  const steps = {};
+  flow.forEach((r, i) => { (steps[r] ||= []).push(i + 1); });
+  for (const [r, n] of Object.entries(steps)) { const a = spot[r]; pipes += `<circle class="pnum-dot ${act.has(r) ? 'act' : ''}" cx="${a[0].toFixed(1)}" cy="${(a[1] - 9).toFixed(1)}" r="7"/><text class="pnum" x="${a[0].toFixed(1)}" y="${(a[1] - 6).toFixed(1)}">${n[0]}</text>`; }
+  svg += pipes;
   svg += `<g class="labels">${labels}</g>`;
   for (const m of talk) {
     const a = spot[m.fromRole === 'lead' ? 'lead' : m.fromRole]; if (!a) continue;
