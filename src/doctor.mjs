@@ -87,25 +87,43 @@ export async function doctor(cfg, args, factoryRoot) {
   console.log('\nModel');
   const policy = checkModelPolicy(cfg);
   await check('Free or open-weight model configured', async () => ({ ok: !policy.length, info: policy.join(' ') || `${cfg.llm.model} via ${cfg.llm.baseUrl}` }));
+  // One tiny tool-call request. Returns {ok, info}. A 5xx or a timeout is tried once more: shared model servers blip.
+  const probe = async (baseUrl, apiKey, model) => {
+    let last;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(`${baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content: 'Call the ping tool with message "hi".' }],
+            tools: [{ type: 'function', function: { name: 'ping', description: 'Ping', parameters: { type: 'object', properties: { message: { type: 'string' } }, required: ['message'] } } }],
+            max_tokens: 200,
+          }),
+          signal: AbortSignal.timeout(120000),
+        });
+        const text = await res.text();
+        if (res.ok) {
+          const native = Boolean(JSON.parse(text).choices?.[0]?.message?.tool_calls?.length);
+          return { ok: true, info: native ? 'native tool calling works' : 'replied without native tools; the factory will use its text protocol' };
+        }
+        last = { ok: false, info: `${res.status} ${text.replace(/\s+/g, ' ').slice(0, 160)}`.trim(), retry: res.status >= 500 || res.status === 429 };
+      } catch (err) { last = { ok: false, info: err.message, retry: true }; }
+      if (!last.retry) break;
+      await new Promise((r) => setTimeout(r, 4000));
+    }
+    return last;
+  };
   if (cfg.llm.model) {
-    await check('Model answers with tool calls', async () => {
-      const res = await fetch(`${cfg.llm.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(cfg.llm.apiKey ? { Authorization: `Bearer ${cfg.llm.apiKey}` } : {}) },
-        body: JSON.stringify({
-          model: cfg.llm.model,
-          messages: [{ role: 'user', content: 'Call the ping tool with message "hi".' }],
-          tools: [{ type: 'function', function: { name: 'ping', description: 'Ping', parameters: { type: 'object', properties: { message: { type: 'string' } }, required: ['message'] } } }],
-          max_tokens: 200,
-        }),
-        signal: AbortSignal.timeout(120000),
-      });
-      const text = await res.text();
-      if (!res.ok) return { ok: false, info: `${res.status} ${text.slice(0, 200)}` };
-      const msg = JSON.parse(text).choices?.[0]?.message;
-      const native = Boolean(msg?.tool_calls?.length);
-      return { ok: true, info: native ? 'native tool calling works' : 'model replied without native tools; the factory will use its text protocol' };
-    });
+    const main = await probe(cfg.llm.baseUrl, cfg.llm.apiKey, cfg.llm.model);
+    const hasBackup = Boolean(cfg.llm.fallbackBaseUrl && cfg.llm.fallbackModel && cfg.llm.fallbackApiKey);
+    let backup = null;
+    if (hasBackup) backup = await probe(cfg.llm.fallbackBaseUrl, cfg.llm.fallbackApiKey, cfg.llm.fallbackModel);
+    // A down main model is not a failed run when the backup answers: the factory switches by itself.
+    await check('Model answers with tool calls', async () => (main.ok ? main : backup?.ok ? { ok: true, info: `${cfg.llm.model} is not answering (${main.info}); the factory will switch to the backup` } : main));
+    if (hasBackup) await check(`Backup model answers (${cfg.llm.fallbackModel})`, async () => backup);
+    else console.log('  (no backup model configured: set OPENROUTER_API_KEY or ASSEMBLY_FALLBACK_* so a model outage does not stop the run)');
   }
 
   console.log('\nLive dashboard');
