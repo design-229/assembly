@@ -315,7 +315,7 @@ export function orgSummary(org, profile = 'lean') {
     profile,
     profiles: PROFILES.map((p) => ({ id: p, summary: org.profiles[p]?.summary })),
     roles: org.roles.size,
-    departments: org.depts.map((d) => ({
+    departments: [{ id: 'executive', letter: '', name: 'Executive leadership', head: org.ceo.title, purpose: 'Sets organisation-wide direction and resolves cross-department conflicts. Every department head reports here.', teams: [{ name: 'Executive', roles: [{ id: org.ceo.id, title: org.ceo.title, level: org.ceo.level, reportsTo: '', seat: null }] }] }].concat(org.depts.map((d) => ({
       id: d.id,
       letter: d.letter,
       name: d.name,
@@ -325,7 +325,7 @@ export function orgSummary(org, profile = 'lean') {
         name: t.name,
         roles: d.roles.filter((r) => r.team === t.id).map((r) => ({ id: r.id, title: r.title, level: r.level, reportsTo: org.roles.get(r.reportsTo)?.title || '', seat: Object.entries(seats).find(([, v]) => v === r.id)?.[0] || null })),
       })),
-    })),
+    }))),
     seats: Object.entries(seats).map(([seat, id]) => ({ seat, id, title: org.roles.get(id)?.title, dept: deptName(org, org.roles.get(id)?.dept) })),
     gates: gatesFor(org, profile),
   };

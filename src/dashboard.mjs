@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { listPending, writeAnswer } from './human.mjs';
 import { writeCommand, pendingCommands, STEERING, ROLES_FOR_OPERATOR } from './control.mjs';
 import { DEFAULT_BUDGETS, roleOf, rolesFor } from './team.mjs';
-import { loadOrg, orgSummary } from './org.mjs';
+import { loadOrg, orgSummary, rolePrompt } from './org.mjs';
 import { LLM, isDegenerate } from './llm.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -323,6 +323,11 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
       }
       if (req.method === 'GET' && url.pathname === '/api/snapshot') return send(200, full());
       if (req.method === 'GET' && url.pathname === '/api/model') return send(200, await checkModel());
+      if (req.method === 'GET' && url.pathname === '/api/org-role') {
+        const org = loadOrg();
+        const r = org?.roles.get(String(url.searchParams.get('id') || ''));
+        return r ? send(200, { id: r.id, title: r.title, markdown: rolePrompt(org, r) }) : send(404, { error: 'No such role.' });
+      }
       if (req.method === 'GET' && url.pathname === '/api/org') {
         try {
           const org = loadOrg();

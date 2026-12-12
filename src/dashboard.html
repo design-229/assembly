@@ -241,6 +241,7 @@
   <div class="tabs" role="tablist">
     <button data-view="floor" class="on">◇ Floor</button>
     <button data-view="console">▤ Console</button>
+    <button data-view="org">▣ Organisation</button>
     <button data-view="files">▦ Files</button>
   </div>
   <span class="grow"></span>
@@ -284,6 +285,15 @@
     <div class="grid2">
       <div class="panel"><div class="ph"><h2>Jobs</h2><span class="meta" id="jobsMeta"></span></div><div class="pb" id="jobs"></div></div>
       <div class="panel"><div class="ph"><h2>Your actions</h2><span class="meta">each one counts as a human intervention</span></div><div class="pb" id="operator"></div></div>
+    </div>
+  </section>
+
+  <section data-tab="org" hidden>
+    <div class="files">
+      <div class="panel"><div class="ph"><h2>Departments &amp; agents</h2><span class="meta" id="orgTabMeta"></span></div><div class="pb">
+        <div style="display:flex;gap:8px;margin-bottom:8px"><input id="orgFilter" placeholder="Search roles, e.g. security, designer…" style="flex:1"><select id="orgProfile"><option value="lean">Lean</option><option value="standard">Standard</option><option value="enterprise">Enterprise</option></select></div>
+        <div class="orgd" id="orgTree" style="max-height:72vh;overflow:auto"></div></div></div>
+      <div class="panel"><div class="ph"><h2 id="orgRoleTitle" style="text-transform:none;letter-spacing:.02em">Pick a role</h2></div><div class="pb"><div class="viewer" id="orgRole" style="white-space:pre-wrap;max-height:76vh;overflow:auto"><div class="empty">Click any role on the left to read its full 17-section profile: background, responsibilities, authority, reporting line, limits and escalation. Highlighted roles run as agents in the selected profile.</div></div></div></div>
     </div>
   </section>
 
@@ -383,6 +393,34 @@ async function api(path, body) {
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
+let ORG = null;
+async function loadOrgTab(profile) {
+  const sel = $('orgProfile');
+  if (!profile) profile = ORG?.profile || cur()?.orgProfile || 'lean';
+  sel.value = profile;
+  try { ORG = await apiGet('/api/org?profile=' + profile); } catch (e) { $('orgTree').textContent = e.message; return; }
+  paintOrgTree();
+}
+function paintOrgTree() {
+  if (!ORG) return;
+  const q = ($('orgFilter').value || '').trim().toLowerCase();
+  let shown = 0;
+  const depts = ORG.departments.map((d) => {
+    const teams = d.teams.map((t) => ({ name: t.name, roles: t.roles.filter((r) => !q || (r.title + ' ' + d.name + ' ' + t.name).toLowerCase().includes(q)) })).filter((t) => t.roles.length);
+    return { d, teams };
+  }).filter((x) => x.teams.length);
+  for (const x of depts) shown += x.teams.reduce((n, t) => n + t.roles.length, 0);
+  $('orgTabMeta').textContent = `${ORG.departments.length} departments · ${ORG.roles} roles · ${ORG.seats.length} run as agents in “${ORG.profile}”${q ? ` · ${shown} match` : ''}`;
+  $('orgTree').replaceChildren(...depts.map(({ d, teams }) => {
+    const det = h('details', q ? { open: '' } : {}, h('summary', {}, `${d.letter}. ${d.name} · head: ${d.head} · ${teams.reduce((n, t) => n + t.roles.length, 0)} roles`),
+      h('div', { class: 'muted', style: 'font-size:12px;margin:0 0 6px' }, d.purpose),
+      ...teams.map((t) => h('div', {}, h('div', { style: 'font-size:12.5px;font-weight:600;margin-top:6px' }, t.name), h('ul', { style: 'margin:2px 0;padding-left:18px' }, t.roles.map((r) => h('li', { style: 'cursor:pointer', onclick: () => openRole(r.id) }, h('span', { class: r.seat ? 'seat' : '' }, r.title), ` · L${r.level}`, r.reportsTo ? h('span', { class: 'faint' }, ` · reports to ${r.reportsTo}`) : null, r.seat ? h('span', { class: 'faint' }, ` · runs as “${r.seat}”`) : null))))));
+    return det;
+  }));
+}
+async function openRole(id) {
+  try { const r = await apiGet('/api/org-role?id=' + encodeURIComponent(id)); $('orgRoleTitle').textContent = r.title; $('orgRole').textContent = r.markdown; } catch (e) { $('orgRole').textContent = e.message; }
+}
 async function openOrg() {
   const p = cur() || null;
   const profile = (p && p.orgProfile) || 'lean';
@@ -411,7 +449,7 @@ const locked = (p) => Boolean(DATA?.config.eventMode || p?.live?.eventMode);
 function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem('assembly.theme', t); $('themeBtn').textContent = t === 'dark' ? '☀' : '☾'; $('themeBtn').title = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'; }
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 setTheme(document.documentElement.dataset.theme);
-function setView(v) { VIEW = v; document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === v)); document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== v; }); painted.clear(); if (v === 'files' && !FILES) loadFiles(); render(); }
+function setView(v) { VIEW = v; document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === v)); document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== v; }); painted.clear(); if (v === 'files' && !FILES) loadFiles(); if (v === 'org') loadOrgTab(); render(); }
 document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
 $('projSel').onchange = (e) => { SEL = e.target.value; localStorage.setItem('assembly.sel', SEL); painted.clear(); FILES = null; OPEN = null; if (VIEW === 'files') loadFiles(); render(); };
 $('fileSearch').oninput = (e) => { $('fileFilter').value = e.target.value; if (VIEW !== 'files') setView('files'); else renderFiles(); };
@@ -829,7 +867,9 @@ $('runGo').onclick = async () => {
 $('stopAllBtn').onclick = async () => { const live = DATA.projects.filter((p) => p.running); if (!live.length || !confirm(`Stop all ${live.length} running factor${live.length > 1 ? 'ies' : 'y'}? Each saves its state and can be restarted.`)) return; for (const p of live) await api('/api/stop', { project: p.id }).catch(() => {}); };
 $('shotClose').onclick = () => $('shotDlg').close();
 $('orgClose').onclick = () => $('orgDlg').close();
-$('orgBtn').onclick = openOrg;
+$('orgBtn').onclick = () => setView('org');
+$('orgFilter').oninput = paintOrgTree;
+$('orgProfile').onchange = () => loadOrgTab($('orgProfile').value);
 function setChat(on) { $('shell').classList.toggle('nochat', !on); $('chatShow').style.display = on ? 'none' : 'inline-flex'; localStorage.setItem('assembly.chat', on ? '1' : '0'); painted.delete('floor'); }
 $('chatHide').onclick = () => setChat(false);
 $('chatShow').onclick = () => setChat(true);
