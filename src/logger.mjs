@@ -14,6 +14,7 @@ const TOKEN_PATTERNS = [
   /\b(?:ghp|gho|ghs|ghu|ghr|github_pat)_[A-Za-z0-9_]{20,}/g,
   /\bsk-[A-Za-z0-9_-]{16,}/g,
   /\bft_[A-Za-z0-9_-]{8,}/g,
+  /\bllm_[A-Za-z0-9]{16,}/g,
   /\bgsk_[A-Za-z0-9]{20,}/g,
   /\bhf_[A-Za-z0-9]{20,}/g,
   /\bAIza[A-Za-z0-9_-]{30,}/g,

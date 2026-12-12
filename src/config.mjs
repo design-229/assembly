@@ -44,10 +44,12 @@ function num(v, d) {
 export function eventsUrl(server) {
   if (!server) return '';
   let s = String(server).trim().replace(/\/+$/, '');
-  if (!/^https?:\/\//.test(s)) s = `http://${s}`;
-  if (!/:\d+/.test(s.replace(/^https?:\/\//, ''))) s = `${s}:8787`;
-  if (!s.endsWith('/v1/events')) s = `${s}/v1/events`;
-  return s;
+  // A full URL (scheme given) is used as is, apart from adding /v1/events when missing.
+  if (/^https?:\/\//.test(s)) return s.endsWith('/v1/events') ? s : `${s}/v1/events`;
+  // A bare host or host:port gets http:// and the default port 8787.
+  if (!/:\d+$/.test(s.split('/')[0])) s = s.replace(/^([^/]+)/, '$1:8787');
+  s = `http://${s}`;
+  return s.endsWith('/v1/events') ? s : `${s}/v1/events`;
 }
 
 export function loadConfig(args = {}, env = process.env, cwd = process.cwd()) {

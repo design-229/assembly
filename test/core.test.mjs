@@ -26,6 +26,9 @@ test('config: dashboard URL normalisation and args', () => {
   assert.equal(eventsUrl('10.0.0.5'), 'http://10.0.0.5:8787/v1/events');
   assert.equal(eventsUrl('http://h:9000/'), 'http://h:9000/v1/events');
   assert.equal(eventsUrl('http://h:8787/v1/events'), 'http://h:8787/v1/events');
+  assert.equal(eventsUrl('https://floor.example.com/v1/events'), 'https://floor.example.com/v1/events');
+  assert.equal(eventsUrl('https://floor.example.com'), 'https://floor.example.com/v1/events');
+  assert.equal(eventsUrl('10.0.0.5:9000'), 'http://10.0.0.5:9000/v1/events');
   assert.deepEqual(parseArgs(['run', '--repo', 'u', '--resume', '--x=1']), { _: ['run'], repo: 'u', resume: true, x: '1' });
   const t = parseUntil('17:30', new Date('2026-12-12T10:00:00'));
   assert.equal(new Date(t).getHours(), 17);
