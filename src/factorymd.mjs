@@ -24,7 +24,7 @@ export function renderFactoryMd({ cfg, state, usage, decisions, stages, stuck = 
   lines.push(`_Written by the factory. Run started ${state.startedAt}; updated ${new Date().toISOString()}._`, '');
 
   lines.push('## How the factory works', '');
-  lines.push(`A pipeline of single-purpose agents on open models through an OpenAI-compatible API (builder: \`${cfg.llm.model}\`, reviewer: \`${cfg.llm.reviewModel}\`). No person writes code; the factory commits as \`${cfg.git.name}\`. Stages:`, '');
+  lines.push(`A pipeline of single-purpose agents on open models through an OpenAI-compatible API (builder: \`${cfg.llm.model}\`, reviewer: \`${cfg.llm.reviewModel}\`${cfg.llm.fallbackModel ? `, backup: \`${cfg.llm.fallbackModel}\`, used only while the builder's model kept failing (errors, timeouts or broken replies); paid providers are capped at $${cfg.llm.paidBudgetUsd}` : ''}). No person writes code; the factory commits as \`${cfg.git.name}\`. Stages:`, '');
   for (const s of stages) lines.push(`1. **${s}**: ${STAGE_TEXT[s] || ''}`);
   lines.push('', 'Each new GitHub issue that arrives during the run goes through the same stages as its own job. Status goes to the live dashboard every minute.', '');
   if (chart) {

@@ -71,6 +71,13 @@ export function loadConfig(args = {}, env = process.env, cwd = process.cwd()) {
       reviewBaseUrl: String(env.ASSEMBLY_REVIEW_BASE_URL || llm.reviewBaseUrl || baseUrl).replace(/\/+$/, ''),
       reviewApiKey: env.ASSEMBLY_REVIEW_API_KEY || env.ASSEMBLY_LLM_API_KEY || '',
       reviewModel: env.ASSEMBLY_REVIEW_MODEL || llm.reviewModel || env.ASSEMBLY_MODEL || llm.model || '',
+      // Backup model when the main one keeps failing. With an OpenRouter key and nothing else
+      // set, the backup is deepseek-v4.1-flash there.
+      fallbackBaseUrl: String(env.ASSEMBLY_FALLBACK_BASE_URL || llm.fallbackBaseUrl || (env.OPENROUTER_API_KEY ? 'https://openrouter.ai/api/v1' : '')).replace(/\/+$/, ''),
+      fallbackApiKey: env.ASSEMBLY_FALLBACK_API_KEY || env.OPENROUTER_API_KEY || '',
+      fallbackModel: env.ASSEMBLY_FALLBACK_MODEL || llm.fallbackModel || (env.OPENROUTER_API_KEY ? 'deepseek/deepseek-v4.1-flash' : ''),
+      // Dollar cap for paid providers (OpenRouter). After it, only the free models are used.
+      paidBudgetUsd: num(env.ASSEMBLY_PAID_BUDGET_USD ?? llm.paidBudgetUsd, 3.5),
       temperature: num(env.ASSEMBLY_TEMPERATURE ?? llm.temperature, 0.2),
       maxOutputTokens: num(env.ASSEMBLY_MAX_OUTPUT_TOKENS ?? llm.maxOutputTokens, 8192),
       timeoutMs: num(env.ASSEMBLY_LLM_TIMEOUT_SEC ?? llm.timeoutSec, 300) * 1000,
@@ -128,6 +135,8 @@ export function checkModelPolicy(cfg) {
     ['ASSEMBLY_REVIEW_MODEL', cfg.llm.reviewModel],
     ['ASSEMBLY_LLM_BASE_URL', cfg.llm.baseUrl],
     ['ASSEMBLY_REVIEW_BASE_URL', cfg.llm.reviewBaseUrl],
+    ['ASSEMBLY_FALLBACK_MODEL', cfg.llm.fallbackModel],
+    ['ASSEMBLY_FALLBACK_BASE_URL', cfg.llm.fallbackBaseUrl],
   ]) {
     if (value && BANNED_MODEL.test(value)) problems.push(`${label}=${value} is not a free or open-weight model.`);
   }

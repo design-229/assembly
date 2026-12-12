@@ -413,7 +413,9 @@ function render() {
   paint('onlineChip', [running.length, working], () => [h('span', { class: 'dot ' + (running.length ? 'green pulse' : '') }), h('span', {}, running.length ? `${running.length} live · ${working} working` : 'no runs live')]);
   const m = MODEL?.model || DATA.config.model;
   const workers = cur()?.live?.workers;
-  paint('modelChip', [m, MODEL?.host, MODEL?.online, MODEL?.local, workers], () => m ? [h('span', { class: 'dot ' + (MODEL?.online ? 'green' : MODEL ? 'red' : '') }), h('span', { title: MODEL?.host ? `${MODEL.local ? 'local' : 'hosted'} · ${MODEL.host}` : '' }, m), workers ? h('span', { class: 'muted' }, ` · workers ${workers}`) : null] : ['no model set']);
+  const paid = cur()?.paidUsd || 0;
+  const tip = [MODEL?.host ? `builder: ${m} (${MODEL.local ? 'local' : 'hosted'} · ${MODEL.host}) — ${MODEL.detail || ''}` : '', MODEL?.reviewModel && MODEL.reviewModel !== m ? `architect review: ${MODEL.reviewModel}` : '', MODEL?.fallbackModel ? `backup when the builder's model fails: ${MODEL.fallbackModel}` : '', MODEL?.paidBudgetUsd ? `paid spend: $${paid.toFixed(2)} of $${MODEL.paidBudgetUsd}` : ''].filter(Boolean).join('\n');
+  paint('modelChip', [m, MODEL?.host, MODEL?.online, MODEL?.broken, MODEL?.local, workers, paid, MODEL?.fallbackModel], () => m ? [h('span', { class: 'dot ' + (MODEL?.online ? 'green' : MODEL ? 'red' : '') }), h('span', { title: tip }, m), MODEL?.broken ? h('span', { style: 'color:var(--red)' }, ' · broken replies') : null, MODEL?.fallbackModel ? h('span', { class: 'muted', title: tip }, ' · backup ✓') : null, MODEL?.paidBudgetUsd ? h('span', { class: 'muted', title: tip }, ` · $${paid.toFixed(2)}/${MODEL.paidBudgetUsd}`) : null, workers ? h('span', { class: 'muted' }, ` · workers ${workers}`) : null] : ['no model set']);
   paint('eventBadge', DATA.config.eventMode, () => DATA.config.eventMode ? h('span', { class: 'badge b-event', title: 'After the reveal: watch, restart and answer questions only' }, '🔒 EVENT MODE') : null);
   $('stopAllBtn').disabled = !running.length;
   const p = cur();

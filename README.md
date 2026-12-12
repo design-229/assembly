@@ -78,6 +78,14 @@ Agents talk through a team chat. Each one can send a message to everyone or to o
 
 **Event mode** (`--event-mode` or `ASSEMBLY_EVENT_MODE=1`) locks steering. People can then only watch, restart and answer questions, which is what a hands-off run allows. The dashboard listens on 127.0.0.1 only, and every action needs a key that is created at launch.
 
+## Models: main, review and backup
+
+- **Builder:** the main model (`ASSEMBLY_MODEL`), ideally a free one.
+- **Architect review:** can run on a different model (`ASSEMBLY_REVIEW_*`), so the model that wrote the code is not its own only check. If that model fails or runs out of budget, the builder's model reviews instead.
+- **Backup:** when the main model keeps failing (network errors, timeouts, or broken replies such as the same few letters repeated), the factory switches to the backup model (`ASSEMBLY_FALLBACK_*`, or OpenRouter when `OPENROUTER_API_KEY` is set) for five minutes, then tries the main model again.
+- **Dollar cap:** paid providers stop being used at `ASSEMBLY_PAID_BUDGET_USD` (default $3.50). The spend is saved with the run and shown in the dashboard header.
+- **Health check:** the dashboard asks the main model a question with a known answer, so a server that is reachable but sending nonsense shows red.
+
 ## Safety rails
 
 - **Never makes things worse.** A push gate compares every check with the baseline. If a check that passed before now fails, the factory asks a person. The default answer keeps the last good commit on `main` and parks the work on a side branch.

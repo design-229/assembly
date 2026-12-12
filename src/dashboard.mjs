@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { listPending, writeAnswer } from './human.mjs';
 import { writeCommand, pendingCommands, STEERING, ROLES_FOR_OPERATOR } from './control.mjs';
 import { ROLES, DEFAULT_BUDGETS, roleOf } from './team.mjs';
-import { LLM } from './llm.mjs';
+import { LLM, isDegenerate } from './llm.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -156,6 +156,7 @@ export function snapshot(home) {
     instructions: state.instructions || [],
     operator: (state.operator || []).slice(-30),
     chat: (state.chat || []).slice(-80),
+    paidUsd: state.paid_usd || 0,
     queue: state.queue || [], followUps: state.followUps || [],
     questions: listPending(home),
     inbox: pendingCommands(home),
@@ -262,15 +263,21 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
     if (Date.now() - modelStatus.checkedAt < 30000) return modelStatus;
     const started = Date.now();
     let online = false;
+    let broken = false;
     let detail = '';
     try {
-      const r = await fetch(`${llmCfg.baseUrl}/models`, { headers: llmCfg.apiKey ? { authorization: `Bearer ${llmCfg.apiKey}` } : {}, signal: AbortSignal.timeout(5000) });
-      online = r.status < 500;
-      detail = r.ok ? 'reachable' : `HTTP ${r.status}`;
-    } catch (err) { detail = err.name === 'TimeoutError' ? 'no answer in 5 s' : 'unreachable'; }
+      // Ask a question with a known answer: a server can be reachable and still send nonsense.
+      const r = await fetch(`${llmCfg.baseUrl}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', ...(llmCfg.apiKey ? { authorization: `Bearer ${llmCfg.apiKey}` } : {}) }, body: JSON.stringify({ model: llmCfg.model, messages: [{ role: 'user', content: 'What is 7*6? Reply with just the number.' }], max_tokens: 12, temperature: 0 }), signal: AbortSignal.timeout(20000) });
+      if (!r.ok) { detail = `HTTP ${r.status}`; }
+      else {
+        const msg = (await r.json())?.choices?.[0]?.message;
+        if (isDegenerate(msg) || !/42/.test(String(msg?.content || ''))) { detail = 'reachable, but its replies are broken'; broken = true; }
+        else { online = true; detail = 'answering correctly'; }
+      }
+    } catch (err) { detail = err.name === 'TimeoutError' ? 'no answer in 20 s' : 'unreachable'; }
     let host = '';
     try { host = new URL(llmCfg.baseUrl).host; } catch {}
-    modelStatus = { configured: true, online, detail, latencyMs: Date.now() - started, model: llmCfg.model, reviewModel: llmCfg.reviewModel, host, local: /localhost|127\.0\.0\.1/.test(host), checkedAt: Date.now() };
+    modelStatus = { configured: true, online, broken, detail, fallbackModel: llmCfg.fallbackModel || '', paidBudgetUsd: llmCfg.paidBudgetUsd || 0, latencyMs: Date.now() - started, model: llmCfg.model, reviewModel: llmCfg.reviewModel, host, local: /localhost|127\.0\.0\.1/.test(host), checkedAt: Date.now() };
     return modelStatus;
   };
   const key = crypto.randomBytes(18).toString('base64url');

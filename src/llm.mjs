@@ -4,14 +4,28 @@
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// A reply that is one short piece repeated over and over ("ferferferfer…") is a broken
+// model server, not an answer. Seen on shared event GPUs during an outage.
+export function isDegenerate(message) {
+  if (message?.tool_calls?.length) return false;
+  const text = String(message?.content || '').trim();
+  if (text.length < 16) return false;
+  return /^(.{1,12}?)\1{5,}.{0,12}$/s.test(text);
+}
+
+// Providers that charge money (they report usage.cost); the free event GPUs do not count.
+export const isPaidUrl = (url) => /openrouter\.ai/i.test(String(url || ''));
+
 export class UsageTracker {
   constructor(saved) {
     this.calls = saved?.llm_calls || 0;
+    this.paidUsd = 0; // dollars spent on paid providers; saved apart from the usage report
     this.byModel = new Map((saved?.by_model || []).map((e) => [e.model, { ...e }]));
   }
 
-  add(model, u = {}) {
+  add(model, u = {}, { paid = false } = {}) {
     this.calls += 1;
+    if (paid) this.paidUsd += Number(u?.cost) || 0;
     const e = this.byModel.get(model) || { model, input_tokens: 0, output_tokens: 0, cache_read_tokens: 0 };
     const cached = u.prompt_tokens_details?.cached_tokens || u.cache_read_input_tokens || 0;
     // prompt_tokens includes cached tokens on OpenAI-style APIs; report them apart.
@@ -33,8 +47,13 @@ export class UsageTracker {
 }
 
 export class LLM {
-  constructor({ baseUrl, apiKey, model, temperature = 0.2, maxOutputTokens = 8192, timeoutMs = 300000, minIntervalMs = 0, usage, logger, fetchImpl = globalThis.fetch }) {
-    Object.assign(this, { baseUrl, apiKey, model, temperature, maxOutputTokens, timeoutMs, minIntervalMs, usage, logger, fetchImpl });
+  // fallback: another LLM used when this one keeps failing (errors, timeouts, broken replies).
+  // budgetUsd: for a paid provider, stop using it once this much has been spent.
+  constructor({ baseUrl, apiKey, model, temperature = 0.2, maxOutputTokens = 8192, timeoutMs = 300000, minIntervalMs = 0, usage, logger, fetchImpl = globalThis.fetch, fallback = null, budgetUsd = 0, switchAfter = 2, coolDownMs = 300000, wait = sleep }) {
+    Object.assign(this, { baseUrl, apiKey, model, temperature, maxOutputTokens, timeoutMs, minIntervalMs, usage, logger, fetchImpl, fallback, budgetUsd, switchAfter, coolDownMs });
+    this.paid = isPaidUrl(baseUrl);
+    this.wait = wait;
+    this.preferFallbackUntil = 0;
     this.noTools = false;
     this.lastCallAt = 0;
     this.logged = new Map();
@@ -46,7 +65,36 @@ export class LLM {
     this.lastCallAt = Date.now();
   }
 
-  async chat({ messages, tools, logKey = 'llm' }) {
+  overBudget() {
+    return this.paid && this.budgetUsd > 0 && (this.usage?.paidUsd || 0) >= this.budgetUsd;
+  }
+
+  usable() {
+    return !this.overBudget();
+  }
+
+  // Uses this model; when it keeps failing, or a paid one is out of budget, uses the fallback.
+  async chat(opts) {
+    const fb = this.fallback && this.fallback !== this && this.fallback.usable() ? this.fallback : null;
+    if (this.overBudget()) {
+      if (fb) return fb.own(opts, 8);
+      throw new Error(`The ${this.model} budget of $${this.budgetUsd} is used up.`);
+    }
+    if (fb && Date.now() < this.preferFallbackUntil) {
+      try { return await fb.own(opts, 2); } catch (err) { this.logger?.warn(`Fallback ${fb.model} failed too (${err.message}); back to ${this.model}.`); }
+    }
+    if (!fb) return this.own(opts, 8);
+    try {
+      return await this.own(opts, this.switchAfter);
+    } catch (err) {
+      if (!err.retryable) throw err;
+      this.preferFallbackUntil = Date.now() + this.coolDownMs;
+      this.logger?.warn(`${this.model} is failing (${err.message}). Using ${fb.model} for ${Math.round(this.coolDownMs / 60000)} min.`);
+      return fb.own(opts, 8);
+    }
+  }
+
+  async own({ messages, tools, logKey = 'llm' }, attempts = 8) {
     const body = {
       model: this.model,
       messages,
@@ -58,7 +106,8 @@ export class LLM {
       body.tool_choice = 'auto';
     }
     let lastErr;
-    for (let attempt = 0; attempt < 8; attempt++) {
+    let broken = null;
+    for (let attempt = 0; attempt < attempts; attempt++) {
       await this.pace();
       let res;
       try {
@@ -74,7 +123,7 @@ export class LLM {
       } catch (err) {
         lastErr = err;
         this.logger?.warn(`LLM network error (attempt ${attempt + 1}): ${err.message}`);
-        await sleep(Math.min(60000, 2000 * 2 ** attempt));
+        await this.wait(Math.min(60000, 2000 * 2 ** attempt));
         continue;
       }
       if (res.status === 429 || res.status >= 500) {
@@ -82,7 +131,7 @@ export class LLM {
         const wait = Number.isFinite(ra) && ra > 0 ? ra * 1000 : Math.min(90000, 3000 * 2 ** attempt);
         lastErr = new Error(`LLM ${res.status}`);
         this.logger?.warn(`LLM ${res.status}, retrying in ${Math.round(wait / 1000)}s`);
-        await sleep(wait);
+        await this.wait(wait);
         continue;
       }
       const text = await res.text();
@@ -91,7 +140,14 @@ export class LLM {
       try { data = JSON.parse(text); } catch { throw new Error(`LLM returned non-JSON: ${text.slice(0, 300)}`); }
       const message = data.choices?.[0]?.message;
       if (!message) throw new Error(`LLM returned no choices: ${text.slice(0, 300)}`);
-      this.usage?.add(this.model, data.usage);
+      this.usage?.add(this.model, data.usage, { paid: this.paid });
+      if (isDegenerate(message)) {
+        broken = message;
+        lastErr = new Error('broken reply (the same few letters repeated)');
+        this.logger?.warn(`LLM ${this.model} sent a broken reply (attempt ${attempt + 1}); retrying.`);
+        await this.wait(Math.min(30000, 2000 * 2 ** attempt));
+        continue;
+      }
       const already = this.logged.get(logKey) || 0;
       this.logger?.prompt(logKey, {
         model: this.model,
@@ -104,6 +160,9 @@ export class LLM {
       Object.defineProperty(message, '__usage', { value: data.usage || null, enumerable: false });
       return message;
     }
-    throw new Error(`LLM unavailable after retries: ${lastErr?.message || 'unknown'}`);
+    const err = new Error(`LLM ${this.model} unavailable after retries: ${lastErr?.message || 'unknown'}`);
+    err.retryable = true;
+    if (broken && attempts >= 8) return broken; // nothing better: let the agent's own loop deal with it
+    throw err;
   }
 }

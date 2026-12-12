@@ -340,3 +340,32 @@ test('agent: counts its own tokens from its replies, so parallel agents do not s
   assert.equal(meter.tokens, 220);
   assert.equal(meter.calls, 2);
 });
+
+test('llm: a broken reply switches to the backup model, which is dropped once its dollar budget is used', async () => {
+  const { LLM, UsageTracker, isDegenerate } = await import('../src/llm.mjs');
+  assert.ok(isDegenerate({ content: 'ferferferferferferferferferfer' }));
+  assert.ok(!isDegenerate({ content: 'function add(a, b) { return a + b; }' }));
+  assert.ok(!isDegenerate({ content: 'ferferferferferferfer', tool_calls: [{}] }));
+  const reply = (content, cost = 0) => ({ ok: true, status: 200, headers: new Map(), text: async () => JSON.stringify({ choices: [{ message: { role: 'assistant', content } }], usage: { prompt_tokens: 10, completion_tokens: 5, cost } }) });
+  const calls = [];
+  const fetchImpl = async (url, init) => { const m = JSON.parse(init.body).model; calls.push(m); return m === 'free' ? reply('ferferferferferferferferferfer') : reply('ok from backup', 2); };
+  const usage = new UsageTracker();
+  const opts = { usage, fetchImpl, budgetUsd: 3, switchAfter: 2, wait: async () => {} };
+  const backup = new LLM({ ...opts, baseUrl: 'https://openrouter.ai/api/v1', model: 'paid' });
+  const main = new LLM({ ...opts, baseUrl: 'https://gpu.example/v1', model: 'free', fallback: backup });
+  const r1 = await main.chat({ messages: [{ role: 'user', content: 'hi' }] });
+  assert.equal(r1.content, 'ok from backup');
+  assert.deepEqual(calls, ['free', 'free', 'paid']);
+  assert.equal(usage.paidUsd, 2);
+  calls.length = 0;
+  const r2 = await main.chat({ messages: [{ role: 'user', content: 'again' }] }); // still cooling down: backup first
+  assert.equal(r2.content, 'ok from backup');
+  assert.equal(usage.paidUsd, 4);
+  assert.ok(backup.overBudget());
+  calls.length = 0;
+  main.preferFallbackUntil = 0;
+  main.switchAfter = 1;
+  const r3 = await main.chat({ messages: [{ role: 'user', content: 'third' }] }); // backup out of budget: main only
+  assert.ok(calls.every((m) => m === 'free'));
+  assert.match(r3.content, /ferfer/);
+});

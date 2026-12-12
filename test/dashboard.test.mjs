@@ -126,13 +126,15 @@ test('dashboard: files are read-only, stay inside the repo and hide secrets; qui
   fs.writeFileSync(path.join(repo, 'factory-logs', 'prompts', 'plan.jsonl'), `${JSON.stringify({ t: '2026-01-01T00:00:00Z', usage: { prompt_tokens: 900, completion_tokens: 120 } })}\n`);
   fs.writeFileSync(path.join(home, 'state.json'), JSON.stringify({ startedAt: new Date().toISOString(), board: [{ id: 'main/1', title: 'Tags table', status: 'done' }] }));
   let seen = '';
+  let brokenModel = false;
   const model = http.createServer((rq, rs) => {
     let d = '';
     rq.on('data', (c) => (d += c));
     rq.on('end', () => {
       if (rq.url.endsWith('/models')) { rs.end('{"data":[]}'); return; }
-      seen = d;
       rs.setHeader('content-type', 'application/json');
+      if (d.includes('7*6')) { rs.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: brokenModel ? 'ferferferferferferferferfer' : '42' } }] })); return; }
+      seen = d;
       rs.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'One task is done.' } }], usage: { prompt_tokens: 10, completion_tokens: 5 } }));
     });
   });

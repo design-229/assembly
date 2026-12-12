@@ -36,15 +36,19 @@ export class Factory {
     this.state = saved || { startedAt: new Date().toISOString(), restarts: 0, human_interventions: 0, jobs: {}, pushes: [], stuck: [], questions: 0 };
     this.logger = new Logger();
     this.logger.stuckPoints = this.state.stuck;
-    for (const s of [cfg.llm.apiKey, cfg.llm.reviewApiKey, cfg.report.token, cfg.githubToken]) this.logger.addSecret(s);
+    for (const s of [cfg.llm.apiKey, cfg.llm.reviewApiKey, cfg.llm.fallbackApiKey, cfg.report.token, cfg.githubToken]) this.logger.addSecret(s);
     this.usage = new UsageTracker(this.state.usage);
+    this.usage.paidUsd = this.state.paid_usd || 0;
     this.reporter = new Reporter({ url: cfg.report.url, token: cfg.report.token, intervalMs: cfg.report.intervalMs, log: (lvl, msg) => this.logger[lvl]?.(msg) });
     this.reporter.state.human_interventions = this.state.human_interventions || 0;
     this.reporter.setUsageProvider(() => this.usage.toReport());
-    const llmOpts = { temperature: cfg.llm.temperature, maxOutputTokens: cfg.llm.maxOutputTokens, timeoutMs: cfg.llm.timeoutMs, minIntervalMs: cfg.llm.minIntervalMs, usage: this.usage, logger: this.logger };
-    this.llm = new LLM({ ...llmOpts, baseUrl: cfg.llm.baseUrl, apiKey: cfg.llm.apiKey, model: cfg.llm.model });
+    const llmOpts = { temperature: cfg.llm.temperature, maxOutputTokens: cfg.llm.maxOutputTokens, timeoutMs: cfg.llm.timeoutMs, minIntervalMs: cfg.llm.minIntervalMs, usage: this.usage, logger: this.logger, budgetUsd: cfg.llm.paidBudgetUsd };
+    // Builder on the main (free) model; when it keeps failing, the backup takes over for a while.
+    const backup = cfg.llm.fallbackModel && cfg.llm.fallbackBaseUrl ? new LLM({ ...llmOpts, baseUrl: cfg.llm.fallbackBaseUrl, apiKey: cfg.llm.fallbackApiKey, model: cfg.llm.fallbackModel, timeoutMs: Math.min(cfg.llm.timeoutMs, 180000) }) : null;
+    this.llm = new LLM({ ...llmOpts, baseUrl: cfg.llm.baseUrl, apiKey: cfg.llm.apiKey, model: cfg.llm.model, fallback: backup });
     const sameReviewer = cfg.llm.reviewModel === cfg.llm.model && cfg.llm.reviewBaseUrl === cfg.llm.baseUrl;
-    this.reviewLlm = sameReviewer ? this.llm : new LLM({ ...llmOpts, baseUrl: cfg.llm.reviewBaseUrl, apiKey: cfg.llm.reviewApiKey, model: cfg.llm.reviewModel });
+    // The reviewer is a different model when set; if it fails or its budget runs out, the builder's model reviews.
+    this.reviewLlm = sameReviewer ? this.llm : new LLM({ ...llmOpts, baseUrl: cfg.llm.reviewBaseUrl, apiKey: cfg.llm.reviewApiKey, model: cfg.llm.reviewModel, fallback: new LLM({ ...llmOpts, baseUrl: cfg.llm.baseUrl, apiKey: cfg.llm.apiKey, model: cfg.llm.model }) });
     this.slug = parseRepoSlug(cfg.repoUrl);
     this.git = new Git({ repoDir: cfg.repoDir, token: cfg.githubToken, logger: this.logger, identity: cfg.git });
     this.github = new GitHub({ slug: this.slug, token: cfg.githubToken, logger: this.logger });
@@ -202,6 +206,7 @@ export class Factory {
   save() {
     this.state.human_interventions = this.reporter.state.human_interventions;
     this.state.usage = this.usage.toReport();
+    this.state.paid_usd = Math.round(this.usage.paidUsd * 1e5) / 1e5;
     try { fs.writeFileSync(this.statePath, JSON.stringify(this.state, null, 2)); } catch {}
   }
 
