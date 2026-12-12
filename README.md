@@ -41,7 +41,11 @@ Factory lead (code)
 
 ## Live dashboard
 
-`node bin/assembly.mjs dashboard` opens a control room in your browser (http://127.0.0.1:4777). It shows every factory run live:
+`node bin/assembly.mjs dashboard` opens a control room in your browser (http://127.0.0.1:4777). It has three views, **Floor**, **Console** and **Files**, and a **light and dark theme** (the ☀/☾ button; it starts from your system setting and remembers your choice).
+
+The **Floor** view draws the factory: the lead's core in the middle, a pipe to each agent's station, and a conveyor carrying work past them in pipeline order. Busy stations glow and their pipes carry a flow; click a station to instruct that agent. Around it are the work queue, token throughput, an event timeline, fleet status (working, waiting for you, queued, idle) and the model engine (online check, prompt size per call). **Console** has the live activity feed, run log, decisions and stuck points. **Files** browses the factory's workspace read-only (secret files such as `.env` and keys are never shown).
+
+It shows every factory run live:
 
 - each project's pipeline stage, progress, tests, model usage, human interventions and elapsed time;
 - the **task board** (to do / in progress / done / failed), with who is working on what;
@@ -54,6 +58,7 @@ You can steer from the same page:
 - **Assign a task** to an engineer (it goes on the board), or to QA, the reviewer or the writer.
 - **Edit, cancel or redo** a task, **queue a new job**, **pause or resume**, and **start, stop or restart** a run.
 - **Answer the factory's questions** with one click.
+- **Quick ask**: ask a question about a run in plain words. The factory's own (open) model answers from the run's live status. It changes nothing, so it also works in event mode; each question is kept in the run's `asks.jsonl`.
 
 The factory applies commands at safe points (before each agent and between tasks). Every action is logged, counted as a human intervention, and listed in FACTORY.md.
 

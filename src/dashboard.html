@@ -1,150 +1,303 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assembly · Factory dashboard</title>
+<title>Assembly · Factory control room</title>
+<script>
+  // Theme before first paint: saved choice, else the system setting.
+  (function () { var t = localStorage.getItem('assembly.theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.documentElement.dataset.theme = t; })();
+</script>
 <style>
-  :root {
-    --bg: #0d1117; --panel: #161b22; --panel2: #1c232c; --line: #2a323d; --text: #e6edf3; --muted: #8b949e;
-    --blue: #4c9aff; --green: #3fb950; --amber: #d29922; --red: #f85149; --violet: #a371f7; --teal: #39c5cf;
-    --radius: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  :root, [data-theme="dark"] {
+    --bg: #090c11; --bg2: #0d1117; --panel: #10151c; --panel2: #151b24; --line: #222a35; --line2: #2c3542;
+    --text: #ebe7dc; --muted: #8b939f; --faint: #5b6470;
+    --gold: #e8b04b; --gold2: #ffd37a; --glow: rgba(255, 196, 92, .55);
+    --blue: #5aa9ff; --green: #4cc38a; --amber: #f0a33a; --red: #f06a5f; --violet: #a98bff;
+    --m-top: #2a3340; --m-left: #1a212b; --m-right: #121821; --m-edge: rgba(232, 176, 75, .28);
+    --a-top: #8a6420; --a-left: #5a4114; --a-right: #3f2e0e;
+    --floor: #0f141b; --grid: rgba(232, 176, 75, .07); --belt: #2b3441; --pipe: #3a4350;
+    --shadow: 0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.35);
+  }
+  [data-theme="light"] {
+    --bg: #f3efe6; --bg2: #ece6da; --panel: #fffdf8; --panel2: #f7f3ea; --line: #e3dccd; --line2: #d6cdbb;
+    --text: #1f1c16; --muted: #6c665a; --faint: #9c9585;
+    --gold: #b5781a; --gold2: #d9962c; --glow: rgba(217, 150, 44, .45);
+    --blue: #2f6fd1; --green: #1f8a5b; --amber: #c27a12; --red: #c9443a; --violet: #6d4fd6;
+    --m-top: #ece5d6; --m-left: #d9cfbc; --m-right: #c9bda6; --m-edge: rgba(120, 90, 30, .25);
+    --a-top: #f6cf7d; --a-left: #e0ab4c; --a-right: #c98f2f;
+    --floor: #f7f2e8; --grid: rgba(150, 110, 40, .10); --belt: #d8cdb7; --pipe: #cfc4ad;
+    --shadow: 0 1px 2px rgba(60,45,20,.06), 0 6px 18px rgba(60,45,20,.06);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .mono, .ph h2, .top .logo { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
   button, input, select, textarea { font: inherit; color: inherit; }
-  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 6px 12px; }
-  button:hover:not(:disabled) { border-color: var(--blue); }
+  button { cursor: pointer; border: 1px solid var(--line2); background: var(--panel2); border-radius: 8px; padding: 6px 12px; transition: border-color .15s, background .15s; }
+  button:hover:not(:disabled) { border-color: var(--gold); }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button.gold { background: var(--gold); border-color: var(--gold); color: #1a1407; font-weight: 700; }
+  button.ghost { background: transparent; }
   button.danger { color: var(--red); }
-  button.small { padding: 3px 8px; font-size: 12px; }
-  input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-  textarea { min-height: 80px; resize: vertical; }
+  button.small { padding: 3px 9px; font-size: 12px; }
+  input, select, textarea { background: var(--bg2); border: 1px solid var(--line2); border-radius: 8px; padding: 8px 10px; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--gold) 45%, transparent); outline-offset: 0; border-color: var(--gold); }
   label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 4px; }
-  header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
-  header h1 { font-size: 17px; margin: 0; letter-spacing: .2px; }
-  header .sub { color: var(--muted); font-size: 13px; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .28em; font-size: 15px; }
+  .logo svg { width: 24px; height: 24px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line2); border-radius: 8px; padding: 5px 10px; background: var(--panel2); white-space: nowrap; }
+  .top select { width: auto; padding: 5px 8px; background: var(--panel2); max-width: 200px; }
+  .tabs { display: flex; border: 1px solid var(--line2); border-radius: 10px; padding: 3px; gap: 3px; background: var(--bg2); }
+  .tabs button { border: 1px solid transparent; background: transparent; padding: 5px 14px; border-radius: 7px; color: var(--muted); }
+  .tabs button.on { border-color: var(--gold); color: var(--text); background: var(--panel); }
   .grow { flex: 1; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); }
-  .dot.on { background: var(--green); box-shadow: 0 0 0 3px #3fb95033; animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 6px #3fb95011; } }
-  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
-  .b-working { color: var(--blue); border-color: #4c9aff55; } .b-done { color: var(--green); border-color: #3fb95055; }
-  .b-blocked { color: var(--red); border-color: #f8514955; } .b-waiting_on_human, .b-paused { color: var(--amber); border-color: #d2992255; }
-  .b-stopped { color: var(--muted); } .b-event { color: var(--amber); border-color: var(--amber); }
-  .layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 57px); }
-  aside { border-right: 1px solid var(--line); padding: 14px; background: #10151c; }
-  aside h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 4px 4px 10px; }
-  .proj { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; cursor: pointer; background: var(--panel); }
-  .proj.sel { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; }
-  .proj .n { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-  .proj .m { color: var(--muted); font-size: 12px; margin-top: 6px; }
-  .bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 8px; }
-  .bar > i { display: block; height: 100%; background: var(--blue); border-radius: 99px; transition: width .4s; }
-  main { padding: 18px 22px 60px; min-width: 0; }
-  .empty { color: var(--muted); padding: 60px; text-align: center; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
-  .card h2 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-  .card h2 .count { color: var(--muted); font-weight: 400; }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .title { font-size: 20px; font-weight: 700; }
-  .muted { color: var(--muted); }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-  .pipeline { display: flex; margin: 16px 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .pipeline div { flex: 1; text-align: center; padding: 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--panel); border-right: 1px solid var(--line); position: relative; }
-  .pipeline div:last-child { border-right: 0; }
-  .pipeline .past { color: var(--green); } .pipeline .cur { color: #fff; background: #1f6feb; }
-  .pipeline .cur.paused { background: #9e6a03; }
-  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 12px; }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
-  .kpi .v { font-size: 22px; font-weight: 700; margin-top: 4px; } .kpi .l { color: var(--muted); font-size: 12px; }
-  .now { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; }
-  .alert { border: 1px solid var(--amber); background: #d2992214; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
-  .alert.lock { border-color: var(--line); background: var(--panel); }
-  .q { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d2992255; }
-  .q:first-of-type { border-top: 0; padding-top: 0; }
-  .grid2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+  .search { width: 180px; }
+  @media (max-width: 1500px) { .search { display: none; } }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--faint); flex: none; }
+  .dot.green { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
+  .dot.gold { background: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent); }
+  .dot.amber { background: var(--amber); } .dot.violet { background: var(--violet); } .dot.red { background: var(--red); } .dot.blue { background: var(--blue); }
+  .pulse { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid var(--line2); white-space: nowrap; }
+  .b-working { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 40%, transparent); }
+  .b-done { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
+  .b-blocked { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, transparent); }
+  .b-waiting_on_human, .b-paused, .b-event { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+  .b-stopped, .b-queued { color: var(--muted); }
+  .page { padding: 14px 18px 60px; }
+  .grid3 { display: grid; grid-template-columns: minmax(250px, 1fr) minmax(0, 2.3fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
+  .col { display: grid; gap: 14px; min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); min-width: 0; }
+  .ph { display: flex; align-items: center; gap: 10px; padding: 13px 16px 0; }
+  .ph h2 { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .ph h2::before { content: ''; width: 9px; height: 9px; border: 1.5px solid var(--gold); border-radius: 2px; }
+  .ph .meta { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .pb { padding: 12px 16px 16px; }
+  .big { font-size: 40px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+  .big small { font-size: 14px; color: var(--muted); font-weight: 400; letter-spacing: 0; margin-left: 4px; }
+  .muted { color: var(--muted); } .faint { color: var(--faint); }
+  .seg { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: var(--line); margin: 12px 0 10px; }
+  .seg i { display: block; height: 100%; transition: width .4s; }
+  .legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sq { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .job { padding: 11px 0; border-top: 1px solid var(--line); }
+  .job .r1 { display: flex; justify-content: space-between; gap: 8px; }
+  .job .id { color: var(--gold); font-weight: 700; } .job .t { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jbar { height: 2px; background: var(--line); margin-top: 8px; border-radius: 2px; overflow: hidden; } .jbar i { display: block; height: 100%; background: var(--gold); }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; font-size: 13px; }
+  .kv b { font-weight: 600; text-align: right; }
+  .spark { display: flex; align-items: flex-end; gap: 2px; height: 70px; margin-top: 10px; }
+  .spark i { flex: 1; background: color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 2px 2px 0 0; min-height: 2px; }
+  .spark i.in { background: color-mix(in srgb, var(--blue) 55%, transparent); }
+  .fleet .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .fleet .row b { margin-left: auto; font-family: ui-monospace, Menlo, monospace; }
+  .agent-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
+  .agent-row:hover { background: var(--panel2); }
+  .agent-row .nm { font-weight: 600; font-size: 13px; } .agent-row .st { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agent-row .ct { color: var(--faint); font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; }
+  #floor svg { display: block; width: 100%; height: auto; }
+  .f-top { fill: var(--m-top); } .f-left { fill: var(--m-left); } .f-right { fill: var(--m-right); }
+  .st-g { cursor: pointer; }
+  .st-g polygon { stroke: var(--m-edge); stroke-width: .8; stroke-linejoin: round; transition: fill .4s; }
+  .st-g:hover polygon { stroke: var(--gold); }
+  .st-g.active .f-top { fill: var(--a-top); } .st-g.active .f-left { fill: var(--a-left); } .st-g.active .f-right { fill: var(--a-right); }
+  .st-g.active { filter: drop-shadow(0 0 8px var(--glow)); }
+  .st-g.sel polygon { stroke: var(--gold2); stroke-width: 1.6; }
+  .lamp { fill: var(--faint); } .st-g.active .lamp { fill: var(--gold2); animation: pulse 1.2s infinite; } .st-g.done .lamp { fill: var(--green); }
+  .lbl { font: 700 10px ui-monospace, Menlo, monospace; letter-spacing: .12em; fill: var(--text); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--floor); stroke-width: 4px; stroke-linejoin: round; }
+  .sub { font: 9.5px ui-monospace, Menlo, monospace; fill: var(--muted); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--floor); stroke-width: 4px; stroke-linejoin: round; }
+  .labels .act .sub { fill: var(--gold); } .labels .act .lbl { fill: var(--gold); }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .floorplate { fill: var(--floor); stroke: var(--line); }
+  .pipe { stroke: var(--pipe); stroke-width: 5; fill: none; stroke-linecap: round; }
+  .pipe-core { stroke: var(--bg); stroke-width: 1.5; fill: none; opacity: .6; }
+  .pipe.flow { stroke: color-mix(in srgb, var(--gold) 55%, var(--pipe)); }
+  .flowline { stroke: var(--gold2); stroke-width: 2.2; fill: none; stroke-dasharray: 2 9; stroke-linecap: round; animation: flow .7s linear infinite; filter: drop-shadow(0 0 3px var(--glow)); }
+  @keyframes flow { to { stroke-dashoffset: -11; } }
+  .belt { stroke: var(--belt); stroke-width: 9; fill: none; stroke-linejoin: round; }
+  .belt-in { stroke: var(--floor); stroke-width: 5; fill: none; stroke-linejoin: round; }
+  .belt-dash { stroke: var(--m-edge); stroke-width: 1; fill: none; stroke-dasharray: 3 5; }
+  .packet { fill: var(--gold2); filter: drop-shadow(0 0 4px var(--glow)); }
+  .core-ring { fill: none; stroke: var(--gold); stroke-width: 2; opacity: .5; }
+  .running .core-ring { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); animation: pulse 2s infinite; }
+  .floor-head { display: flex; align-items: baseline; gap: 10px; padding: 13px 16px 0; flex-wrap: wrap; }
+  .floor-head .hint { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  .tl { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 4px 4px 0; }
+  .tl::before { content: ''; position: absolute; left: 4%; right: 4%; top: 37px; height: 1px; background: var(--line2); }
+  .tl .ev { text-align: center; min-width: 0; }
+  .tl .ev .x { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 20px; }
+  .tl .ev .d { width: 11px; height: 11px; border-radius: 50%; margin: 7px auto; position: relative; background: var(--faint); border: 2px solid var(--panel); box-sizing: content-box; }
+  .tl .ev .tm { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+  .modes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .modes button.m { border-radius: 99px; padding: 6px 14px; }
+  .modes button.m.on { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); }
+  .modes select { width: auto; border-radius: 99px; padding: 6px 12px; }
+  .cmd-hint { color: var(--muted); font-size: 12.5px; margin: 8px 2px; min-height: 18px; }
+  .cmd-row { display: flex; gap: 10px; align-items: flex-end; }
+  .cmd-row textarea { min-height: 46px; height: 46px; resize: vertical; }
+  .reply { margin-top: 10px; font-size: 13px; white-space: pre-wrap; border-left: 2px solid var(--gold); padding: 6px 10px; background: var(--panel2); border-radius: 0 8px 8px 0; display: none; }
+  .reply.err { border-color: var(--red); color: var(--red); }
   .kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  .col { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 120px; max-height: 520px; overflow: auto; }
-  .col h4 { margin: 2px 4px 8px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .kcol { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-height: 110px; max-height: 460px; overflow: auto; }
+  .kcol h4 { margin: 2px 4px 8px; font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
   .task { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; }
   .task .t { font-weight: 600; font-size: 13px; }
-  .task .meta { color: var(--muted); font-size: 11px; margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .task .acts { margin-top: 6px; display: flex; gap: 6px; }
-  .task.in_progress { border-color: var(--blue); } .task.failed { border-color: #f8514966; } .task.cancelled { opacity: .55; text-decoration: line-through; }
+  .task .meta { color: var(--muted); font-size: 11px; margin-top: 5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .task .acts { margin-top: 7px; display: flex; gap: 6px; }
+  .task.in_progress { border-color: var(--gold); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent) inset; }
+  .task.failed { border-color: color-mix(in srgb, var(--red) 50%, transparent); } .task.cancelled { opacity: .55; text-decoration: line-through; }
   .tag { padding: 0 6px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); }
-  .tag.op { color: var(--violet); border-color: #a371f755; }
-  .agents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .agent { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; background: var(--bg); }
-  .agent.active { border-color: var(--green); box-shadow: 0 0 0 1px #3fb95055 inset; }
-  .agent .r { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
-  .agent .d { color: var(--muted); font-size: 11px; margin-top: 3px; min-height: 28px; }
-  .agent .doing { color: var(--green); font-size: 11px; margin-top: 4px; word-break: break-all; }
-  .feed { max-height: 420px; overflow: auto; font-size: 12px; }
-  .ev { display: grid; grid-template-columns: 62px 150px 1fr; gap: 8px; padding: 5px 2px; border-bottom: 1px solid #ffffff08; }
-  .ev .a { color: var(--teal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ev .x { word-break: break-word; }
-  .ev.operator .x { color: var(--violet); } .ev.stuck .x { color: var(--red); } .ev.decision .x { color: var(--amber); }
-  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-  .tabs button.on { border-color: var(--blue); color: var(--blue); }
-  .form2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
-  .msg.ok { color: var(--green); } .msg.err { color: var(--red); }
-  pre.log { max-height: 340px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .tag.op { color: var(--violet); border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .alert { border: 1px solid var(--amber); background: color-mix(in srgb, var(--amber) 9%, var(--panel)); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .alert.lock { border-color: var(--line2); background: var(--panel); }
+  .alert.bad { border-color: var(--red); background: color-mix(in srgb, var(--red) 7%, var(--panel)); }
+  .q + .q { margin-top: 12px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--amber) 40%, transparent); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .feed { max-height: 560px; overflow: auto; font-size: 12.5px; }
+  .fe { display: grid; grid-template-columns: 66px 170px 1fr; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--line); }
+  .fe .a { color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fe .x { word-break: break-word; }
+  .fe.operator .x { color: var(--violet); } .fe.stuck .x { color: var(--red); } .fe.decision .x { color: var(--amber); }
+  pre.log { max-height: 560px; overflow: auto; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+  .list { margin: 0; padding-left: 18px; } .list li { margin-bottom: 6px; }
+  .files { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.6fr); gap: 14px; }
+  .flist { max-height: 70vh; overflow: auto; font: 12.5px ui-monospace, Menlo, monospace; }
+  .flist div { padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flist div:hover { background: var(--panel2); } .flist div.on { background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--gold); }
+  .flist .dir { color: var(--faint); }
+  .viewer { max-height: 70vh; overflow: auto; font: 12.5px/1.55 ui-monospace, Menlo, monospace; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; }
+  .viewer table td { border: 0; padding: 0 10px; white-space: pre; vertical-align: top; }
+  .viewer table td.n { color: var(--faint); text-align: right; user-select: none; width: 1%; }
   .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .shots img { width: 100%; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; background: #fff; }
-  .list li { margin-bottom: 6px; }
-  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; width: min(560px, 92vw); padding: 20px; }
-  dialog::backdrop { background: #000a; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line2); border-radius: 14px; width: min(560px, 92vw); padding: 20px; box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
   dialog h3 { margin: 0 0 6px; }
   .acts-right { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .msg { font-size: 12px; margin-top: 8px; min-height: 16px; } .msg.ok { color: var(--green); } .msg.err { color: var(--red); }
+  .empty { color: var(--muted); padding: 50px; text-align: center; }
   details summary { cursor: pointer; color: var(--muted); }
-  @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+  [hidden] { display: none !important; }
+  @media (max-width: 1250px) { .grid3 { grid-template-columns: 1fr 1fr; } .grid3 > .col:nth-child(2) { grid-column: 1 / -1; order: -1; } }
+  @media (max-width: 800px) { .grid3, .grid2, .files { grid-template-columns: 1fr; } .kanban { grid-template-columns: 1fr 1fr; } .search { width: 100%; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Assembly</h1><span class="sub">Software factory control room</span>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="var(--gold)"/></svg>ASSEMBLY</div>
+  <select id="projSel" title="Project"></select>
+  <span class="chip" id="onlineChip"><span class="dot"></span><span>–</span></span>
+  <div class="tabs" role="tablist">
+    <button data-view="floor" class="on">◇ Floor</button>
+    <button data-view="console">▤ Console</button>
+    <button data-view="files">▦ Files</button>
+  </div>
   <span class="grow"></span>
+  <span class="chip mono" id="modelChip" title="Model the factory uses">–</span>
   <span id="eventBadge"></span>
-  <span class="row muted"><span id="conn" class="dot"></span><span id="connText">connecting…</span></span>
-  <button class="primary" id="newRunBtn">+ New run</button>
+  <input class="search" id="fileSearch" placeholder="Search workspace files…">
+  <button id="themeBtn" class="ghost" title="Switch light / dark">☾</button>
+  <button id="newRunBtn">+ New run</button>
+  <button id="stopAllBtn" class="danger">■ Stop all</button>
 </header>
-<div class="layout">
-  <aside><h3>Projects</h3><div id="projects"></div></aside>
-  <main id="main"><div class="empty">Waiting for data…</div></main>
+
+<div class="page">
+  <div id="banners"></div>
+
+  <section data-tab="floor">
+    <div class="grid3">
+      <div class="col">
+        <div class="panel"><div class="ph"><h2>Work queue</h2><span class="meta" id="wqMeta"></span></div><div class="pb" id="workQueue"></div></div>
+        <div class="panel"><div class="ph"><h2>Throughput</h2><span class="meta">tokens per model call</span></div><div class="pb" id="throughput"></div></div>
+        <div class="panel"><div class="ph"><h2>Run</h2><span class="meta" id="runMeta"></span></div><div class="pb" id="runCtl"></div></div>
+      </div>
+      <div class="col">
+        <div class="panel">
+          <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="hint">Click a station to instruct that agent</span></div>
+          <div id="floor"></div>
+        </div>
+        <div class="panel"><div class="ph"><h2>Event timeline</h2><span class="meta mono" id="clock"></span></div><div class="pb" id="timeline"></div></div>
+        <div class="panel"><div class="pb" id="cmdBar">
+          <div class="modes">
+            <button class="m" data-mode="ask">⚡ Quick ask</button>
+            <button class="m" data-mode="agent">◆ One agent</button>
+            <button class="m" data-mode="task">＋ Assign task</button>
+            <button class="m" data-mode="team">◈ Full team</button>
+            <select id="cmdRole" title="Agent"></select>
+            <select id="cmdArea" title="Area"><option value="both">Backend + frontend</option><option value="backend">Backend</option><option value="frontend">Frontend</option></select>
+          </div>
+          <div class="cmd-hint" id="cmdHint"></div>
+          <div class="cmd-row"><textarea id="cmdText"></textarea><button class="gold" id="cmdSend">Send</button></div>
+          <div class="reply" id="cmdReply"></div>
+        </div></div>
+      </div>
+      <div class="col">
+        <div class="panel"><div class="ph"><h2>Fleet status</h2><span class="meta" id="fleetMeta"></span></div><div class="pb fleet" id="fleet"></div></div>
+        <div class="panel"><div class="ph"><h2>Model engine</h2><span class="meta" id="engineMeta"></span></div><div class="pb" id="engine"></div></div>
+        <div class="panel"><div class="ph"><h2>Agents</h2><span class="meta">click to instruct</span></div><div class="pb" id="agents" style="padding-top:6px"></div></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px"><div class="ph"><h2>Production line</h2><span class="meta" id="boardMeta"></span></div><div class="pb" id="board"></div></div>
+    <div class="grid2">
+      <div class="panel"><div class="ph"><h2>Jobs</h2><span class="meta" id="jobsMeta"></span></div><div class="pb" id="jobs"></div></div>
+      <div class="panel"><div class="ph"><h2>Your actions</h2><span class="meta">each one counts as a human intervention</span></div><div class="pb" id="operator"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px" id="shotsPanel" hidden><div class="ph"><h2>Browser screenshots</h2><span class="meta">taken by the QA agent</span></div><div class="pb" id="shots"></div></div>
+  </section>
+
+  <section data-tab="console" hidden>
+    <div class="grid2" style="margin-top:0">
+      <div class="panel"><div class="ph"><h2>Live activity</h2><span class="meta">newest first</span></div><div class="pb"><div class="feed" id="feed"></div></div></div>
+      <div class="panel"><div class="ph"><h2>Run log</h2></div><div class="pb"><pre class="log mono" id="runlog"></pre></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="ph"><h2>Decisions</h2></div><div class="pb"><pre class="log mono" id="decisions"></pre></div></div>
+      <div class="panel"><div class="ph"><h2>Stuck points</h2></div><div class="pb" id="stuck"></div></div>
+    </div>
+  </section>
+
+  <section data-tab="files" hidden>
+    <div class="files">
+      <div class="panel"><div class="ph"><h2>Workspace</h2><span class="meta" id="filesMeta"></span><button class="small ghost" id="filesRefresh" title="Reload the file list">↻</button></div><div class="pb"><input id="fileFilter" placeholder="Filter files…" style="margin-bottom:8px"><div class="flist" id="flist"></div></div></div>
+      <div class="panel"><div class="ph"><h2 id="fileTitle" style="text-transform:none;letter-spacing:.02em">No file open</h2><span class="meta" id="fileMeta"></span></div><div class="pb"><div class="viewer" id="viewer"><div class="empty">Pick a file on the left. Read-only. Files that may hold secrets (.env, keys) are hidden.</div></div></div></div>
+    </div>
+  </section>
 </div>
 
 <dialog id="runDlg">
   <h3>Start a new factory run</h3>
   <div class="muted">The factory clones the repository, builds the feature, tests it and pushes to main.</div>
   <label>Project name (lowercase, dashes)</label><input id="runName" placeholder="tags-feature">
-  <label>Repository (git URL or local path)</label><input id="runRepo" placeholder="https://github.com/org/repo.git">
-  <label>Problem statement (text, a file path, issue:N, or repo:path/in/repo)</label><textarea id="runProblem" placeholder="Describe the feature…"></textarea>
-  <label><input type="checkbox" id="runStay" checked style="width:auto"> Keep running after done, to take new work from this dashboard and new GitHub issues</label>
+  <label>Repository: a git URL ending in .git, or a local path (not a GitHub Projects board link)</label><input id="runRepo" placeholder="https://github.com/org/repo.git">
+  <label>Problem statement (text, a file path, issue:N, or repo:path/in/repo)</label><textarea id="runProblem" style="min-height:90px" placeholder="Describe the feature…"></textarea>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="runStay" checked style="width:auto"> Keep running after done, to take new work from this dashboard and new GitHub issues</label>
   <div class="msg" id="runMsg"></div>
-  <div class="acts-right"><button id="runCancel">Cancel</button><button class="primary" id="runGo">Start run</button></div>
+  <div class="acts-right"><button id="runCancel">Cancel</button><button class="gold" id="runGo">Start run</button></div>
 </dialog>
-
 <dialog id="taskDlg">
   <h3>Edit task</h3>
   <div class="muted mono" id="taskId"></div>
   <label>Title</label><input id="taskTitle">
-  <label>Details</label><textarea id="taskDetails"></textarea>
+  <label>Details</label><textarea id="taskDetails" style="min-height:90px"></textarea>
   <div class="msg" id="taskMsg"></div>
-  <div class="acts-right"><button id="taskCancelDlg">Close</button><button class="primary" id="taskSave">Save</button></div>
+  <div class="acts-right"><button id="taskClose">Close</button><button class="gold" id="taskSave">Save</button></div>
 </dialog>
-
-<dialog id="shotDlg" style="width:min(1100px,95vw)"><img id="shotImg" style="width:100%"><div class="acts-right"><button id="shotClose">Close</button></div></dialog>
+<dialog id="shotDlg" style="width:min(1100px,95vw)"><img id="shotImg" style="width:100%" alt="Screenshot"><div class="acts-right"><button id="shotClose">Close</button></div></dialog>
 
 <script>
 const KEY = '__ASSEMBLY_KEY__';
-let DATA = null, SEL = localStorage.getItem('assembly.sel') || null, TAB = 'instruction';
+let DATA = null, SEL = localStorage.getItem('assembly.sel') || null, VIEW = 'floor', MODE = 'agent', ROLE = 'engineer', MODEL = null;
 const STAGE_LABEL = { setup: 'Setup', triage: 'Triage', plan: 'Plan', implement: 'Implement', verify: 'Verify', 'browser-qa': 'Browser QA', review: 'Review', ship: 'Ship' };
+const STAGE_ROLE = { triage: 'analyst', plan: 'tech-lead', implement: 'engineer', verify: 'fixer', 'browser-qa': 'qa', review: 'reviewer', ship: 'writer' };
+const SHORT = { lead: 'LEAD', analyst: 'ANALYST', 'tech-lead': 'TECH LEAD', engineer: 'ENGINEER', fixer: 'FIXER', qa: 'QA', reviewer: 'REVIEWER', writer: 'WRITER', release: 'RELEASE' };
+const TITLE = { all: 'All agents', analyst: 'Analyst', 'tech-lead': 'Tech lead', engineer: 'Engineer', fixer: 'Fixer', qa: 'QA tester', reviewer: 'Reviewer', writer: 'Technical writer', release: 'Release engineer' };
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -159,248 +312,417 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n ?? 0);
-const time = (t) => t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
-function ago(t) { if (!t) return ''; const s = Math.max(0, (Date.now() - Date.parse(t)) / 1000); return s < 60 ? Math.round(s) + 's' : s < 3600 ? Math.round(s / 60) + 'm' : (s / 3600).toFixed(1) + 'h'; }
-function elapsed(a, b) { if (!a) return '–'; const s = ((b ? Date.parse(b) : Date.now()) - Date.parse(a)) / 1000; const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m ${Math.floor(s % 60)}s`; }
-
+const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + 'k' : String(Math.round(n || 0));
+const time = (t) => t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+const timeS = (t) => t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+function ago(t) { if (!t) return ''; const s = Math.max(0, (Date.now() - Date.parse(t)) / 1000); return s < 60 ? Math.round(s) + 's' : s < 3600 ? Math.floor(s / 60) + 'm' : (s / 3600).toFixed(1) + 'h'; }
+function elapsed(a, b) { if (!a) return '–'; const s = ((b ? Date.parse(b) : Date.now()) - Date.parse(a)) / 1000; const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m ${String(Math.floor(s % 60)).padStart(2, '0')}s`; }
 async function api(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-assembly-key': KEY }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
-function flash(el, text, ok = true) { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
-
-function statusOf(p) {
-  if (!p.running) return p.doneAt ? 'done' : 'stopped';
-  if (p.live.paused) return 'paused';
-  return p.live.status || 'working';
-}
-const STATUS_TEXT = { working: 'Working', done: 'Done', blocked: 'Blocked', waiting_on_human: 'Needs you', paused: 'Paused', stopped: 'Stopped' };
+async function apiGet(path) { const r = await fetch(path, { headers: { 'x-assembly-key': KEY } }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; }
+// Re-render a block only when the data it shows has changed, so the page never flickers or loses focus.
+const painted = new Map();
+function paint(id, key, fn) { const k = typeof key === 'string' ? key : JSON.stringify(key); if (painted.get(id) === k) return; painted.set(id, k); const el = $(id); const out = fn(el); if (out !== undefined) el.replaceChildren(...[].concat(out).filter(Boolean)); }
+const cur = () => DATA?.projects.find((p) => p.id === SEL);
+function statusOf(p) { if (!p.running) return p.doneAt ? 'done' : (p.live.status === 'blocked' ? 'blocked' : 'stopped'); if (p.live.paused) return 'paused'; return p.live.status || 'working'; }
+const STATUS_TEXT = { working: 'Working', done: 'Done', blocked: 'Blocked', waiting_on_human: 'Needs you', paused: 'Paused', stopped: 'Stopped', queued: 'Queued' };
 const badge = (s) => h('span', { class: 'badge b-' + s }, STATUS_TEXT[s] || s);
+const locked = (p) => Boolean(DATA?.config.eventMode || p?.live?.eventMode);
 
+// ---------- theme, tabs, project
+function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem('assembly.theme', t); $('themeBtn').textContent = t === 'dark' ? '☀' : '☾'; $('themeBtn').title = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'; }
+$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+setTheme(document.documentElement.dataset.theme);
+function setView(v) { VIEW = v; document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === v)); document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== v; }); painted.clear(); if (v === 'files' && !FILES) loadFiles(); render(); }
+document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
+$('projSel').onchange = (e) => { SEL = e.target.value; localStorage.setItem('assembly.sel', SEL); painted.clear(); FILES = null; OPEN = null; if (VIEW === 'files') loadFiles(); render(); };
+$('fileSearch').oninput = (e) => { $('fileFilter').value = e.target.value; if (VIEW !== 'files') setView('files'); else renderFiles(); };
+
+// ---------- live data
 function connect() {
   const es = new EventSource('/api/stream?k=' + encodeURIComponent(KEY));
-  es.onopen = () => { $('conn').className = 'dot on'; $('connText').textContent = 'live'; };
-  es.onerror = () => { $('conn').className = 'dot'; $('connText').textContent = 'reconnecting…'; };
   es.onmessage = (m) => { DATA = JSON.parse(m.data); render(); };
+  es.onerror = () => { painted.delete('onlineChip'); $('onlineChip').replaceChildren(h('span', { class: 'dot red' }), h('span', {}, 'reconnecting…')); };
 }
+async function pollModel() { try { MODEL = await apiGet('/api/model'); } catch { MODEL = null; } render(); }
 
 function render() {
+  if (!DATA) return;
   const ps = DATA.projects;
-  $('eventBadge').replaceChildren(DATA.config.eventMode ? h('span', { class: 'badge b-event', title: 'After the reveal: watch, restart and answer questions only' }, 'EVENT MODE · hands off') : '');
   if (!SEL || !ps.some((p) => p.id === SEL)) SEL = (ps.find((p) => p.running) || ps[0])?.id || null;
-  $('projects').replaceChildren(...(ps.length ? ps.map((p) => {
-    const pr = p.live.progress || { done: p.board.filter((t) => ['done', 'failed'].includes(t.status)).length, total: p.board.filter((t) => t.status !== 'cancelled').length };
-    return h('div', { class: 'proj' + (p.id === SEL ? ' sel' : ''), onclick: () => { SEL = p.id; localStorage.setItem('assembly.sel', SEL); render(); } },
-      h('div', { class: 'n' }, p.name, badge(statusOf(p))),
-      h('div', { class: 'm' }, `${STAGE_LABEL[p.live.stage] || p.live.stage || '–'} · ${pr.done}/${pr.total} tasks · ${p.activeAgents.length} agent(s) active`),
-      h('div', { class: 'bar' }, h('i', { style: `width:${pr.total ? (100 * pr.done / pr.total) : 0}%` })));
-  }) : [h('div', { class: 'muted', style: 'padding:6px' }, 'No runs yet. Click "New run".')]));
-  const p = ps.find((x) => x.id === SEL);
-  if (!p) { $('main').replaceChildren(h('div', { class: 'empty' }, 'No project selected.')); return; }
-  renderProject(p);
+  paint('projSel', ps.map((p) => [p.id, p.name, statusOf(p)]).concat([SEL]), () => ps.length ? ps.map((p) => { const o = h('option', { value: p.id }, `${p.name} · ${STATUS_TEXT[statusOf(p)]}`); if (p.id === SEL) o.selected = true; return o; }) : [h('option', {}, 'No runs yet')]);
+  const running = ps.filter((p) => p.running);
+  const working = running.reduce((a, p) => a + p.activeAgents.length, 0);
+  paint('onlineChip', [running.length, working], () => [h('span', { class: 'dot ' + (running.length ? 'green pulse' : '') }), h('span', {}, running.length ? `${running.length} live · ${working} working` : 'no runs live')]);
+  const m = MODEL?.model || DATA.config.model;
+  paint('modelChip', [m, MODEL?.host, MODEL?.online, MODEL?.local], () => m ? [h('span', { class: 'dot ' + (MODEL?.online ? 'green' : MODEL ? 'red' : '') }), `${MODEL?.local ? 'local' : 'hosted'} · ${m}`] : ['no model set']);
+  paint('eventBadge', DATA.config.eventMode, () => DATA.config.eventMode ? h('span', { class: 'badge b-event', title: 'After the reveal: watch, restart and answer questions only' }, '🔒 EVENT MODE') : null);
+  $('stopAllBtn').disabled = !running.length;
+  $('clock').textContent = timeS(new Date());
+  const p = cur();
+  if (!p) { paint('banners', 'none', () => h('div', { class: 'empty' }, 'No factory runs yet. Click “+ New run”, or start one with: assembly run … --work-dir <dir>')); return; }
+  renderBanners(p);
+  updateCmdBar(p);
+  if (VIEW === 'floor') renderFloorTab(p);
+  if (VIEW === 'console') renderConsole(p);
+  if (VIEW === 'files') renderFiles();
 }
 
-let staticPanel = null;
-function renderProject(p) {
-  const locked = DATA.config.eventMode || p.live.eventMode;
+function renderBanners(p) {
+  const qs = p.questions;
+  const stopReason = !p.running && !p.doneAt && p.live.now ? p.live.now : '';
+  paint('banners', [p.id, qs.map((q) => q.id), locked(p), stopReason, p.running], () => {
+    const out = [];
+    if (locked(p)) out.push(h('div', { class: 'alert lock' }, h('b', {}, '🔒 Event mode. '), 'After the reveal people may only watch, restart and answer the factory’s questions. Instructions, tasks, new jobs and pause are locked. Quick ask still works: it only reads.'));
+    if (stopReason) out.push(h('div', { class: 'alert bad' }, h('b', {}, 'This run stopped. '), h('span', { class: 'mono', style: 'font-size:12.5px;white-space:pre-wrap' }, stopReason.slice(0, 600)), /not found|clone failed/i.test(stopReason) ? h('div', { style: 'margin-top:6px' }, 'Check the repository: it must be a git URL ending in .git (or a local folder), not a GitHub Projects board link.') : null));
+    if (qs.length) out.push(h('div', { class: 'alert' }, h('b', {}, `❓ The factory is asking you (${qs.length})`), qs.map((q) => {
+      const input = h('input', { 'data-q': q.id, placeholder: `Type an answer, or wait and “${q.default}” is used` });
+      const send = (text) => api('/api/answer', { project: p.id, id: q.id, text }).then(() => { input.value = ''; }).catch((e) => alert(e.message));
+      return h('div', { class: 'q', style: 'margin-top:10px' }, h('div', { style: 'font-weight:600' }, q.question), q.why ? h('div', { class: 'muted', style: 'font-size:12.5px;margin:4px 0 8px' }, q.why) : null,
+        h('div', { class: 'row', style: 'margin-bottom:8px' }, (q.options || []).map((o) => h('button', { class: 'small', onclick: () => send(o) }, o))),
+        h('div', { class: 'row' }, h('div', { class: 'grow' }, input), h('button', { class: 'gold', onclick: () => input.value.trim() && send(input.value.trim()) }, 'Answer')),
+        h('div', { class: 'faint', style: 'font-size:11px;margin-top:4px' }, `asked ${ago(q.askedAt)} ago · id ${q.id}`));
+    })));
+    return out;
+  });
+}
+
+// ---------- floor tab
+function renderFloorTab(p) {
   const st = statusOf(p);
-  const stages = p.live.stages || Object.keys(STAGE_LABEL);
-  const si = stages.indexOf(p.live.stage);
-  const pr = p.live.progress || { done: 0, total: p.board.length };
+  $('floorStage').textContent = `${STAGE_LABEL[p.live.stage] || 'Not started'} (${(STATUS_TEXT[st] || st).toLowerCase()})`;
+  renderQueue(p); renderThroughput(p); renderRun(p); renderFloor(p); renderTimeline(p); renderFleet(p); renderEngine(p); renderAgents(p); renderBoard(p); renderJobs(p); renderOperator(p); renderShots(p);
+}
+
+function renderQueue(p) {
+  const jobs = p.jobs, run = jobs.filter((j) => j.status === 'running').length, done = jobs.filter((j) => j.status === 'done').length, queued = p.queue.length + p.followUps.length;
+  const total = Math.max(1, run + done + queued);
+  $('wqMeta').textContent = `${jobs.length + p.queue.length} job${jobs.length + p.queue.length === 1 ? '' : 's'}`;
+  const who = p.activeAgents[0] ? (SHORT[p.activeAgents[0].role] || p.activeAgents[0].role) : (STAGE_LABEL[p.live.stage] || '');
+  paint('workQueue', [jobs, p.queue, p.followUps, p.board.map((t) => t.status), who], () => [
+    h('div', { class: 'row', style: 'gap:28px' }, h('div', { class: 'big' }, String(run), h('small', {}, 'running')), h('div', { class: 'big' }, String(queued), h('small', {}, 'queued')), h('div', { class: 'big' }, String(done), h('small', {}, 'done'))),
+    h('div', { class: 'seg' }, h('i', { style: `width:${100 * run / total}%;background:var(--blue)` }), h('i', { style: `width:${100 * queued / total}%;background:var(--violet)` }), h('i', { style: `width:${100 * done / total}%;background:var(--green)` })),
+    h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'sq', style: 'background:var(--blue)' }), 'running'), h('span', {}, h('i', { class: 'sq', style: 'background:var(--violet)' }), 'queued'), h('span', {}, h('i', { class: 'sq', style: 'background:var(--green)' }), 'done')),
+    h('div', { style: 'margin-top:8px' },
+      jobs.slice().reverse().map((j, i) => {
+        const tasks = p.board.filter((t) => t.job === j.key && t.status !== 'cancelled'), tdone = tasks.filter((t) => ['done', 'failed'].includes(t.status)).length;
+        const state = j.status === 'running' ? who : j.status === 'done' ? 'shipped' : j.status;
+        return h('div', { class: 'job' }, h('div', { class: 'r1 mono' }, h('span', { class: 'id' }, `JOB-${String(jobs.length - i).padStart(4, '0')}`), h('span', { class: 'muted', style: 'font-size:12px' }, `${state}${tasks.length ? ` · ${tdone}/${tasks.length} tasks` : ''}`)),
+          h('div', { class: 't', title: j.summary || '' }, j.label || j.key),
+          h('div', { class: 'jbar' }, h('i', { style: `width:${j.status === 'done' ? 100 : tasks.length ? Math.max(4, 100 * tdone / tasks.length) : 4}%;background:${j.status === 'done' ? 'var(--green)' : 'var(--gold)'}` })));
+      }),
+      p.queue.map((q) => h('div', { class: 'job' }, h('div', { class: 'r1 mono' }, h('span', { class: 'id', style: 'color:var(--violet)' }, q.key.toUpperCase()), h('span', { class: 'muted', style: 'font-size:12px' }, 'queued')), h('div', { class: 't' }, q.label))),
+      !jobs.length && !p.queue.length ? h('div', { class: 'muted', style: 'margin-top:8px' }, 'No jobs yet.') : null),
+  ]);
+}
+
+function renderThroughput(p) {
+  const s = p.tokens || [];
+  const bm = p.usage?.by_model || [];
+  const tin = bm.reduce((a, m) => a + (m.input_tokens || 0), 0);
+  const tout = bm.reduce((a, m) => a + (m.output_tokens || 0), 0);
+  paint('throughput', [s.length && s.at(-1).t, tin, tout], () => {
+    const max = Math.max(1, ...s.map((x) => x.out));
+    return [
+      h('div', { class: 'big' }, fmt(tin + tout), h('small', {}, 'tokens total')),
+      h('div', { class: 'muted mono', style: 'font-size:12px;margin-top:6px' }, `in ${fmt(tin)} · out ${fmt(tout)} · ${p.usage?.llm_calls || 0} calls`),
+      s.length ? h('div', { class: 'spark', title: 'Output tokens per model call (newest on the right)' }, s.map((x) => h('i', { style: `height:${Math.max(3, 100 * x.out / max)}%`, title: `${x.agent}: ${x.out} out / ${fmt(x.in)} in` }))) : null,
+      h('div', { class: 'muted', style: 'font-size:12px;margin-top:6px' }, s.length ? `output tokens per call · last ${s.length}` : 'No model calls yet.'),
+    ];
+  });
+}
+
+function renderRun(p) {
+  const st = statusOf(p), lk = locked(p);
   const tests = p.live.tests || p.jobs.at(-1)?.finalTests || p.baseline?.tests;
   const finished = p.doneAt && (!p.running || p.live.status === 'done');
-  const tokens = (p.usage?.by_model || []).reduce((a, m) => a + (m.input_tokens || 0) + (m.output_tokens || 0) + (m.cache_read_tokens || 0), 0);
-
-  const head = h('div', { class: 'row' },
-    h('span', { class: 'title' }, p.name), badge(st),
-    h('span', { class: 'muted' }, p.live.repo || ''),
-    h('span', { class: 'grow' }),
-    h('span', { class: 'muted mono' }, p.live.model ? `model ${p.live.model}` : ''),
-    p.running && !p.live.paused ? h('button', { disabled: locked, title: locked ? 'Locked in event mode' : 'Agents stop at the next safe point', onclick: () => cmd(p, { type: 'pause' }) }, '⏸ Pause') : null,
-    p.running && p.live.paused ? h('button', { onclick: () => cmd(p, { type: 'resume' }) }, '▶ Resume') : null,
-    p.running ? h('button', { class: 'danger', onclick: () => confirm('Stop this factory? It saves its state and can be restarted later.') && api('/api/stop', { project: p.id }).catch((e) => alert(e.message)) }, '■ Stop') : null,
-    h('button', { onclick: () => confirm(p.running ? 'Restart this factory? It resumes from its saved state.' : 'Start this factory again? It resumes from its saved state.') && api('/api/restart', { project: p.id }).catch((e) => alert(e.message)) }, p.running ? '↻ Restart' : '▶ Start again'));
-
-  const pipe = h('div', { class: 'pipeline' }, stages.map((s, i) => h('div', { class: i < si || (st === 'done') ? 'past' : i === si ? 'cur' + (p.live.paused ? ' paused' : '') : '' }, (i < si || st === 'done' ? '✓ ' : '') + (STAGE_LABEL[s] || s))));
-
-  const kpi = (l, v, sub) => h('div', { class: 'kpi' }, h('div', { class: 'l' }, l), h('div', { class: 'v' }, v), sub ? h('div', { class: 'muted', style: 'font-size:12px' }, sub) : null);
-  const kpis = h('div', { class: 'kpis' },
-    kpi('Tasks', `${pr.done}/${pr.total}`, h('div', { class: 'bar' }, h('i', { style: `width:${pr.total ? 100 * pr.done / pr.total : 0}%` }))),
-    kpi('Tests', tests ? `${tests.passed}/${tests.passed + tests.failed}` : '–', tests?.failed ? `${tests.failed} failing` : 'passing'),
-    kpi('Agents active', String(p.activeAgents.length), p.activeAgents.map((a) => a.name).join(', ') || 'none'),
-    kpi('Model usage', fmt(tokens), `${p.usage?.llm_calls || 0} calls`),
-    kpi('Human interventions', String(p.interventions), `${p.restarts} restart(s)`),
-    kpi('Elapsed', elapsed(p.startedAt, finished ? p.doneAt : null), finished ? `done ${time(p.doneAt)}` : p.startedAt ? `since ${time(p.startedAt)}` : ''));
-
-  const nowLine = h('div', { class: 'now' }, h('span', { class: 'muted' }, 'Now: '), p.running ? (p.live.now || '…') : (p.doneAt ? 'Finished.' : 'Not running.'), p.live.updatedAt && p.running ? h('span', { class: 'muted', style: 'float:right' }, `updated ${ago(p.live.updatedAt)} ago`) : null);
-
-  const parts = [head, pipe, kpis, nowLine];
-  if (locked) parts.push(h('div', { class: 'alert lock' }, h('b', {}, '🔒 Event mode. '), 'After the reveal the rules allow people to watch, restart and answer the factory\'s questions only. Tasks, instructions, new jobs and pause are locked so nobody steers the work by accident.'));
-  if (!p.running && p.console) parts.push(h('div', { class: 'card', style: 'margin-bottom:12px' }, h('h2', {}, 'Last output'), h('pre', { class: 'log mono' }, p.console)));
-  if (p.questions.length) parts.push(questionsCard(p));
-  if (!staticPanel) staticPanel = commandCard();
-  parts.push(staticPanel);
-  updateCommandCard(p, locked);
-  parts.push(h('div', { class: 'grid2' }, boardCard(p, locked), h('div', { style: 'display:grid;gap:12px;align-content:start' }, agentsCard(p), feedCard(p))));
-  parts.push(h('div', { class: 'grid2' }, jobsCard(p), operatorCard(p)));
-  if (p.screenshots.length) parts.push(shotsCard(p));
-  parts.push(h('div', { class: 'grid2' }, decisionsCard(p), logCard(p)));
-
-  const feedScroll = document.querySelector('.feed')?.scrollTop;
-  const answers = {}; document.querySelectorAll('[data-q]').forEach((i) => { answers[i.dataset.q] = i.value; });
-  const focused = document.activeElement?.dataset?.q;
-  const ae = document.activeElement;
-  const keep = ae && staticPanel.contains(ae) ? [ae, ae.selectionStart, ae.selectionEnd] : null;
-  $('main').replaceChildren(...parts);
-  if (keep) { keep[0].focus({ preventScroll: true }); try { keep[0].setSelectionRange(keep[1], keep[2]); } catch {} }
-  document.querySelectorAll('[data-q]').forEach((i) => { if (answers[i.dataset.q]) i.value = answers[i.dataset.q]; if (i.dataset.q === focused) i.focus({ preventScroll: true }); });
-  const f = document.querySelector('.feed'); if (f && feedScroll != null) f.scrollTop = feedScroll;
-  const lg = document.querySelector('pre.runlog'); if (lg) lg.scrollTop = lg.scrollHeight;
+  $('runMeta').textContent = p.live.updatedAt && p.running ? `updated ${ago(p.live.updatedAt)} ago` : '';
+  paint('runCtl', [p.id, st, p.running, p.live.paused, p.live.now, tests, p.interventions, p.restarts, lk, finished ? 'f' : Math.floor(Date.now() / 1000)], () => [
+    h('div', { class: 'row', style: 'margin-bottom:10px' }, badge(st), h('span', { class: 'muted', style: 'font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: p.live.now || '' }, p.running ? (p.live.now || '…') : (p.doneAt ? 'Finished' : 'Not running'))),
+    h('div', { class: 'kv' }, h('span', { class: 'muted' }, 'Tests'), h('b', {}, tests ? `${tests.passed}/${tests.passed + tests.failed} passing` : '–'),
+      h('span', { class: 'muted' }, 'Human interventions'), h('b', {}, `${p.interventions} · ${p.restarts} restart(s)`),
+      h('span', { class: 'muted' }, 'Elapsed'), h('b', {}, elapsed(p.startedAt, finished ? p.doneAt : null)),
+      h('span', { class: 'muted' }, 'Repository'), h('b', { class: 'mono', style: 'font-size:11.5px;overflow:hidden;text-overflow:ellipsis;max-width:150px;white-space:nowrap', title: p.live.repo || '' }, (p.live.repo || '–').split('/').slice(-2).join('/'))),
+    h('div', { class: 'row', style: 'margin-top:12px' },
+      p.running && !p.live.paused ? h('button', { class: 'small', disabled: lk, title: lk ? 'Locked in event mode' : 'Agents stop at the next safe point', onclick: () => cmd(p, { type: 'pause' }) }, '⏸ Pause') : null,
+      p.running && p.live.paused ? h('button', { class: 'small gold', onclick: () => cmd(p, { type: 'resume' }) }, '▶ Resume') : null,
+      p.running ? h('button', { class: 'small danger', onclick: () => confirm('Stop this factory? It saves its state and can be restarted later.') && api('/api/stop', { project: p.id }).catch((e) => alert(e.message)) }, '■ Stop') : null,
+      h('button', { class: 'small', onclick: () => confirm(p.running ? 'Restart this factory? It resumes from its saved state.' : 'Start this factory again? It resumes from its saved state.') && api('/api/restart', { project: p.id }).catch((e) => alert(e.message)) }, p.running ? '↻ Restart' : '▶ Start again')),
+  ]);
 }
 
-function questionsCard(p) {
-  return h('div', { class: 'alert' }, h('b', {}, `❓ The factory is asking you (${p.questions.length})`),
-    p.questions.map((q) => {
-      const input = h('input', { 'data-q': q.id, placeholder: `Type an answer, or leave it and the default "${q.default}" is used` });
-      const send = (text) => api('/api/answer', { project: p.id, id: q.id, text }).then(() => { input.value = ''; }).catch((e) => alert(e.message));
-      return h('div', { class: 'q' },
-        h('div', { style: 'font-weight:600;margin-bottom:4px' }, q.question),
-        q.why ? h('div', { class: 'muted', style: 'font-size:12px;margin-bottom:8px' }, q.why) : null,
-        h('div', { class: 'row', style: 'margin-bottom:8px' }, (q.options || []).map((o) => h('button', { class: 'small', onclick: () => send(o) }, o))),
-        h('div', { class: 'row' }, h('div', { class: 'grow' }, input), h('button', { class: 'primary', onclick: () => input.value.trim() && send(input.value.trim()) }, 'Answer')),
-        h('div', { class: 'muted', style: 'font-size:11px;margin-top:4px' }, `asked ${ago(q.askedAt)} ago · id ${q.id}`));
+// Isometric factory floor: the lead's core in the middle, a glowing pipe to each agent
+// station, and a conveyor carrying work past the stations in pipeline order.
+const STATIONS = [['analyst', -6, -6], ['tech-lead', 0, -8], ['engineer', 6, -6], ['fixer', 8, 0], ['qa', 6, 6], ['reviewer', 0, 8], ['writer', -6, 6], ['release', -8, 0]];
+function renderFloor(p) {
+  const act = new Set(p.activeAgents.map((a) => a.role));
+  const working = p.running && !p.live.paused && !['done', 'blocked'].includes(p.live.status);
+  if (working && !act.size && STAGE_ROLE[p.live.stage]) act.add(STAGE_ROLE[p.live.stage]);
+  const books = Object.fromEntries(p.team.map((r) => [r.key, r]));
+  const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
+  paint('floor', [p.id, [...act].sort(), working, p.running, p.team.map((r) => r.runs), sel], () => {
+    const S = 19, W = 780, H = 470, cx = W / 2, cy = 245;
+    const iso = (x, y, z = 0) => [cx + (x - y) * 0.866 * S, cy + (x + y) * 0.5 * S - z * S];
+    const pt = (a) => a.map((v) => v.toFixed(1)).join(',');
+    const poly = (pts, cls) => `<polygon class="${cls}" points="${pts.map(pt).join(' ')}"/>`;
+    const box = (x, y, w, d, hgt, z = 0) => poly([iso(x + w, y, z), iso(x + w, y + d, z), iso(x + w, y + d, z + hgt), iso(x + w, y, z + hgt)], 'f-right') + poly([iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + hgt), iso(x, y + d, z + hgt)], 'f-left') + poly([iso(x, y, z + hgt), iso(x + w, y, z + hgt), iso(x + w, y + d, z + hgt), iso(x, y + d, z + hgt)], 'f-top');
+    let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="${working ? 'running' : ''}" role="img" aria-label="Factory floor">`;
+    svg += poly([iso(-11, -11), iso(11, -11), iso(11, 11), iso(-11, 11)], 'floorplate');
+    for (let i = -11; i <= 11; i++) { const a = iso(i, -11), b = iso(i, 11), c = iso(-11, i), d = iso(11, i); svg += `<line class="gridline" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><line class="gridline" x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}"/>`; }
+    const ringPath = 'M' + STATIONS.map(([, x, y]) => pt(iso(x * 0.72, y * 0.72, 0.05))).join(' L') + ' Z';
+    svg += `<path class="belt" d="${ringPath}"/><path class="belt-in" d="${ringPath}"/><path class="belt-dash" d="${ringPath}"/>`;
+    for (const [role, x, y] of STATIONS) {
+      const a = iso(0, 0, 0.6), b = iso(x, y, 0.6), d = `M${pt(a)} L${pt(b)}`;
+      svg += `<path class="pipe ${act.has(role) ? 'flow' : ''}" d="${d}"/><path class="pipe-core" d="${d}"/>`;
+      if (act.has(role)) svg += `<path class="flowline" d="${d}"/>`;
+    }
+    if (working) for (let i = 0; i < 4; i++) svg += `<circle class="packet" r="3"><animateMotion dur="16s" begin="${-i * 4}s" repeatCount="indefinite" path="${ringPath}"/></circle>`;
+    const core = () => {
+      let g = `<g class="st-g ${working ? 'active' : ''}" data-role="all"><title>Lead: runs the pipeline · click to instruct all agents</title>`;
+      g += box(-1.6, -1.6, 3.2, 3.2, 1.2) + box(-1.1, -1.1, 2.2, 2.2, 1.0, 1.2) + box(-0.6, -0.6, 1.2, 1.2, 0.8, 2.2);
+      const c = iso(0, 0, 3.0); g += `<ellipse class="core-ring" cx="${c[0]}" cy="${c[1]}" rx="${1.3 * S}" ry="${0.75 * S}"/>`;
+      const l = iso(1.6, 1.6, 0); labels += `<g class="${working ? 'act' : ''}"><text class="lbl" x="${l[0]}" y="${l[1] + 16}">LEAD</text><text class="sub" x="${l[0]}" y="${l[1] + 28}">${p.running ? (p.live.paused ? 'paused' : p.live.status === 'done' ? 'standing by' : 'directing') : 'off'}</text></g>`;
+      return g + '</g>';
+    };
+    let coreDone = false, labels = '';
+    for (const [role, x, y] of STATIONS.slice().sort((a, b) => (a[1] + a[2]) - (b[1] + b[2]))) {
+      if (!coreDone && x + y > 0) { svg += core(); coreDone = true; }
+      const b = books[role] || {}, isAct = act.has(role), isDone = !isAct && b.runs > 0;
+      const state = isAct ? 'working' : isDone ? `${b.runs} run${b.runs > 1 ? 's' : ''}` : 'idle';
+      let g = `<g class="st-g ${isAct ? 'active' : ''} ${isDone ? 'done' : ''} ${sel === role ? 'sel' : ''}" data-role="${role}"><title>${TITLE[role]}: ${state} · click to instruct</title>`;
+      g += box(x - 1.5, y - 1.5, 3, 3, 0.7);
+      let top = 1.3;
+      if (role === 'engineer') { g += box(x - 1.3, y - 1.3, 1.2, 1.2, 1.1, 0.7) + box(x + 0.1, y - 1.3, 1.2, 1.2, 1.7, 0.7) + box(x - 1.3, y + 0.1, 1.2, 1.2, 1.4, 0.7) + box(x + 0.1, y + 0.1, 1.2, 1.2, 0.9, 0.7); top = 1.9; }
+      else if (role === 'qa' || role === 'reviewer') { g += box(x - 1.2, y - 1.2, 2.4, 2.4, 1.2, 0.7) + box(x - 0.5, y - 0.5, 1, 1, 0.6, 1.9); top = 1.8; }
+      else if (role === 'tech-lead' || role === 'analyst') { g += box(x - 1.2, y - 1.2, 2.4, 1.1, 1.6, 0.7) + box(x - 1.2, y + 0.1, 2.4, 1.1, 0.9, 0.7); top = 1.6; }
+      else g += box(x - 1.0, y - 1.0, 2.0, 2.0, 1.3, 0.7);
+      const lamp = iso(x, y, 0.7 + top); g += `<circle class="lamp" cx="${lamp[0]}" cy="${lamp[1] - 4}" r="3.2"/></g>`;
+      // back-row stations are labelled above the machine, front-row ones below it, so no label sits on another machine
+      const [lx, ly] = x + y > 0 ? [iso(x + 1.5, y + 1.5)[0], iso(x + 1.5, y + 1.5)[1] + 16] : [lamp[0], lamp[1] - 25];
+      labels += `<g class="${isAct ? 'act' : ''}"><text class="lbl" x="${lx}" y="${ly}">${SHORT[role]}</text><text class="sub" x="${lx}" y="${ly + 12}">${state}</text></g>`;
+      svg += g;
+    }
+    if (!coreDone) svg += core();
+    svg += `<g class="labels">${labels}</g></svg>`;
+    const wrap = h('div');
+    wrap.innerHTML = svg; // built only from the fixed role names and numbers above, never from run data
+    wrap.querySelectorAll('[data-role]').forEach((g) => g.addEventListener('click', () => { if (locked(cur())) { setMode('ask'); } else setMode(MODE === 'task' ? 'task' : 'agent', g.dataset.role); $('cmdText').focus(); }));
+    return wrap;
+  });
+}
+
+function renderTimeline(p) {
+  const evs = p.events.filter((e) => ['agent_start', 'operator', 'stuck', 'decision'].includes(e.kind) || (e.kind === 'agent_finish' && /^(triage|plan|docs|review)/.test(e.agent || '')));
+  const items = evs.slice(-7).map((e) => ({
+    t: e.t,
+    lab: e.kind === 'agent_start' ? `${e.agent} started` : e.kind === 'agent_finish' ? `${e.agent} done` : e.kind === 'operator' ? `you: ${e.text}` : e.kind === 'stuck' ? `stuck: ${e.text}` : `decided: ${e.text}`,
+    col: e.kind === 'operator' ? 'var(--violet)' : e.kind === 'stuck' ? 'var(--red)' : e.kind === 'decision' ? 'var(--amber)' : e.kind === 'agent_finish' ? 'var(--green)' : 'var(--gold)',
+  }));
+  if (p.doneAt && (!p.running || p.live.status === 'done')) items.push({ t: p.doneAt, lab: 'run done', col: 'var(--green)' });
+  const show = items.slice(-7);
+  paint('timeline', show, () => show.length ? h('div', { class: 'tl' }, show.map((x) => h('div', { class: 'ev', title: `${timeS(x.t)} ${x.lab}` }, h('div', { class: 'x' }, x.lab), h('div', { class: 'd', style: `background:${x.col}` }), h('div', { class: 'tm' }, time(x.t))))) : h('div', { class: 'muted' }, 'Nothing yet.'));
+}
+
+function renderFleet(p) {
+  const roles = p.team.filter((r) => r.key !== 'lead');
+  const working = new Set(p.activeAgents.map((a) => a.role)).size;
+  const waiting = p.questions.length, queued = p.board.filter((t) => t.status === 'todo').length + p.queue.length;
+  const online = p.running ? roles.length : 0, idle = Math.max(0, online - working);
+  $('fleetMeta').textContent = p.running ? (p.live.paused ? 'paused' : 'running') : 'stopped';
+  paint('fleet', [working, waiting, queued, idle, online], () => [
+    h('div', { class: 'big', style: 'margin-bottom:4px' }, String(online), h('small', {}, 'agents online')),
+    h('div', { class: 'seg' }, h('i', { style: `width:${online ? 100 * working / online : 0}%;background:var(--green)` }), h('i', { style: `width:${online ? Math.min(100, 100 * waiting / online) : 0}%;background:var(--amber)` })),
+    ...[['green', 'Working', working], ['amber', 'Waiting for you', waiting], ['violet', 'Queued tasks', queued], ['', 'Idle', idle]].map(([c, l, n]) => h('div', { class: 'row' }, h('span', { class: 'dot ' + c }), l, h('b', {}, String(n)))),
+  ]);
+}
+
+function renderEngine(p) {
+  const s = p.tokens || [];
+  paint('engineMeta', [MODEL?.online, MODEL?.latencyMs, MODEL?.detail], () => MODEL ? h('span', { class: 'row', style: 'gap:6px' }, h('span', { class: 'dot ' + (MODEL.online ? 'green' : 'red') }), MODEL.configured === false ? 'not configured' : MODEL.online ? `online · ${MODEL.latencyMs} ms` : (MODEL.detail || 'offline')) : null);
+  const model = MODEL?.model || DATA.config.model, review = MODEL?.reviewModel || DATA.config.reviewModel;
+  paint('engine', [model, review, MODEL?.host, MODEL?.local, s.length && s.at(-1).t], () => {
+    const max = Math.max(1, ...s.map((x) => x.in));
+    return [
+      h('div', { style: 'font-size:24px;font-weight:300;letter-spacing:-.01em;word-break:break-all' }, model || 'not set'),
+      h('div', { class: 'muted mono', style: 'font-size:12px;margin-top:2px' }, MODEL?.host ? `${MODEL.local ? 'local' : 'hosted'} · ${MODEL.host}` : ''),
+      s.length ? h('div', { class: 'spark', style: 'height:56px', title: 'Prompt tokens per call' }, s.map((x) => h('i', { class: 'in', style: `height:${Math.max(3, 100 * x.in / max)}%`, title: `${x.agent}: ${x.in} prompt tokens` }))) : null,
+      h('div', { class: 'muted', style: 'font-size:12px;margin:6px 0 10px' }, s.length ? `prompt size per call · last ${s.length}` : 'No calls yet.'),
+      h('div', { class: 'row' }, h('span', { class: 'chip mono', style: 'font-size:12px;border-color:var(--gold);color:var(--gold)' }, `builder · ${model || '–'}`), review && review !== model ? h('span', { class: 'chip mono', style: 'font-size:12px' }, `reviewer · ${review}`) : null),
+    ];
+  });
+}
+
+function renderAgents(p) {
+  const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
+  paint('agents', [p.team.map((r) => [r.runs, r.tokens]), p.activeAgents, sel], () => p.team.filter((r) => r.key !== 'lead').map((r) => {
+    const a = p.activeAgents.find((x) => x.role === r.key);
+    return h('div', { class: 'agent-row', style: sel === r.key ? 'background:var(--panel2)' : '', title: r.does, onclick: () => { if (locked(cur())) return; setMode(MODE === 'task' ? 'task' : 'agent', r.key); $('cmdText').focus(); } },
+      h('span', { class: 'dot ' + (a ? 'gold pulse' : r.runs ? 'green' : '') }),
+      h('div', { style: 'min-width:0' }, h('div', { class: 'nm' }, r.title), h('div', { class: 'st' }, a ? `${a.name}: ${a.doing}` : r.does)),
+      h('span', { class: 'ct' }, r.runs ? `${r.runs}× · ${fmt(r.tokens)}` : '–'));
+  }));
+}
+
+function renderBoard(p) {
+  const lk = locked(p);
+  const live = p.board.filter((t) => t.status !== 'cancelled');
+  $('boardMeta').textContent = live.length ? `${live.filter((t) => ['done', 'failed'].includes(t.status)).length}/${live.length} tasks finished` : '';
+  paint('board', [p.board, lk], () => {
+    if (!p.board.length) return h('div', { class: 'muted' }, 'No tasks yet. The tech lead puts them here after planning.');
+    const cols = [['todo', 'To do'], ['in_progress', 'In progress'], ['done', 'Done'], ['failed', 'Failed / cancelled']];
+    return h('div', { class: 'kanban' }, cols.map(([k, l]) => {
+      const items = p.board.filter((t) => k === 'failed' ? ['failed', 'cancelled'].includes(t.status) : t.status === k);
+      return h('div', { class: 'kcol' }, h('h4', {}, `${l} · ${items.length}`), items.map((t) => h('div', { class: 'task ' + t.status },
+        h('div', { class: 't' }, t.title),
+        h('div', { class: 'meta' }, h('span', { class: 'tag' }, t.job), t.area ? h('span', { class: 'tag' }, t.area) : null, t.source === 'operator' ? h('span', { class: 'tag op' }, 'added by you') : null, t.assignee ? h('span', {}, '◆ ' + t.assignee) : null, t.tokens ? h('span', {}, fmt(t.tokens) + ' tok') : null, t.attempts > 1 ? h('span', {}, t.attempts + ' tries') : null),
+        t.summary ? h('div', { class: 'muted', style: 'font-size:11.5px;margin-top:4px' }, t.summary) : null,
+        t.status !== 'in_progress' && !lk ? h('div', { class: 'acts' },
+          t.status === 'todo' ? h('button', { class: 'small', onclick: () => openTask(p, t) }, 'Edit') : null,
+          t.status === 'todo' ? h('button', { class: 'small danger', onclick: () => cmd(p, { type: 'update_task', id: t.id, action: 'cancel' }) }, 'Cancel') : null,
+          ['failed', 'cancelled', 'done'].includes(t.status) ? h('button', { class: 'small', onclick: () => confirm('Run this task again?') && cmd(p, { type: 'update_task', id: t.id, action: 'retry' }) }, 'Redo') : null) : null)));
     }));
+  });
 }
 
-function boardCard(p, locked) {
-  const cols = [['todo', 'To do'], ['in_progress', 'In progress'], ['done', 'Done'], ['failed', 'Failed / cancelled']];
-  const taskEl = (t) => h('div', { class: 'task ' + t.status },
-    h('div', { class: 't' }, t.title),
-    h('div', { class: 'meta' }, h('span', { class: 'tag' }, t.job), t.area ? h('span', { class: 'tag' }, t.area) : null, t.source === 'operator' ? h('span', { class: 'tag op' }, 'added by you') : null, t.assignee ? h('span', {}, '👤 ' + t.assignee) : null, t.tokens ? h('span', {}, fmt(t.tokens) + ' tok') : null, t.attempts > 1 ? h('span', {}, t.attempts + ' tries') : null),
-    t.summary ? h('div', { class: 'muted', style: 'font-size:11px;margin-top:4px' }, t.summary) : null,
-    t.status !== 'in_progress' && !locked ? h('div', { class: 'acts' },
-      t.status === 'todo' ? h('button', { class: 'small', onclick: () => openTask(p, t) }, 'Edit') : null,
-      t.status === 'todo' ? h('button', { class: 'small danger', onclick: () => cmd(p, { type: 'update_task', id: t.id, action: 'cancel' }) }, 'Cancel') : null,
-      ['failed', 'cancelled', 'done'].includes(t.status) ? h('button', { class: 'small', onclick: () => confirm('Run this task again?') && cmd(p, { type: 'update_task', id: t.id, action: 'retry' }) }, 'Redo') : null) : null);
-  return h('div', { class: 'card' }, h('h2', {}, 'Task board', h('span', { class: 'count' }, `${p.board.length} tasks`)),
-    h('div', { class: 'kanban' }, cols.map(([k, l]) => { const items = p.board.filter((t) => k === 'failed' ? ['failed', 'cancelled'].includes(t.status) : t.status === k); return h('div', { class: 'col' }, h('h4', {}, `${l} · ${items.length}`), items.map(taskEl)); })));
-}
-
-function agentsCard(p) {
-  return h('div', { class: 'card' }, h('h2', {}, 'AI agents', h('span', { class: 'count' }, `${p.activeAgents.length} active`)),
-    h('div', { class: 'agents' }, p.team.filter((r) => r.key !== 'lead').map((r) => {
-      const act = p.activeAgents.find((a) => a.role === r.key);
-      return h('div', { class: 'agent' + (act ? ' active' : '') },
-        h('div', { class: 'r' }, h('span', {}, (act ? '● ' : '') + r.title), h('span', { class: 'muted', style: 'font-weight:400;font-size:11px' }, `${r.runs} runs · ${fmt(r.tokens)}`)),
-        h('div', { class: 'd' }, r.does),
-        act ? h('div', { class: 'doing mono' }, `${act.name}: ${act.doing}`) : null);
-    })));
-}
-
-function feedCard(p) {
-  const evs = p.events.slice().reverse();
-  return h('div', { class: 'card' }, h('h2', {}, 'Live activity', h('span', { class: 'count' }, 'newest first')),
-    h('div', { class: 'feed' }, evs.length ? evs.map((e) => h('div', { class: 'ev ' + e.kind },
-      h('span', { class: 'muted mono' }, time(e.t)), h('span', { class: 'a mono', title: e.agent }, e.agent || e.kind),
-      h('span', { class: 'x' }, e.kind === 'tool' ? `${e.tool} ${e.args || ''}` : e.kind === 'agent_start' ? 'started' : e.kind === 'agent_finish' ? 'finished ✓' : e.kind === 'operator' ? `you: ${e.text}` : e.kind === 'stuck' ? `stuck: ${e.text}` : e.kind === 'decision' ? `decided: ${e.text} → ${e.extra}` : e.text))) : h('div', { class: 'muted' }, 'No activity yet.')));
-}
-
-function commandCard() {
-  const el = h('div', { class: 'card', style: 'margin-bottom:12px', id: 'cmdCard' });
-  el.innerHTML = `
-    <h2>Command center <span class="count" id="cmdNote"></span></h2>
-    <div class="tabs"><button data-tab="instruction">💬 Give an instruction</button><button data-tab="task">➕ Assign a task</button><button data-tab="job">🧾 New job</button></div>
-    <div data-pane="instruction">
-      <div class="form2" style="grid-template-columns: 1fr 3fr"><div><label>For which agent</label><select id="insRole"></select></div><div><label>Instruction</label><input id="insText" placeholder="e.g. Use Zod for all request validation. Keep tag chips small."></div></div>
-      <div class="row" style="margin-top:10px"><button class="primary" id="insGo">Send instruction</button><span class="muted" style="font-size:12px">Agents follow it from their next step onward.</span></div>
-    </div>
-    <div data-pane="task" hidden>
-      <div class="form2"><div><label>Assign to</label><select id="tRole"><option value="engineer">Engineer (builds it)</option><option value="qa">QA tester (checks it in the browser)</option><option value="reviewer">Reviewer (checks the code)</option><option value="writer">Technical writer (docs)</option></select></div>
-      <div><label>Area</label><select id="tArea"><option value="both">Backend + frontend</option><option value="backend">Backend</option><option value="frontend">Frontend</option></select></div>
-      <div><label>Job</label><select id="tJob"></select></div></div>
-      <label>Task title</label><input id="tTitle" placeholder="e.g. Show the tag count next to each tag in the filter">
-      <label>Details</label><textarea id="tDetails" placeholder="What done looks like, and any tests to add"></textarea>
-      <div class="row" style="margin-top:10px"><button class="primary" id="tGo">Add to the board</button></div>
-    </div>
-    <div data-pane="job" hidden>
-      <label>Job title</label><input id="jTitle" placeholder="e.g. Archive notes">
-      <label>What to build</label><textarea id="jText" placeholder="Describe the feature like a GitHub issue: who wants what, and the rules."></textarea>
-      <div class="row" style="margin-top:10px"><button class="primary" id="jGo">Queue the job</button><span class="muted" style="font-size:12px">It runs the full pipeline: triage → plan → build → verify → QA → review → ship.</span></div>
-    </div>
-    <div class="msg" id="cmdMsg"></div>`;
-  el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { TAB = b.dataset.tab; showTab(); }));
-  const send = async (body, clear) => {
-    const p = DATA.projects.find((x) => x.id === SEL);
-    try { const r = await api('/api/command', { project: p.id, ...body }); flash(el.querySelector('#cmdMsg'), '✓ Sent. ' + r.note); clear.forEach((i) => { el.querySelector(i).value = ''; }); }
-    catch (e) { flash(el.querySelector('#cmdMsg'), e.message, false); }
-  };
-  el.querySelector('#insGo').addEventListener('click', () => send({ type: 'instruction', role: el.querySelector('#insRole').value, text: el.querySelector('#insText').value }, ['#insText']));
-  el.querySelector('#tGo').addEventListener('click', () => send({ type: 'add_task', role: el.querySelector('#tRole').value, area: el.querySelector('#tArea').value, job: el.querySelector('#tJob').value, title: el.querySelector('#tTitle').value, details: el.querySelector('#tDetails').value }, ['#tTitle', '#tDetails']));
-  el.querySelector('#jGo').addEventListener('click', () => send({ type: 'new_job', title: el.querySelector('#jTitle').value, text: el.querySelector('#jText').value }, ['#jTitle', '#jText']));
-  return el;
-}
-function showTab() {
-  staticPanel.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === TAB));
-  staticPanel.querySelectorAll('[data-pane]').forEach((d) => { d.hidden = d.dataset.pane !== TAB; });
-}
-function updateCommandCard(p, locked) {
-  const c = staticPanel;
-  const role = c.querySelector('#insRole');
-  if (!role.options.length) DATA.config.roles.forEach((r) => role.append(h('option', { value: r }, r === 'all' ? 'All agents' : r)));
-  const job = c.querySelector('#tJob'); const cur = job.value;
-  const keys = p.jobs.map((j) => j.key);
-  if ([...job.options].map((o) => o.value).join() !== keys.join()) { job.replaceChildren(...p.jobs.map((j) => h('option', { value: j.key }, j.label || j.key))); if (keys.includes(cur)) job.value = cur; }
-  c.querySelectorAll('input, textarea, select, button.primary').forEach((x) => { x.disabled = locked; });
-  c.querySelector('#cmdNote').textContent = locked ? '🔒 locked in event mode' : p.running ? `→ ${p.name}` : `→ ${p.name} (not running: applied when it starts)`;
-  const pend = p.inbox.length ? ` · ${p.inbox.length} command(s) waiting for the next safe point` : '';
-  c.querySelector('#cmdNote').textContent += pend;
-  showTab();
-}
-
-function jobsCard(p) {
-  return h('div', { class: 'card' }, h('h2', {}, 'Jobs', h('span', { class: 'count' }, `${p.jobs.length}${p.queue.length ? ` · ${p.queue.length} queued` : ''}`)),
+function renderJobs(p) {
+  $('jobsMeta').textContent = `${p.jobs.length}${p.queue.length ? ` · ${p.queue.length} queued` : ''}`;
+  paint('jobs', [p.jobs, p.queue, p.freshCheck], () => (p.jobs.length || p.queue.length) ? [
     h('table', {}, h('tr', {}, h('th', {}, 'Job'), h('th', {}, 'Status'), h('th', {}, 'Review'), h('th', {}, 'Browser QA'), h('th', {}, 'Tests')),
       p.jobs.map((j) => h('tr', {}, h('td', {}, h('b', {}, j.label || j.key), j.summary ? h('div', { class: 'muted', style: 'font-size:12px' }, j.summary.slice(0, 160)) : null),
-        h('td', {}, badge(j.status === 'running' ? 'working' : j.status === 'done' ? 'done' : j.status || 'stopped')),
+        h('td', {}, badge(j.status === 'running' ? 'working' : j.status === 'done' ? 'done' : 'stopped')),
         h('td', {}, (j.reviews || []).map((r) => `${r.verdict} (${r.serious} serious)`).join(', ') || '–'),
         h('td', {}, j.qa ? `${j.qa.passed} passed, ${j.qa.failed} failed` : '–'),
         h('td', {}, j.finalTests ? `${j.finalTests.passed}/${j.finalTests.passed + j.finalTests.failed}` : '–'))),
-      p.queue.map((q) => h('tr', {}, h('td', {}, h('b', {}, q.label)), h('td', {}, h('span', { class: 'badge' }, 'Queued')), h('td', {}, '–'), h('td', {}, '–'), h('td', {}, '–')))),
-    p.freshCheck ? h('div', { class: 'muted', style: 'margin-top:8px;font-size:12px' }, `Fresh-clone check: ${p.freshCheck.ok ? '✓ passed' : '✗ failed'} at ${time(p.freshCheck.at)}`) : null);
+      p.queue.map((q) => h('tr', {}, h('td', {}, h('b', {}, q.label)), h('td', {}, badge('queued')), h('td', {}, '–'), h('td', {}, '–'), h('td', {}, '–')))),
+    p.freshCheck ? h('div', { class: 'muted', style: 'margin-top:8px;font-size:12px' }, `Fresh-clone check: ${p.freshCheck.ok ? '✓ passed' : '✗ failed'} at ${time(p.freshCheck.at)}`) : null,
+  ] : h('div', { class: 'muted' }, 'No jobs yet.'));
 }
 
-function operatorCard(p) {
-  return h('div', { class: 'card' }, h('h2', {}, 'Your actions & standing instructions'),
-    p.instructions.length ? h('ul', { class: 'list' }, p.instructions.map((i) => h('li', {}, h('span', { class: 'tag op' }, i.role), ' ', i.text))) : h('div', { class: 'muted' }, 'No instructions given.'),
-    p.operator.length ? h('details', { open: true, style: 'margin-top:10px' }, h('summary', {}, `Log (${p.operator.length}) · each counts as a human intervention`), h('ul', { class: 'list', style: 'font-size:12px' }, p.operator.slice().reverse().map((o) => h('li', {}, h('span', { class: 'muted mono' }, time(o.at) + ' '), o.summary, h('span', { class: 'muted' }, ` (${o.result})`))))) : null,
-    p.stuck.length ? h('details', { style: 'margin-top:10px' }, h('summary', {}, `Where it got stuck (${p.stuck.length})`), h('ul', { class: 'list', style: 'font-size:12px' }, p.stuck.slice().reverse().map((s) => h('li', {}, h('b', {}, s.where + ': '), s.what, h('span', { class: 'muted' }, ' → ' + s.action))))) : null);
+function renderOperator(p) {
+  paint('operator', [p.instructions, p.operator], () => [
+    p.instructions.length ? h('ul', { class: 'list' }, p.instructions.map((i) => h('li', {}, h('span', { class: 'tag op' }, TITLE[i.role] || i.role), ' ', i.text))) : h('div', { class: 'muted' }, 'No standing instructions.'),
+    p.operator.length ? h('details', { open: true, style: 'margin-top:10px' }, h('summary', {}, `Log (${p.operator.length})`), h('ul', { class: 'list', style: 'font-size:12.5px;margin-top:6px' }, p.operator.slice().reverse().map((o) => h('li', {}, h('span', { class: 'faint mono' }, time(o.at) + ' '), o.summary, h('span', { class: 'muted' }, ` (${o.result})`))))) : null,
+  ]);
 }
 
-function shotsCard(p) {
-  return h('div', { class: 'card', style: 'margin-bottom:12px' }, h('h2', {}, 'Browser screenshots', h('span', { class: 'count' }, 'taken by the QA agent')),
-    h('div', { class: 'shots' }, p.screenshots.map((f) => { const src = `/api/screenshot?k=${encodeURIComponent(KEY)}&project=${encodeURIComponent(p.id)}&file=${encodeURIComponent(f)}`; return h('img', { src, title: f, onclick: () => { $('shotImg').src = src; $('shotDlg').showModal(); } }); })));
+function renderShots(p) {
+  $('shotsPanel').hidden = !p.screenshots.length;
+  paint('shots', [p.id, p.screenshots], () => h('div', { class: 'shots' }, p.screenshots.map((f) => { const src = `/api/screenshot?k=${encodeURIComponent(KEY)}&project=${encodeURIComponent(p.id)}&file=${encodeURIComponent(f)}`; return h('img', { src, title: f, alt: f, onclick: () => { $('shotImg').src = src; $('shotDlg').showModal(); } }); })));
 }
-function decisionsCard(p) { return h('div', { class: 'card' }, h('h2', {}, 'Decisions'), h('pre', { class: 'log mono' }, p.decisions || 'None yet.')); }
-function logCard(p) { return h('div', { class: 'card' }, h('h2', {}, 'Run log'), h('pre', { class: 'log mono runlog' }, p.log || 'No log yet.')); }
+
+// ---------- console tab
+function renderConsole(p) {
+  const feedEl = $('feed'), keep = feedEl.scrollTop;
+  paint('feed', [p.id, p.events.length, p.events.at(-1)?.t], () => p.events.length ? p.events.slice().reverse().map((e) => h('div', { class: 'fe ' + e.kind },
+    h('span', { class: 'faint mono' }, timeS(e.t)), h('span', { class: 'a mono', title: e.agent }, e.agent || e.kind),
+    h('span', { class: 'x' }, e.kind === 'tool' ? `${e.tool} ${e.args || ''}` : e.kind === 'agent_start' ? 'started' : e.kind === 'agent_finish' ? 'finished ✓' : e.kind === 'operator' ? `you: ${e.text}` : e.kind === 'stuck' ? `stuck: ${e.text}` : e.kind === 'decision' ? `decided: ${e.text} → ${e.extra}` : e.text))) : h('div', { class: 'muted' }, 'No activity yet.'));
+  feedEl.scrollTop = keep;
+  paint('runlog', [p.id, p.log], (el) => { el.textContent = p.log || p.console || 'No log yet.'; el.scrollTop = el.scrollHeight; });
+  paint('decisions', [p.id, p.decisions], (el) => { el.textContent = p.decisions || 'None yet.'; });
+  paint('stuck', [p.id, p.stuck], () => p.stuck.length ? h('ul', { class: 'list', style: 'font-size:12.5px' }, p.stuck.slice().reverse().map((s) => h('li', {}, h('b', {}, s.where + ': '), s.what, h('span', { class: 'muted' }, ' → ' + s.action)))) : h('div', { class: 'muted' }, 'The factory has not got stuck.'));
+}
+
+// ---------- files tab (read-only)
+let FILES = null, OPEN = null;
+async function loadFiles() {
+  const p = cur(); if (!p) return;
+  painted.delete('flist'); $('flist').replaceChildren(h('div', { class: 'muted' }, 'Loading…'));
+  try { FILES = (await apiGet(`/api/files?project=${encodeURIComponent(p.id)}`)).files; } catch (e) { FILES = []; $('flist').replaceChildren(h('div', { class: 'muted' }, e.message)); return; }
+  painted.delete('flist'); renderFiles();
+}
+function renderFiles() {
+  if (!FILES) return;
+  const q = $('fileFilter').value.trim().toLowerCase();
+  const list = q ? FILES.filter((f) => f.toLowerCase().includes(q)) : FILES;
+  $('filesMeta').textContent = FILES.length ? `${list.length}${q ? ` of ${FILES.length}` : ''} files` : '';
+  paint('flist', [FILES.length, q, OPEN], () => FILES.length ? list.slice(0, 1500).map((f) => { const i = f.lastIndexOf('/'); return h('div', { class: f === OPEN ? 'on' : '', title: f, onclick: () => openFile(f) }, i > 0 ? h('span', { class: 'dir' }, f.slice(0, i + 1)) : null, f.slice(i + 1)); }) : h('div', { class: 'muted' }, 'No files yet. The factory clones the repository first.'));
+}
+$('fileFilter').oninput = () => renderFiles();
+$('filesRefresh').onclick = () => loadFiles();
+async function openFile(f) {
+  OPEN = f; renderFiles();
+  $('fileTitle').textContent = f; $('fileMeta').textContent = 'loading…';
+  try {
+    const r = await apiGet(`/api/file?project=${encodeURIComponent(cur().id)}&path=${encodeURIComponent(f)}`);
+    $('fileMeta').textContent = `${fmt(r.size)} bytes${r.truncated ? ' · first 300k shown' : ''}`;
+    if (r.binary) { $('viewer').replaceChildren(h('div', { class: 'empty' }, 'Binary file.')); return; }
+    $('viewer').replaceChildren(h('table', {}, r.text.split('\n').map((l, i) => h('tr', {}, h('td', { class: 'n' }, String(i + 1)), h('td', {}, l)))));
+  } catch (e) { $('fileMeta').textContent = ''; $('viewer').replaceChildren(h('div', { class: 'empty' }, e.message)); }
+}
+
+// ---------- command bar
+const MODES = {
+  ask: { hint: 'Quick ask · read-only: the model answers from this run’s live status and changes nothing, so it also works in event mode.', ph: 'Ask about this run… e.g. Why is the engineer slow? What is left to do?' },
+  agent: { hint: 'One agent · a standing instruction the chosen agent follows from its next step.', ph: (r) => r === 'all' ? 'Instruct every agent…' : `Instruct the ${TITLE[r]}…` },
+  task: { hint: 'Assign task · first line is the title, the rest is the detail. Engineers build it; QA, reviewer and writer get it as an instruction.', ph: 'Show the tag count next to each tag in the filter\n(details, and the tests to add)' },
+  team: { hint: 'Full team · a new job through the whole pipeline: triage → plan → build → verify → browser QA → review → ship.', ph: 'Describe the feature like a GitHub issue: first line is the title, then who wants what, and the rules.' },
+};
+function setMode(m, role) {
+  MODE = m; if (role) ROLE = role;
+  cmdKey = ''; updateCmdBar(cur()); render();
+}
+document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
+$('cmdRole').onchange = (e) => { ROLE = e.target.value; cmdKey = ''; updateCmdBar(cur()); render(); };
+let cmdKey = '';
+function updateCmdBar(p) {
+  const lk = locked(p);
+  if (lk && MODE !== 'ask') MODE = 'ask';
+  const roles = MODE === 'task' ? ['engineer', 'qa', 'reviewer', 'writer'] : (DATA?.config.roles || ['all', 'engineer']);
+  if (!roles.includes(ROLE)) ROLE = roles.includes('engineer') ? 'engineer' : roles[0];
+  const k = [MODE, ROLE, lk, roles.join()].join('|');
+  if (k === cmdKey) return; cmdKey = k;
+  document.querySelectorAll('[data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === MODE); b.disabled = lk && b.dataset.mode !== 'ask'; b.title = b.disabled ? 'Locked in event mode' : ''; });
+  const sel = $('cmdRole');
+  sel.replaceChildren(...roles.map((r) => h('option', { value: r }, TITLE[r] || r)));
+  sel.value = ROLE; sel.hidden = MODE === 'ask' || MODE === 'team';
+  $('cmdArea').hidden = MODE !== 'task' || ROLE !== 'engineer';
+  const md = MODES[MODE];
+  $('cmdHint').textContent = md.hint;
+  $('cmdText').placeholder = typeof md.ph === 'function' ? md.ph(ROLE) : md.ph;
+  $('cmdSend').textContent = MODE === 'ask' ? 'Ask' : MODE === 'team' ? 'Queue job' : MODE === 'task' ? 'Add task' : 'Send';
+}
+// Shows **bold** and `code` from model answers, built as text nodes (never as HTML).
+function richText(text) { return String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part) => part.startsWith('**') && part.endsWith('**') && part.length > 4 ? h('b', {}, part.slice(2, -2)) : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? h('code', { class: 'mono', style: 'font-size:12px' }, part.slice(1, -1)) : part); }
+function reply(text, err = false) { const r = $('cmdReply'); r.style.display = 'block'; r.className = 'reply' + (err ? ' err' : ''); r.replaceChildren(...richText(text)); }
+$('cmdSend').onclick = async () => {
+  const p = cur(); if (!p) return;
+  const text = $('cmdText').value.trim(); if (!text) return;
+  const [first, ...rest] = text.split('\n');
+  $('cmdSend').disabled = true;
+  try {
+    if (MODE === 'ask') { reply('Thinking… (the shared model can take a little while)'); const r = await api('/api/ask', { project: p.id, question: text }); reply(r.answer); }
+    else if (MODE === 'agent') { const r = await api('/api/command', { project: p.id, type: 'instruction', role: ROLE, text }); reply(`✓ Sent to ${TITLE[ROLE] || ROLE}. ${r.note || ''}`); }
+    else if (MODE === 'task') { const r = await api('/api/command', { project: p.id, type: 'add_task', role: ROLE, area: $('cmdArea').value, title: first, details: rest.join('\n').trim() }); reply(`✓ Task sent. ${r.note || ''}`); }
+    else { const r = await api('/api/command', { project: p.id, type: 'new_job', title: first, text: rest.join('\n').trim() || first }); reply(`✓ Job queued for the whole team. ${r.note || ''}`); }
+    $('cmdText').value = '';
+  } catch (e) { reply(e.message, true); }
+  $('cmdSend').disabled = false;
+};
+$('cmdText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('cmdSend').click(); });
 
 async function cmd(p, body) { try { await api('/api/command', { project: p.id, ...body }); } catch (e) { alert(e.message); } }
-
 let editing = null;
 function openTask(p, t) { editing = { p, t }; $('taskId').textContent = t.id; $('taskTitle').value = t.title; $('taskDetails').value = t.details || ''; $('taskMsg').textContent = ''; $('taskDlg').showModal(); }
-$('taskCancelDlg').onclick = () => $('taskDlg').close();
-$('taskSave').onclick = async () => { try { await api('/api/command', { project: editing.p.id, type: 'update_task', id: editing.t.id, title: $('taskTitle').value, details: $('taskDetails').value }); $('taskDlg').close(); } catch (e) { flash($('taskMsg'), e.message, false); } };
+$('taskClose').onclick = () => $('taskDlg').close();
+$('taskSave').onclick = async () => { try { await api('/api/command', { project: editing.p.id, type: 'update_task', id: editing.t.id, title: $('taskTitle').value, details: $('taskDetails').value }); $('taskDlg').close(); } catch (e) { $('taskMsg').textContent = e.message; $('taskMsg').className = 'msg err'; } };
 $('newRunBtn').onclick = () => { $('runMsg').textContent = ''; $('runDlg').showModal(); };
 $('runCancel').onclick = () => $('runDlg').close();
 $('runGo').onclick = async () => {
-  try { const r = await api('/api/start', { name: $('runName').value, repo: $('runRepo').value, problem: $('runProblem').value, stay: $('runStay').checked }); SEL = r.project; localStorage.setItem('assembly.sel', SEL); $('runDlg').close(); }
-  catch (e) { flash($('runMsg'), e.message, false); }
+  const repo = $('runRepo').value.trim();
+  if (/github\.com\/(users|orgs)\/[^/]+\/projects\//i.test(repo)) { $('runMsg').textContent = 'That is a GitHub Projects board, not a repository. Use the repository’s clone URL (…/owner/repo.git).'; $('runMsg').className = 'msg err'; return; }
+  try { const r = await api('/api/start', { name: $('runName').value, repo, problem: $('runProblem').value, stay: $('runStay').checked }); SEL = r.project; localStorage.setItem('assembly.sel', SEL); painted.clear(); $('runDlg').close(); } catch (e) { $('runMsg').textContent = e.message; $('runMsg').className = 'msg err'; }
 };
+$('stopAllBtn').onclick = async () => { const live = DATA.projects.filter((p) => p.running); if (!live.length || !confirm(`Stop all ${live.length} running factor${live.length > 1 ? 'ies' : 'y'}? Each saves its state and can be restarted.`)) return; for (const p of live) await api('/api/stop', { project: p.id }).catch(() => {}); };
 $('shotClose').onclick = () => $('shotDlg').close();
+
+setMode('agent', 'engineer');
 connect();
-setInterval(() => DATA && render(), 5000); // keeps the "ago" times fresh between updates
+pollModel(); setInterval(pollModel, 30000);
+setInterval(() => { if (DATA) { painted.delete('runCtl'); render(); } }, 5000); // keeps "ago" and elapsed fresh
 </script>
 </body>
 </html>

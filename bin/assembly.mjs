@@ -50,7 +50,7 @@ async function main() {
       const projectsDir = path.resolve(args.projects || process.env.ASSEMBLY_PROJECTS_DIR || path.join(process.cwd(), 'projects'));
       fs.mkdirSync(projectsDir, { recursive: true });
       const extra = [cfg.home, ...String(args['work-dir'] || '').split(',').filter(Boolean)].filter((d) => fs.existsSync(d));
-      const dash = await serveDashboard({ port: Number(args.port || process.env.ASSEMBLY_DASHBOARD_PORT || 4777), projectsDir, extraHomes: extra, eventMode: cfg.eventMode, log: (m) => console.log(`${new Date().toLocaleTimeString()} ${m}`) });
+      const dash = await serveDashboard({ port: Number(args.port || process.env.ASSEMBLY_DASHBOARD_PORT || 4777), projectsDir, extraHomes: extra, eventMode: cfg.eventMode, llm: cfg.llm, log: (m) => console.log(`${new Date().toLocaleTimeString()} ${m}`) });
       console.log(`Assembly dashboard: ${dash.link}`);
       console.log(`Projects folder: ${projectsDir}${cfg.eventMode ? '\nEVENT MODE: steering is locked; people can watch, restart and answer questions.' : ''}`);
       console.log('Press Ctrl+C to stop the dashboard (running factories keep going).');

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { listPending, writeAnswer } from './human.mjs';
 import { writeCommand, pendingCommands, STEERING, ROLES_FOR_OPERATOR } from './control.mjs';
 import { ROLES, DEFAULT_BUDGETS, roleOf } from './team.mjs';
+import { LLM } from './llm.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,6 +40,62 @@ function tailText(file, bytes) {
 export function pidAlive(pid) {
   if (!pid) return false;
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
+// Tokens per model call (newest last), from the per-agent prompt logs. Cached by file times.
+const seriesCache = new Map();
+export function tokenSeries(home, max = 40) {
+  const dir = path.join(home, 'repo', 'factory-logs', 'prompts');
+  let files = [];
+  try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(dir, f)); } catch { return []; }
+  const key = files.map((f) => { try { return `${f}:${fs.statSync(f).mtimeMs}`; } catch { return f; } }).join('|');
+  const hit = seriesCache.get(home);
+  if (hit?.key === key) return hit.value;
+  const rows = [];
+  for (const f of files) {
+    for (const line of tailText(f, 150000).split('\n')) {
+      if (!line.includes('"usage"')) continue;
+      try {
+        const x = JSON.parse(line);
+        if (x.usage) rows.push({ t: x.t, agent: path.basename(f, '.jsonl'), in: x.usage.prompt_tokens || 0, out: x.usage.completion_tokens || 0 });
+      } catch {}
+    }
+  }
+  rows.sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+  const value = rows.slice(-max);
+  seriesCache.set(home, { key, value });
+  return value;
+}
+
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', '.data', '.next', 'coverage', '.turbo', 'prompts']);
+const SECRET = /(^|\/)(\.env(\..*)?|\.npmrc|.*\.(pem|key|p12)|id_rsa.*)$/i;
+export function listFiles(root, limit = 4000) {
+  const out = [];
+  const walk = (dir, rel) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    entries.sort((a, b) => (a.isDirectory() === b.isDirectory() ? a.name.localeCompare(b.name) : a.isDirectory() ? -1 : 1));
+    for (const e of entries) {
+      if (out.length >= limit) return;
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(path.join(dir, e.name), r); }
+      else if (!SECRET.test(r)) out.push(r);
+    }
+  };
+  walk(root, '');
+  return out;
+}
+
+export function readRepoFile(root, rel) {
+  const abs = path.resolve(root, String(rel || ''));
+  if (abs !== root && !abs.startsWith(root + path.sep)) throw Object.assign(new Error('Outside the repository'), { status: 403 });
+  const r = path.relative(root, abs).split(path.sep).join('/');
+  if (SECRET.test(r) || r.split('/').some((p) => p === '.git')) throw Object.assign(new Error('That file may hold secrets, so the dashboard does not show it.'), { status: 403 });
+  const st = fs.statSync(abs);
+  if (!st.isFile()) throw Object.assign(new Error('Not a file'), { status: 404 });
+  const buf = fs.readFileSync(abs).subarray(0, 300000);
+  if (buf.includes(0)) return { path: r, binary: true, size: st.size };
+  return { path: r, size: st.size, truncated: st.size > buf.length, text: buf.toString('utf8') };
 }
 
 const short = (v, n) => { const s = typeof v === 'string' ? v : JSON.stringify(v ?? ''); return s.length > n ? `${s.slice(0, n)}…` : s; };
@@ -106,6 +163,7 @@ export function snapshot(home) {
     console: running ? '' : tailText(path.join(home, 'console.log'), 4000),
     decisions: tailText(path.join(logs, 'decisions.md'), 8000),
     screenshots,
+    tokens: tokenSeries(home),
   };
 }
 
@@ -141,16 +199,33 @@ async function stopRun(home) {
   return true;
 }
 
-export async function serveDashboard({ port = 4777, projectsDir, extraHomes = [], eventMode = false, log = console.log } = {}) {
+export async function serveDashboard({ port = 4777, projectsDir, extraHomes = [], eventMode = false, llm: llmCfg = null, log = console.log } = {}) {
+  let modelStatus = { checkedAt: 0 };
+  const checkModel = async () => {
+    if (!llmCfg?.baseUrl) return { configured: false };
+    if (Date.now() - modelStatus.checkedAt < 30000) return modelStatus;
+    const started = Date.now();
+    let online = false;
+    let detail = '';
+    try {
+      const r = await fetch(`${llmCfg.baseUrl}/models`, { headers: llmCfg.apiKey ? { authorization: `Bearer ${llmCfg.apiKey}` } : {}, signal: AbortSignal.timeout(5000) });
+      online = r.status < 500;
+      detail = r.ok ? 'reachable' : `HTTP ${r.status}`;
+    } catch (err) { detail = err.name === 'TimeoutError' ? 'no answer in 5 s' : 'unreachable'; }
+    let host = '';
+    try { host = new URL(llmCfg.baseUrl).host; } catch {}
+    modelStatus = { configured: true, online, detail, latencyMs: Date.now() - started, model: llmCfg.model, reviewModel: llmCfg.reviewModel, host, local: /localhost|127\.0\.0\.1/.test(host), checkedAt: Date.now() };
+    return modelStatus;
+  };
   const key = crypto.randomBytes(18).toString('base64url');
-  const html = fs.readFileSync(path.join(ROOT, 'src', 'dashboard.html'), 'utf8');
+  const html = () => fs.readFileSync(path.join(ROOT, 'src', 'dashboard.html'), 'utf8');
   const projects = () => discoverProjects(projectsDir, extraHomes);
   const findHome = (id) => {
     const h = projects().find((p) => p === id);
     if (!h) throw Object.assign(new Error('Unknown project'), { status: 404 });
     return h;
   };
-  const config = () => ({ eventMode, projectsDir, roles: ROLES_FOR_OPERATOR, steering: [...STEERING] });
+  const config = () => ({ eventMode, projectsDir, roles: ROLES_FOR_OPERATOR, steering: [...STEERING], model: llmCfg?.model || '', reviewModel: llmCfg?.reviewModel || '' });
   const full = () => ({ at: new Date().toISOString(), config: config(), projects: projects().map(snapshot) });
 
   const server = http.createServer(async (req, res) => {
@@ -165,7 +240,7 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
       const authed = req.headers['x-assembly-key'] === key || url.searchParams.get('k') === key;
 
       if (req.method === 'GET' && url.pathname === '/') {
-        return send(200, html.replace('__ASSEMBLY_KEY__', key), 'text/html; charset=utf-8');
+        return send(200, html().replace('__ASSEMBLY_KEY__', key), 'text/html; charset=utf-8');
       }
       if (!authed) return send(401, { error: 'Missing dashboard key. Open the dashboard from the link the command printed.' });
 
@@ -182,6 +257,15 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
         return;
       }
       if (req.method === 'GET' && url.pathname === '/api/snapshot') return send(200, full());
+      if (req.method === 'GET' && url.pathname === '/api/model') return send(200, await checkModel());
+      if (req.method === 'GET' && url.pathname === '/api/files') {
+        const home = findHome(url.searchParams.get('project'));
+        return send(200, { files: listFiles(path.join(home, 'repo')) });
+      }
+      if (req.method === 'GET' && url.pathname === '/api/file') {
+        const home = findHome(url.searchParams.get('project'));
+        return send(200, readRepoFile(path.join(home, 'repo'), url.searchParams.get('path')));
+      }
       if (req.method === 'GET' && url.pathname === '/api/screenshot') {
         const home = findHome(url.searchParams.get('project'));
         const name = path.basename(String(url.searchParams.get('file') || ''));
@@ -204,6 +288,31 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
         const snap = snapshot(home);
         log(`dashboard: ${cmd.type} for ${snap.name}`);
         return send(200, { ok: true, cmd, note: snap.running ? 'The factory applies it at its next safe point (within seconds, or after the current agent step).' : 'The factory is not running: this is applied when it starts.' });
+      }
+      if (url.pathname === '/api/ask') {
+        // Quick ask: a read-only question about a run, answered from its live status. Changes nothing.
+        const home = findHome(body.project);
+        const question = String(body.question || '').trim().slice(0, 1000);
+        if (!question) return send(400, { error: 'Ask a question.' });
+        if (!llmCfg?.baseUrl || !llmCfg.model) return send(400, { error: 'No model configured for the dashboard (.env).' });
+        const snap = snapshot(home);
+        const brief = {
+          live: snap.live, jobs: snap.jobs, board: snap.board.map(({ id, title, status, assignee, summary }) => ({ id, title, status, assignee, summary })),
+          activeAgents: snap.activeAgents, stuck: snap.stuck, questions: snap.questions, instructions: snap.instructions,
+          usage: snap.usage, baseline: snap.baseline, freshCheck: snap.freshCheck,
+          recent: snap.events.slice(-40).map((e) => `${e.t.slice(11, 19)} ${e.agent} ${e.kind} ${e.tool || ''} ${e.args || e.text || ''}`.slice(0, 200)),
+          logTail: snap.log.split('\n').slice(-25).join('\n'), decisions: snap.decisions.slice(-3000),
+        };
+        const client = new LLM({ baseUrl: llmCfg.baseUrl, apiKey: llmCfg.apiKey, model: llmCfg.model, maxOutputTokens: 700, timeoutMs: 120000 });
+        const started = Date.now();
+        const msg = await client.chat({ messages: [
+          { role: 'system', content: 'You answer a person\'s questions about a running software factory, using only the status snapshot given. Be brief and concrete (a few sentences or bullets). Say when the snapshot does not show something. You cannot change anything.' },
+          { role: 'user', content: `Status snapshot:\n${JSON.stringify(brief).slice(0, 60000)}\n\nQuestion: ${question}` },
+        ] });
+        const answer = String(msg?.content || '').trim() || '(no answer)';
+        fs.appendFileSync(path.join(home, 'asks.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), question, answer })}\n`);
+        log(`dashboard: quick ask for ${snap.name}`);
+        return send(200, { answer, ms: Date.now() - started });
       }
       if (url.pathname === '/api/answer') {
         const home = findHome(body.project);

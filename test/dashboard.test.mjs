@@ -111,3 +111,56 @@ test('dashboard: event mode locks steering', async () => {
     await dash.close();
   }
 });
+
+test('dashboard: files are read-only, stay inside the repo and hide secrets; quick ask answers from the snapshot', async () => {
+  const projects = tmp();
+  const home = path.join(projects, 'p3');
+  const repo = path.join(home, 'repo');
+  fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'node_modules', 'x'), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'factory-logs', 'prompts'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'src', 'a.ts'), 'export const a = 1;\n');
+  fs.writeFileSync(path.join(repo, '.env'), 'SECRET=1\n');
+  fs.writeFileSync(path.join(repo, 'node_modules', 'x', 'i.js'), '');
+  fs.writeFileSync(path.join(repo, 'factory-logs', 'prompts', 'plan.jsonl'), `${JSON.stringify({ t: '2026-01-01T00:00:00Z', usage: { prompt_tokens: 900, completion_tokens: 120 } })}\n`);
+  fs.writeFileSync(path.join(home, 'state.json'), JSON.stringify({ startedAt: new Date().toISOString(), board: [{ id: 'main/1', title: 'Tags table', status: 'done' }] }));
+  let seen = '';
+  const model = http.createServer((rq, rs) => {
+    let d = '';
+    rq.on('data', (c) => (d += c));
+    rq.on('end', () => {
+      if (rq.url.endsWith('/models')) { rs.end('{"data":[]}'); return; }
+      seen = d;
+      rs.setHeader('content-type', 'application/json');
+      rs.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'One task is done.' } }], usage: { prompt_tokens: 10, completion_tokens: 5 } }));
+    });
+  });
+  await new Promise((r) => model.listen(0, '127.0.0.1', r));
+  const llm = { baseUrl: `http://127.0.0.1:${model.address().port}/v1`, apiKey: 'k', model: 'open-model' };
+  const dash = await serveDashboard({ port: 0, projectsDir: projects, llm, log: () => {} });
+  const port = dash.server.address().port;
+  const H = { 'x-assembly-key': dash.key };
+  const q = encodeURIComponent(home);
+  try {
+    const files = JSON.parse((await req(port, `/api/files?project=${q}`, { headers: H })).body).files;
+    assert.ok(files.includes('src/a.ts'));
+    assert.ok(!files.some((f) => f.includes('.env') || f.includes('node_modules')));
+    assert.equal(JSON.parse((await req(port, `/api/file?project=${q}&path=src/a.ts`, { headers: H })).body).text, 'export const a = 1;\n');
+    assert.equal((await req(port, `/api/file?project=${q}&path=.env`, { headers: H })).status, 403);
+    assert.equal((await req(port, `/api/file?project=${q}&path=../state.json`, { headers: H })).status, 403);
+    assert.equal((await req(port, `/api/files?project=${q}`)).status, 401);
+    const snap = JSON.parse((await req(port, '/api/snapshot', { headers: H })).body);
+    assert.deepEqual(snap.projects[0].tokens.map((x) => [x.in, x.out]), [[900, 120]]);
+    const m = JSON.parse((await req(port, '/api/model', { headers: H })).body);
+    assert.equal(m.online, true);
+    assert.equal(m.model, 'open-model');
+    const ask = await req(port, '/api/ask', { method: 'POST', headers: H, body: { project: home, question: 'How many tasks are done?' } });
+    assert.equal(ask.status, 200);
+    assert.equal(JSON.parse(ask.body).answer, 'One task is done.');
+    assert.match(seen, /Tags table/);
+    assert.ok(!seen.includes('SECRET'));
+  } finally {
+    await dash.close();
+    model.close();
+  }
+});
