@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadDotEnv, loadConfig, parseArgs } from '../src/config.mjs';
+import { Reporter } from '../src/reporter.mjs';
+import { listPending, writeAnswer } from '../src/human.mjs';
+import { scanForWords } from '../src/scan.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+loadDotEnv(path.join(process.cwd(), '.env'));
+loadDotEnv(path.join(root, '.env'));
+const args = parseArgs(process.argv.slice(2));
+const cmd = args._[0] || 'help';
+
+const HELP = `kiln: a hands-off software factory
+
+  kiln doctor [--repo URL] [--report] [--postgres]   prove the setup before the reveal
+  kiln run --repo URL --problem SRC [--watch-until HH:MM]
+                                                     start (or resume) a job
+       SRC is a file path, issue:N, repo:path/in/repo, a URL, or the text itself
+  kiln questions                                     questions waiting for a person
+  kiln answer ID "text"                              answer one
+  kiln status                                        stage, checks, cost, last log lines
+  kiln report TYPE [--now TEXT] [--message TEXT]     send one dashboard message by hand
+  kiln scan                                          look for KILN_PRIVATE_WORDS in this repo
+
+Settings come from environment variables or .env (see .env.example).`;
+
+async function main() {
+  const cfg = loadConfig(args);
+  switch (cmd) {
+    case 'run': {
+      const { Factory } = await import('../src/factory.mjs');
+      const factory = new Factory(cfg);
+      const stop = () => {
+        factory.logger.warn('Interrupted by a person. Restart with the same command to resume.');
+        factory.save();
+        factory.stopApp();
+        process.exit(130);
+      };
+      process.on('SIGINT', stop);
+      process.on('SIGTERM', stop);
+      return factory.run();
+    }
+    case 'doctor': {
+      const { doctor } = await import('../src/doctor.mjs');
+      return doctor(cfg, args, root);
+    }
+    case 'questions': {
+      const pending = listPending(cfg.home);
+      if (!pending.length) console.log('No questions waiting.');
+      for (const q of pending) console.log(`${q.id}  ${q.question}\n      options: ${(q.options || []).join(' | ') || '(free text)'}  default: ${q.default}\n`);
+      return 0;
+    }
+    case 'answer': {
+      const [, id, ...rest] = args._;
+      if (!id || !rest.length) throw new Error('Usage: kiln answer ID "text"');
+      writeAnswer(cfg.home, id, rest.join(' '));
+      console.log(`Answer saved for ${id}. The factory picks it up within a few seconds.`);
+      return 0;
+    }
+    case 'status': {
+      const file = path.join(cfg.home, 'state.json');
+      if (!fs.existsSync(file)) {
+        console.log('No run yet.');
+        return 0;
+      }
+      const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+      console.log(`Started ${s.startedAt}${s.doneAt ? `, done ${s.doneAt}` : ''}`);
+      console.log(`Human interventions: ${s.human_interventions}, restarts: ${s.restarts || 0}`);
+      for (const [k, j] of Object.entries(s.jobs || {})) console.log(`- ${k}: ${j.status} ${j.label || ''} ${j.finalTests ? JSON.stringify(j.finalTests) : ''}`);
+      if (s.usage) console.log(`LLM calls: ${s.usage.llm_calls}; ${(s.usage.by_model || []).map((m) => `${m.model} in=${m.input_tokens} out=${m.output_tokens}`).join('; ')}`);
+      const log = path.join(cfg.repoDir, 'factory-logs', 'run.log');
+      if (fs.existsSync(log)) console.log(`\nLast log lines:\n${fs.readFileSync(log, 'utf8').trim().split('\n').slice(-15).join('\n')}`);
+      return 0;
+    }
+    case 'report': {
+      const type = args._[1] || 'heartbeat';
+      const rep = new Reporter({ url: cfg.report.url, token: cfg.report.token, log: (l, m) => console.error(m) });
+      if (!rep.enabled) throw new Error('Set FACTORY_SERVER and FACTORY_TOKEN first.');
+      const extra = {};
+      if (args.now) extra.now = args.now;
+      if (args.message) extra.message = args.message;
+      if (args.stage) extra.stage = args.stage;
+      if (args.status) extra.status = args.status;
+      if (type === 'pipeline') extra.stages = String(args.stages || 'setup,triage,plan,implement,verify,browser-qa,review,ship').split(',');
+      const r = await rep.send(type, extra, { critical: true });
+      console.log(JSON.stringify(r, null, 2));
+      return r.status && r.status < 300 ? 0 : 1;
+    }
+    case 'scan': {
+      if (!cfg.privateWords.length) throw new Error('Set KILN_PRIVATE_WORDS (comma-separated) in your local .env first.');
+      const hits = await scanForWords(root, cfg.privateWords);
+      console.log(hits.length ? `Found ${hits.length}:\n${hits.join('\n')}` : 'Clean: no private words in files, file names, history or git identity.');
+      return hits.length ? 1 : 0;
+    }
+    default:
+      console.log(HELP);
+      return cmd === 'help' || cmd === '--help' ? 0 : 1;
+  }
+}
+
+main().then(
+  (code) => { process.exitCode = code ?? 0; },
+  (err) => {
+    console.error(`kiln: ${err.message}`);
+    process.exitCode = 1;
+  },
+);

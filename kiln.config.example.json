@@ -1,0 +1,13 @@
+{
+  "commands": {
+    "dbReset": "pnpm run db:reset",
+    "dev": "pnpm run dev"
+  },
+  "app": {
+    "webUrl": "http://localhost:5173",
+    "apiUrl": "http://localhost:3000/health",
+    "startTimeoutSec": 120
+  },
+  "askTimeoutMin": 10,
+  "maxQuestionsPerJob": 3
+}

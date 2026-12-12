@@ -1,0 +1,65 @@
+# kiln
+
+A hands-off software factory. You give it a private GitHub repository and a problem statement. It plans the feature, writes the backend, frontend and tests, checks them in a real browser, gets a second agent to review the change, and pushes to `main` under its own git name. Every step goes to a live dashboard and leaves a trail in the repo.
+
+It runs on **any OpenAI-compatible model** (local Ollama, vLLM, LM Studio, a free hosted tier, or a shared event server). Switching models means changing one line.
+
+```
+setup → triage → plan → implement → verify → browser-qa → review → ship
+                   ↑ each new GitHub issue that arrives runs through the same stages ↑
+```
+
+| Stage | What happens |
+|---|---|
+| setup | Clone, set the bot's git identity, install, start and reset the database, and run the existing checks as a **baseline**. Existing test files are locked so the factory can't edit them. |
+| triage | An analyst agent turns the problem into requirements with acceptance criteria. If something blocking is unclear, it asks a person. Anything else, it decides itself and writes the decision down. |
+| plan | A tech-lead agent writes ordered tasks: schema, then API with API tests, then UI with component tests. |
+| implement | An engineer agent does one task at a time and runs the narrow checks itself. |
+| verify | Reset the database, then run typecheck, tests and build. A fixer agent repairs failures, for a limited number of rounds. If nothing got worse than the baseline, push a verified checkpoint. |
+| browser-qa | Start the app. A QA agent signs in and clicks through every acceptance criterion in headless Chromium, taking screenshots. |
+| review | An **independent reviewer**, which can be a different model, reads the diff against the spec. A fixer handles any serious findings. |
+| ship | Update the README, write `FACTORY.md`, commit and push. At the end, a fresh clone must install, reset, test and build before `done` is reported. |
+
+## Safety rails
+
+- **Never makes things worse.** A push gate compares every check with the baseline. If a check that passed before now fails, the factory asks a person. The default answer keeps the last good commit on `main` and parks the work on a side branch.
+- **Only the factory commits.** Agents can't run `git commit` or `git push`; the orchestrator does that with the bot identity.
+- **Tools are limited.** File writes stay inside the repo and stay out of `.git`, `node_modules`, `.env` and existing tests. Shell commands go through an allowlist. `curl` can only reach localhost.
+- **Reporting can't crash it.** Each report has a 5-second timeout and a rate limit under 30 per minute. Errors are swallowed. The heartbeat runs on its own timer.
+- **Model policy.** At start-up it refuses to run on proprietary frontier models, unless you set `KILN_ALLOW_ANY_MODEL=1` to test before the event.
+- **Asks on purpose.** Questions appear in the terminal and on the dashboard (`waiting_on_human`). If nobody answers before the timeout, the factory uses its stated default and records why.
+
+## The trail it leaves in the target repo
+
+- `FACTORY.md`: how the factory works, how it tested its own work, the decisions it made and why, and where it got stuck and what people did
+- `factory-logs/`
+  - `run.log`, `events.jsonl` and `commands.log`
+  - `prompts/`: every LLM request and response, per agent
+  - `decisions.md` and `questions.md`
+  - `specs/`: spec, plan, QA and review for each job
+  - `screenshots/` and `app.log`
+
+Secrets are redacted from everything it writes.
+
+## Quick start
+
+```bash
+git clone <this repo> && cd kiln
+npm install                      # Playwright only; the factory itself has no other dependencies
+npx playwright install chromium
+cp .env.example .env             # set the model, GitHub token and dashboard token
+node bin/kiln.mjs doctor --repo https://github.com/you/practice-repo --report
+node bin/kiln.mjs run --repo https://github.com/you/practice-repo --problem problem.md
+```
+
+See **[INSTRUCTION.md](INSTRUCTION.md)** for the full guide: starting a job, following it stage by stage, answering questions and resuming.
+
+## Development
+
+```bash
+npm test   # unit tests (Node's built-in test runner)
+```
+
+## License
+
+MIT
