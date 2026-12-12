@@ -97,9 +97,57 @@ export class Team {
 const lane = (t) => (t.area === 'backend' || t.area === 'frontend' ? t.area : 'both');
 const clash = (a, b) => lane(a) === 'both' || lane(b) === 'both' || lane(a) === lane(b);
 
+// Every job's pipeline stages, tracked on the board next to the build tasks. "before" stages
+// come ahead of the tech lead's build tasks, "after" stages follow them.
+export const STAGES = [
+  { key: 'analyse', title: 'Analyse the requirements', role: 'analyst', phase: 'before' },
+  { key: 'architecture', title: 'Design the architecture', role: 'architect', phase: 'before' },
+  { key: 'ux', title: 'Design the UX flows and screens', role: 'designer', phase: 'before' },
+  { key: 'plan', title: 'Plan the build tasks', role: 'tech-lead', phase: 'before' },
+  { key: 'verify', title: 'Run all checks and fix failures', role: 'engineer', phase: 'after' },
+  { key: 'qa', title: 'Test in a real browser', role: 'qa', phase: 'after' },
+  { key: 'review', title: 'Architect review of the change', role: 'architect', phase: 'after' },
+  { key: 'release', title: 'Release notes, fresh-clone check and push', role: 'release', phase: 'after' },
+];
+
 export class TaskBoard {
   constructor(items = []) {
     this.items = items; // persisted array
+  }
+
+  // The job's stage tasks. Idempotent, so a restart keeps their status.
+  addStages(job) {
+    for (const s of STAGES) {
+      const id = `${job}/stage-${s.key}`;
+      if (this.items.some((x) => x.id === id)) continue;
+      const item = { id, job, title: s.title, stage: s.key, role: s.role, phase: s.phase, status: 'todo', assignee: null, attempts: 0, tokens: 0 };
+      if (s.phase === 'before') this.insert(job, item);
+      else this.items.push(item);
+    }
+  }
+
+  // Puts a task of a job before that job's "after" stages, so the board reads in order.
+  insert(job, item) {
+    const at = this.items.findIndex((x) => x.job === job && x.stage && x.phase === 'after');
+    if (at < 0) this.items.push(item);
+    else this.items.splice(at, 0, item);
+  }
+
+  stageStart(job, key, assignee) {
+    const t = this.items.find((x) => x.id === `${job}/stage-${key}`);
+    if (!t) return null;
+    Object.assign(t, { status: 'in_progress', assignee: assignee || t.assignee, startedAt: new Date().toISOString() });
+    t.attempts += 1;
+    return t;
+  }
+
+  stageDone(job, key, { ok = true, summary = '', tokens = 0, assignee } = {}) {
+    const t = this.items.find((x) => x.id === `${job}/stage-${key}`);
+    if (!t) return null;
+    Object.assign(t, { status: ok ? 'done' : 'failed', summary: String(summary).slice(0, 300), finishedAt: new Date().toISOString() });
+    if (assignee) t.assignee = assignee;
+    t.tokens += tokens;
+    return t;
   }
 
   // Idempotent: re-adding a job's tasks after a restart keeps their status.
@@ -107,7 +155,7 @@ export class TaskBoard {
     for (const t of tasks) {
       const id = `${job}/${t.id}`;
       if (this.items.some((x) => x.id === id)) continue;
-      this.items.push({ id, job, title: t.title, area: t.area, details: t.details, tests: t.tests, status: 'todo', assignee: null, attempts: 0, tokens: 0 });
+      this.insert(job, { id, job, title: t.title, area: t.area, details: t.details, tests: t.tests, status: 'todo', assignee: null, attempts: 0, tokens: 0 });
     }
   }
 
@@ -115,7 +163,7 @@ export class TaskBoard {
   addOne(job, { title, details = '', area = 'both', tests = '' }, source = 'operator') {
     const n = this.items.filter((x) => x.job === job && x.source === source).length + 1;
     const item = { id: `${job}/op-${n}`, job, title, area, details, tests, status: 'todo', assignee: null, attempts: 0, tokens: 0, source };
-    this.items.push(item);
+    this.insert(job, item);
     return item;
   }
 
@@ -123,6 +171,7 @@ export class TaskBoard {
   update(id, { title, details, action } = {}) {
     const t = this.items.find((x) => x.id === id);
     if (!t) throw new Error(`No task ${id}`);
+    if (t.stage) throw new Error('This is a pipeline stage; the factory runs it by itself. Add a task or instruction instead.');
     if (t.status === 'in_progress') throw new Error('An agent is working on that task right now; change it after it finishes.');
     if (title) t.title = title;
     if (details !== undefined && details !== '') t.details = details;
@@ -136,7 +185,7 @@ export class TaskBoard {
   // parallel: more than one engineer at once. Two tasks can run side by side only when they are in
   // different areas (backend / frontend); a "both" task runs alone. Tasks keep their order within an area.
   claim(job, assignee, { maxAttempts = 2, staleIds = new Set(), parallel = false } = {}) {
-    const items = this.items.filter((x) => x.job === job);
+    const items = this.buildTasks(job);
     const open = items.filter((x) => x.attempts < maxAttempts && (x.status === 'todo' || (x.status === 'in_progress' && staleIds.has(x.id))));
     let t = open[0];
     if (parallel) {
@@ -165,6 +214,11 @@ export class TaskBoard {
     return this.items.filter((x) => x.job === job);
   }
 
+  // The engineers' build tasks of a job (not its pipeline stages).
+  buildTasks(job) {
+    return this.items.filter((x) => x.job === job && !x.stage);
+  }
+
   inProgressIds() {
     return new Set(this.items.filter((x) => x.status === 'in_progress').map((x) => x.id));
   }
@@ -183,7 +237,7 @@ export class TaskBoard {
         job = t.job;
         lines.push(`\n## ${job}\n`);
       }
-      lines.push(`- ${icon[t.status]} **${t.title}** (${t.area || 'both'})${t.source === 'operator' ? ' · added by a person' : ''}${t.assignee ? ` · ${t.assignee}` : ''}${t.attempts > 1 ? ` · ${t.attempts} attempts` : ''}${t.tokens ? ` · ${fmt(t.tokens)} tokens` : ''}${t.summary ? `\n  - ${t.summary}` : ''}`);
+      lines.push(`- ${icon[t.status]} **${t.title}** (${t.stage ? `stage · ${t.role}` : t.area || 'both'})${t.source === 'operator' ? ' · added by a person' : ''}${t.assignee ? ` · ${t.assignee}` : ''}${t.attempts > 1 ? ` · ${t.attempts} attempts` : ''}${t.tokens ? ` · ${fmt(t.tokens)} tokens` : ''}${t.summary ? `\n  - ${t.summary}` : ''}`);
     }
     return `${lines.join('\n')}\n`;
   }

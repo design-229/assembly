@@ -436,9 +436,11 @@ export class Factory {
     await reporter.status('working', `${label}: starting`);
     logger.info(`=== ${label} ===`);
 
+    this.board.addStages(key);
+    this.writeBoard();
     await reporter.stage('triage', `${label}: reading the problem and the code`);
     // On a restart, reuse the spec and plan instead of asking the model again.
-    const spec = js.spec || (await this.triage(key, label, text));
+    const spec = js.spec || (await this.tracked(key, 'analyse', `triage-${key}`, () => this.triage(key, label, text), (s) => `${(s.requirements || []).length} requirement(s): ${oneLine(s.summary || '')}`));
     js.spec = spec;
     js.summary = spec.summary;
     js.requirements = (spec.requirements || []).length;
@@ -447,12 +449,19 @@ export class Factory {
     // The architect designs first, the UI/UX designer specifies the screens, then the tech lead plans.
     // A job that was already planned (a restart) keeps its plan and does not design again.
     if (!js.plan) {
-      js.design ??= await this.architect(key, spec);
+      js.design ??= await this.tracked(key, 'architecture', `architect-${key}`, () => this.architect(key, spec), (d) => `${oneLine(d.summary || '')}${d.api?.length ? ` · ${d.api.length} API endpoint(s)` : ''}`);
       const needsUi = (spec.requirements || []).some((r) => r.area !== 'backend');
-      if (js.ux === undefined) js.ux = needsUi ? await this.designUx(key, spec, js.design) : null;
+      if (js.ux === undefined) {
+        if (needsUi) js.ux = await this.tracked(key, 'ux', `design-${key}`, () => this.designUx(key, spec, js.design), (u) => (u ? `${(u.screens || []).length} screen(s): ${oneLine(u.summary || '')}` : 'No UX spec returned; engineers follow the existing screens.'));
+        else { js.ux = null; this.board.stageDone(key, 'ux', { summary: 'Not needed: this job has no screen work.' }); }
+      }
       this.save();
     }
-    const tasks = js.plan || (await this.plan(key, spec, js.design, js.ux)).tasks;
+    const tasks = js.plan || (await this.tracked(key, 'plan', `plan-${key}`, () => this.plan(key, spec, js.design, js.ux), (r) => `${r.tasks.length} build task(s) on the board`)).tasks;
+    for (const s of ['analyse', 'architecture', 'ux', 'plan']) {
+      const st = this.board.items.find((x) => x.id === `${key}/stage-${s}`);
+      if (st && st.status === 'todo') this.board.stageDone(key, s, { summary: 'Done before a restart.' });
+    }
     js.plan = tasks;
     js.tasks = tasks.map((t) => t.title);
     this.board.add(key, tasks);
@@ -478,7 +487,7 @@ export class Factory {
         const t = this.board.claim(key, 'engineer', { staleIds: stale, parallel: workers > 1 });
         if (!t) {
           // Another engineer holds the only area that is free; wait for them, then look again.
-          const tasks = this.board.forJob(key);
+          const tasks = this.board.buildTasks(key);
           if (workers > 1 && tasks.some((x) => x.status === 'in_progress') && tasks.some((x) => x.status === 'todo' && x.attempts < 2)) { await sleep(3000); continue; }
           return;
         }
@@ -494,7 +503,7 @@ export class Factory {
 
   async buildTask(key, label, spec, t) {
     const { reporter } = this;
-    const all = this.board.forJob(key).filter((x) => x.status !== 'cancelled');
+    const all = this.board.buildTasks(key).filter((x) => x.status !== 'cancelled');
     const n = all.indexOf(t) + 1;
     const agentName = `implement-${key}-${t.id.split('/').pop()}`;
     t.assignee = agentName;
@@ -535,11 +544,12 @@ export class Factory {
   async finishJob(key, label, spec, issue, { reviewRounds } = {}) {
     const { reporter, cfg } = this;
     const js = this.state.jobs[key];
-    let check = await this.verifyLoop(key, label, spec);
+    const checkSummary = (c) => `${c.gate.ok ? 'Checks pass' : 'Checks still failing'} · tests ${c.tests ? `${c.tests.passed}/${c.tests.passed + c.tests.failed}` : 'n/a'}`;
+    let check = await this.tracked(key, 'verify', `fix-${key}`, () => this.verifyLoop(key, label, spec), checkSummary);
     if (check.gate.ok) await this.push(`feat: ${oneLine(spec.summary).slice(0, 60)} (verified checkpoint)${issue ? `\n\nRefs #${issue.number}` : ''}`, key);
 
     await reporter.stage('browser-qa', `${label}: testing in a real browser`);
-    const qa = await this.qa(key, spec);
+    const qa = await this.tracked(key, 'qa', `qa-${key}`, () => this.qa(key, spec), (q) => (q ? `${q.results.filter((r) => r.passed).length} passed, ${q.results.filter((r) => !r.passed).length} failed${q.problems?.length ? ` · ${q.problems.length} problem(s) sent to an engineer` : ''}` : 'Not run: no web app to open.'));
     js.qa = qa && { passed: qa.results.filter((r) => r.passed).length, failed: qa.results.filter((r) => !r.passed).length, screenshots: qa.results.map((r) => r.screenshot).filter(Boolean).slice(0, 10) };
     if (qa?.problems?.length) {
       await this.agent({ name: `fix-qa-${key}`, system: P.FIX, withUi: true, user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nBrowser QA found these problems in the running app:\n- ${qa.problems.join('\n- ')}`, tools: [...readTools, ...writeTools, runTool, decisionTool, finishTool('Finish', { type: 'object', properties: { summary: S }, required: ['summary'] })] });
@@ -547,6 +557,9 @@ export class Factory {
     }
 
     await reporter.stage('review', `${label}: independent review`);
+    this.board.stageStart(key, 'review', `review-${key}`);
+    this.writeBoard();
+    const reviewTokens = this.usage.totalTokens();
     for (let round = 0; round < (reviewRounds ?? cfg.maxReviewRounds); round++) {
       const rv = await this.review(key, spec, js.startSha, check, qa, round);
       if (!rv) break;
@@ -558,14 +571,45 @@ export class Factory {
       await this.agent({ name: `fix-review-${key}-${round + 1}`, system: P.FIX, withUi: true, user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nAn independent reviewer asked for these changes:\n${JSON.stringify(serious, null, 1)}`, tools: [...readTools, ...writeTools, runTool, decisionTool, finishTool('Finish', { type: 'object', properties: { summary: S }, required: ['summary'] })] });
       check = await this.verifyLoop(key, label, spec);
     }
+    const lastReview = js.reviews.at(-1);
+    this.board.stageDone(key, 'review', { summary: lastReview ? `${lastReview.verdict} after ${js.reviews.length} round(s) · ${lastReview.serious} serious finding(s) left` : 'No review returned.', tokens: this.usage.totalTokens() - reviewTokens });
+    this.writeBoard();
 
     await reporter.stage('ship', `${label}: docs and push`);
+    this.board.stageStart(key, 'release', `docs-${key}`);
+    this.writeBoard();
+    const releaseTokens = this.usage.totalTokens();
     await this.agent({ name: `docs-${key}`, system: P.DOCS, user: `Feature just built:\n${JSON.stringify({ summary: spec.summary, requirements: spec.requirements }, null, 1)}`, tools: [...readTools, ...writeTools.filter((t) => t.name === 'edit_file' || t.name === 'write_file'), finishTool('Finish', { type: 'object', properties: { summary: S }, required: ['summary'] })], maxSteps: 20 });
     await this.ship(key, label, spec, issue, check);
     js.status = 'done';
     js.finalTests = check.tests;
+    this.board.stageDone(key, 'release', { summary: `Shipped${check.tests ? ` · tests ${check.tests.passed}/${check.tests.passed + check.tests.failed}` : ''}`, tokens: this.usage.totalTokens() - releaseTokens });
+    this.writeBoard();
     this.currentJob = null;
     this.save();
+  }
+
+  // Runs one pipeline stage as a task on the board: in progress while it runs, then done
+  // (with a short summary and its tokens) or failed.
+  async tracked(key, stage, agentName, fn, summarize = () => '') {
+    this.board.stageStart(key, stage, agentName);
+    this.writeBoard();
+    this.reporter.update({ progress: this.board.progress() });
+    const before = this.usage.totalTokens();
+    try {
+      const out = await fn();
+      let summary = '';
+      try { summary = summarize(out) || ''; } catch {}
+      this.board.stageDone(key, stage, { ok: true, summary, tokens: this.usage.totalTokens() - before });
+      return out;
+    } catch (err) {
+      this.board.stageDone(key, stage, { ok: false, summary: err.message, tokens: this.usage.totalTokens() - before });
+      throw err;
+    } finally {
+      this.writeBoard();
+      this.reporter.update({ progress: this.board.progress() });
+      this.save();
+    }
   }
 
   async triage(key, label, text) {

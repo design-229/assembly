@@ -151,6 +151,8 @@
   .modes button.m.on { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); }
   .selrow { display: flex; gap: 6px; } .selrow select { flex: 1; min-width: 0; border-radius: 99px; padding: 5px 10px; font-size: 12.5px; }
   .cmd-hint { color: var(--muted); font-size: 11.5px; line-height: 1.35; margin: 0 2px; }
+  .task.stage { border-style: dashed; }
+  .task .t .av.sm { display: inline-grid; width: 20px; height: 20px; font-size: 8.5px; border-radius: 6px; margin-right: 6px; vertical-align: -4px; }
   .rules { display: flex; flex-wrap: wrap; gap: 5px; } .rules:empty { display: none; }
   .rule { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 11.5px; border: 1px solid var(--line2); border-radius: 99px; padding: 2px 4px 2px 9px; background: var(--panel2); }
   .rule span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
@@ -647,11 +649,11 @@ function renderBoard(p) {
     const cols = [['todo', 'To do'], ['in_progress', 'In progress'], ['done', 'Done'], ['failed', 'Failed / cancelled']];
     return h('div', { class: 'kanban' }, cols.map(([k, l]) => {
       const items = p.board.filter((t) => k === 'failed' ? ['failed', 'cancelled'].includes(t.status) : t.status === k);
-      return h('div', { class: 'kcol' }, h('h4', {}, `${l} · ${items.length}`), !p.board.length && k === 'todo' ? h('div', { class: 'faint', style: 'font-size:12px;padding:4px' }, 'The tech lead puts tasks here after planning. You can add one with “Assign task”.') : null, items.map((t) => h('div', { class: 'task ' + t.status },
-        h('div', { class: 't' }, t.title),
-        h('div', { class: 'meta' }, h('span', { class: 'tag' }, t.job), t.area ? h('span', { class: 'tag' }, t.area) : null, t.source === 'operator' ? h('span', { class: 'tag op' }, 'added by you') : null, t.assignee ? h('span', {}, '👤 ' + t.assignee) : null, t.tokens ? h('span', {}, fmt(t.tokens) + ' tok') : null, t.attempts > 1 ? h('span', {}, t.attempts + ' tries') : null),
+      return h('div', { class: 'kcol' }, h('h4', {}, `${l} · ${items.length}`), !p.board.length && k === 'todo' ? h('div', { class: 'faint', style: 'font-size:12px;padding:4px' }, 'Every job puts its stages here (analysis, architecture, UX, planning, checks, QA, review, release), and the tech lead adds the build tasks. You can add one with “Task”.') : null, items.map((t) => h('div', { class: 'task ' + t.status + (t.stage ? ' stage' : '') },
+        h('div', { class: 't' }, t.stage ? h('span', { class: 'av sm', style: `background:${AV_COLOR[t.role] || 'var(--gold)'}`, title: TITLE[t.role] || t.role }, AV[t.role] || '··') : null, t.title),
+        h('div', { class: 'meta' }, h('span', { class: 'tag' }, t.job), t.stage ? h('span', { class: 'tag' }, `stage · ${TITLE[t.role] || t.role}`) : null, t.area ? h('span', { class: 'tag' }, t.area) : null, t.source === 'operator' ? h('span', { class: 'tag op' }, 'added by you') : null, t.assignee ? h('span', {}, '👤 ' + t.assignee) : null, t.tokens ? h('span', {}, fmt(t.tokens) + ' tok') : null, t.attempts > 1 ? h('span', {}, t.attempts + ' tries') : null),
         t.summary ? h('div', { class: 'muted', style: 'font-size:11.5px;margin-top:4px' }, t.summary) : null,
-        t.status !== 'in_progress' && !lk ? h('div', { class: 'acts' },
+        t.status !== 'in_progress' && !lk && !t.stage ? h('div', { class: 'acts' },
           t.status === 'todo' ? h('button', { class: 'small', onclick: () => openTask(p, t) }, 'Edit') : null,
           t.status === 'todo' ? h('button', { class: 'small danger', onclick: () => cmd(p, { type: 'update_task', id: t.id, action: 'cancel' }) }, 'Cancel') : null,
           ['failed', 'cancelled', 'done'].includes(t.status) ? h('button', { class: 'small', onclick: () => confirm('Run this task again?') && cmd(p, { type: 'update_task', id: t.id, action: 'retry' }) }, 'Redo') : null) : null)));

@@ -96,3 +96,20 @@ test('agent: finishing inside the grace steps returns the result', async () => {
   const out = await runAgent({ name: 'x', llm, system: 's', user: 'u', tools, tokenBudget: 1000, usage });
   assert.deepEqual(out, { summary: 'partial' });
 });
+
+test('board: every job tracks its pipeline stages in order, around the build tasks; engineers never claim a stage', async () => {
+  const { TaskBoard, STAGES } = await import('../src/team.mjs');
+  const b = new TaskBoard();
+  b.addStages('main');
+  b.add('main', [{ id: 'T1', title: 'API', area: 'backend' }, { id: 'T2', title: 'Page', area: 'frontend' }]);
+  b.addOne('main', { title: 'Extra' });
+  b.addStages('main');
+  assert.deepEqual(b.forJob('main').map((x) => x.stage || x.id.split('/')[1]), ['analyse', 'architecture', 'ux', 'plan', 'T1', 'T2', 'op-1', 'verify', 'qa', 'review', 'release']);
+  assert.equal(b.items.filter((x) => x.stage).length, STAGES.length);
+  assert.equal(b.claim('main', 'engineer').id, 'main/T1');
+  b.stageStart('main', 'analyse', 'triage-main');
+  assert.equal(b.items[0].status, 'in_progress');
+  b.stageDone('main', 'analyse', { summary: '3 requirements', tokens: 50 });
+  assert.equal(b.items[0].status, 'done');
+  assert.throws(() => b.update('main/stage-qa', { action: 'cancel' }), /pipeline stage/);
+});

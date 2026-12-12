@@ -145,7 +145,7 @@ export function snapshot(home) {
     startedAt: state.startedAt, doneAt: state.doneAt,
     restarts: state.restarts || 0, interventions: live.human_interventions ?? state.human_interventions ?? 0,
     jobs: Object.entries(state.jobs || {}).map(([key, j]) => ({ key, label: j.label, status: j.status, summary: j.summary, requirements: j.requirements, reviews: j.reviews, qa: j.qa, finalTests: j.finalTests, commits: (j.commits || []).length })),
-    board: (state.board || []).map((t) => ({ id: t.id, job: t.job, title: t.title, details: t.details, area: t.area, status: t.status, assignee: t.assignee, attempts: t.attempts, tokens: t.tokens, summary: t.summary, source: t.source })),
+    board: (state.board || []).map((t) => ({ id: t.id, job: t.job, title: t.title, details: t.details, area: t.area, status: t.status, assignee: t.assignee, attempts: t.attempts, tokens: t.tokens, summary: t.summary, source: t.source, stage: t.stage, role: t.role, phase: t.phase })),
     team,
     activeAgents,
     usage: state.usage || null,
