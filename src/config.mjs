@@ -1,4 +1,4 @@
-// Configuration: environment variables, an optional kiln.config.json, and CLI flags.
+// Configuration: environment variables, an optional assembly.config.json, and CLI flags.
 // Nothing here needs editing during a run: a person only sets env vars before starting.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,75 +53,75 @@ export function eventsUrl(server) {
 }
 
 export function loadConfig(args = {}, env = process.env, cwd = process.cwd()) {
-  const file = readJson(args.config || env.KILN_CONFIG || path.join(cwd, 'kiln.config.json'));
+  const file = readJson(args.config || env.ASSEMBLY_CONFIG || path.join(cwd, 'assembly.config.json'));
   const llm = file.llm || {};
-  const home = path.resolve(cwd, args['work-dir'] || env.KILN_WORK_DIR || file.workDir || '.kiln');
-  const baseUrl = String(env.KILN_LLM_BASE_URL || llm.baseUrl || 'http://localhost:11434/v1').replace(/\/+$/, '');
+  const home = path.resolve(cwd, args['work-dir'] || env.ASSEMBLY_WORK_DIR || file.workDir || '.assembly');
+  const baseUrl = String(env.ASSEMBLY_LLM_BASE_URL || llm.baseUrl || 'http://localhost:11434/v1').replace(/\/+$/, '');
   return {
     home,
     repoDir: path.join(home, 'repo'),
-    repoUrl: args.repo || env.KILN_REPO || file.repo || '',
-    problem: args.problem || env.KILN_PROBLEM || file.problem || '',
-    branch: args.branch || env.KILN_BRANCH || file.branch || 'main',
+    repoUrl: args.repo || env.ASSEMBLY_REPO || file.repo || '',
+    problem: args.problem || env.ASSEMBLY_PROBLEM || file.problem || '',
+    branch: args.branch || env.ASSEMBLY_BRANCH || file.branch || 'main',
     llm: {
       baseUrl,
-      apiKey: env.KILN_LLM_API_KEY || '',
-      model: env.KILN_MODEL || llm.model || '',
+      apiKey: env.ASSEMBLY_LLM_API_KEY || '',
+      model: env.ASSEMBLY_MODEL || llm.model || '',
       // The reviewer may use a different model so the writer is not its own only check.
-      reviewBaseUrl: String(env.KILN_REVIEW_BASE_URL || llm.reviewBaseUrl || baseUrl).replace(/\/+$/, ''),
-      reviewApiKey: env.KILN_REVIEW_API_KEY || env.KILN_LLM_API_KEY || '',
-      reviewModel: env.KILN_REVIEW_MODEL || llm.reviewModel || env.KILN_MODEL || llm.model || '',
-      temperature: num(env.KILN_TEMPERATURE ?? llm.temperature, 0.2),
-      maxOutputTokens: num(env.KILN_MAX_OUTPUT_TOKENS ?? llm.maxOutputTokens, 8192),
-      timeoutMs: num(env.KILN_LLM_TIMEOUT_SEC ?? llm.timeoutSec, 300) * 1000,
+      reviewBaseUrl: String(env.ASSEMBLY_REVIEW_BASE_URL || llm.reviewBaseUrl || baseUrl).replace(/\/+$/, ''),
+      reviewApiKey: env.ASSEMBLY_REVIEW_API_KEY || env.ASSEMBLY_LLM_API_KEY || '',
+      reviewModel: env.ASSEMBLY_REVIEW_MODEL || llm.reviewModel || env.ASSEMBLY_MODEL || llm.model || '',
+      temperature: num(env.ASSEMBLY_TEMPERATURE ?? llm.temperature, 0.2),
+      maxOutputTokens: num(env.ASSEMBLY_MAX_OUTPUT_TOKENS ?? llm.maxOutputTokens, 8192),
+      timeoutMs: num(env.ASSEMBLY_LLM_TIMEOUT_SEC ?? llm.timeoutSec, 300) * 1000,
       // Space out calls on free tiers (60 teams share one network).
-      minIntervalMs: num(env.KILN_LLM_MIN_INTERVAL_MS ?? llm.minIntervalMs, 0),
-      contextChars: num(env.KILN_CONTEXT_CHARS ?? llm.contextChars, 120000),
+      minIntervalMs: num(env.ASSEMBLY_LLM_MIN_INTERVAL_MS ?? llm.minIntervalMs, 0),
+      contextChars: num(env.ASSEMBLY_CONTEXT_CHARS ?? llm.contextChars, 120000),
     },
     report: {
       url: eventsUrl(env.FACTORY_SERVER || env.FACTORY_URL || file.reportServer),
       token: env.FACTORY_TOKEN || '',
-      intervalMs: num(env.KILN_HEARTBEAT_MS, 60000),
+      intervalMs: num(env.ASSEMBLY_HEARTBEAT_MS, 60000),
     },
     git: {
-      name: env.KILN_GIT_NAME || file.gitName || 'kiln-factory-bot',
-      email: env.KILN_GIT_EMAIL || file.gitEmail || 'kiln-factory-bot@users.noreply.github.com',
+      name: env.ASSEMBLY_GIT_NAME || file.gitName || 'assembly-bot',
+      email: env.ASSEMBLY_GIT_EMAIL || file.gitEmail || 'assembly-bot@users.noreply.github.com',
     },
     githubToken: env.GITHUB_TOKEN || env.GH_TOKEN || '',
     commands: file.commands || {},
     app: {
-      webUrl: env.KILN_WEB_URL || file.app?.webUrl || '',
-      apiUrl: env.KILN_API_URL || file.app?.apiUrl || '',
-      startTimeoutSec: num(env.KILN_APP_START_TIMEOUT_SEC ?? file.app?.startTimeoutSec, 120),
+      webUrl: env.ASSEMBLY_WEB_URL || file.app?.webUrl || '',
+      apiUrl: env.ASSEMBLY_API_URL || file.app?.apiUrl || '',
+      startTimeoutSec: num(env.ASSEMBLY_APP_START_TIMEOUT_SEC ?? file.app?.startTimeoutSec, 120),
     },
-    links: { deploy: env.KILN_DEPLOY_URL || file.deployUrl || undefined },
-    askTimeoutMin: num(env.KILN_ASK_TIMEOUT_MIN ?? file.askTimeoutMin, 10),
-    maxQuestionsPerJob: num(env.KILN_MAX_QUESTIONS ?? file.maxQuestionsPerJob, 3),
-    maxFixRounds: num(env.KILN_MAX_FIX_ROUNDS ?? file.maxFixRounds, 4),
-    maxReviewRounds: num(env.KILN_MAX_REVIEW_ROUNDS ?? file.maxReviewRounds, 2),
-    agentMaxSteps: num(env.KILN_AGENT_MAX_STEPS ?? file.agentMaxSteps, 60),
+    links: { deploy: env.ASSEMBLY_DEPLOY_URL || file.deployUrl || undefined },
+    askTimeoutMin: num(env.ASSEMBLY_ASK_TIMEOUT_MIN ?? file.askTimeoutMin, 10),
+    maxQuestionsPerJob: num(env.ASSEMBLY_MAX_QUESTIONS ?? file.maxQuestionsPerJob, 3),
+    maxFixRounds: num(env.ASSEMBLY_MAX_FIX_ROUNDS ?? file.maxFixRounds, 4),
+    maxReviewRounds: num(env.ASSEMBLY_MAX_REVIEW_ROUNDS ?? file.maxReviewRounds, 2),
+    agentMaxSteps: num(env.ASSEMBLY_AGENT_MAX_STEPS ?? file.agentMaxSteps, 60),
     // Per-role token budgets per agent run (see src/team.mjs), a multiplier, and an optional cap for the whole run.
     budgets: file.budgets || {},
-    budgetScale: num(env.KILN_BUDGET_SCALE ?? file.budgetScale, 1),
-    runTokenBudget: num(env.KILN_RUN_TOKEN_BUDGET ?? file.runTokenBudget, 0),
-    allowAnyModel: env.KILN_ALLOW_ANY_MODEL === '1' || args['allow-any-model'] === true,
-    allowTestEdits: env.KILN_ALLOW_TEST_EDITS === '1',
-    watchUntil: args['watch-until'] || env.KILN_WATCH_UNTIL || '',
-    issuePollSec: num(env.KILN_ISSUE_POLL_SEC, 90),
-    freshCheck: args['no-fresh-check'] !== true && env.KILN_FRESH_CHECK !== '0',
-    privateWords: String(env.KILN_PRIVATE_WORDS || '').split(',').map((w) => w.trim()).filter(Boolean),
+    budgetScale: num(env.ASSEMBLY_BUDGET_SCALE ?? file.budgetScale, 1),
+    runTokenBudget: num(env.ASSEMBLY_RUN_TOKEN_BUDGET ?? file.runTokenBudget, 0),
+    allowAnyModel: env.ASSEMBLY_ALLOW_ANY_MODEL === '1' || args['allow-any-model'] === true,
+    allowTestEdits: env.ASSEMBLY_ALLOW_TEST_EDITS === '1',
+    watchUntil: args['watch-until'] || env.ASSEMBLY_WATCH_UNTIL || '',
+    issuePollSec: num(env.ASSEMBLY_ISSUE_POLL_SEC, 90),
+    freshCheck: args['no-fresh-check'] !== true && env.ASSEMBLY_FRESH_CHECK !== '0',
+    privateWords: String(env.ASSEMBLY_PRIVATE_WORDS || '').split(',').map((w) => w.trim()).filter(Boolean),
   };
 }
 
 // Returns a list of problems; empty means the model setup follows the rules.
 export function checkModelPolicy(cfg) {
   const problems = [];
-  if (!cfg.llm.model) problems.push('KILN_MODEL is not set.');
+  if (!cfg.llm.model) problems.push('ASSEMBLY_MODEL is not set.');
   for (const [label, value] of [
-    ['KILN_MODEL', cfg.llm.model],
-    ['KILN_REVIEW_MODEL', cfg.llm.reviewModel],
-    ['KILN_LLM_BASE_URL', cfg.llm.baseUrl],
-    ['KILN_REVIEW_BASE_URL', cfg.llm.reviewBaseUrl],
+    ['ASSEMBLY_MODEL', cfg.llm.model],
+    ['ASSEMBLY_REVIEW_MODEL', cfg.llm.reviewModel],
+    ['ASSEMBLY_LLM_BASE_URL', cfg.llm.baseUrl],
+    ['ASSEMBLY_REVIEW_BASE_URL', cfg.llm.reviewBaseUrl],
   ]) {
     if (value && BANNED_MODEL.test(value)) problems.push(`${label}=${value} is not a free or open-weight model.`);
   }

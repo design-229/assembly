@@ -14,11 +14,11 @@ import { parseRepoSlug } from '../src/git.mjs';
 import { renderFactoryMd } from '../src/factorymd.mjs';
 
 test('config: model policy rejects proprietary frontier models', () => {
-  const ok = loadConfig({}, { KILN_MODEL: 'qwen2.5-coder:32b' }, os.tmpdir());
+  const ok = loadConfig({}, { ASSEMBLY_MODEL: 'qwen2.5-coder:32b' }, os.tmpdir());
   assert.deepEqual(checkModelPolicy(ok), []);
-  const bad = loadConfig({}, { KILN_MODEL: 'claude-sonnet-5-5' }, os.tmpdir());
+  const bad = loadConfig({}, { ASSEMBLY_MODEL: 'claude-sonnet-5-5' }, os.tmpdir());
   assert.ok(checkModelPolicy(bad).length);
-  const badUrl = loadConfig({}, { KILN_MODEL: 'x', KILN_LLM_BASE_URL: 'https://api.anthropic.com/v1' }, os.tmpdir());
+  const badUrl = loadConfig({}, { ASSEMBLY_MODEL: 'x', ASSEMBLY_LLM_BASE_URL: 'https://api.anthropic.com/v1' }, os.tmpdir());
   assert.ok(checkModelPolicy(badUrl).length);
 });
 
@@ -84,7 +84,7 @@ test('tools: write guard protects existing tests, .git, env and logs', () => {
 });
 
 function tempRepo() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kiln-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'assembly-test-'));
   execFileSync('git', ['init', '-q'], { cwd: dir });
   fs.writeFileSync(path.join(dir, 'a.txt'), 'hello\nworld\n');
   fs.writeFileSync(path.join(dir, 'old.test.ts'), 'test');
@@ -187,7 +187,7 @@ test('git: repo slug from https and ssh URLs', () => {
 });
 
 test('repo: detects pnpm workspace commands and design-system agent rules', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kiln-detect-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'assembly-detect-'));
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'x', typecheck: 'x', build: 'x', 'db:reset': 'x', dev: 'x' } }));
   fs.writeFileSync(path.join(dir, 'pnpm-lock.yaml'), '');
   fs.writeFileSync(path.join(dir, 'docker-compose.yml'), '');
@@ -204,7 +204,7 @@ test('repo: detects pnpm workspace commands and design-system agent rules', () =
 });
 
 test('FACTORY.md covers the four required sections', () => {
-  const cfg = loadConfig({}, { KILN_MODEL: 'qwen' }, os.tmpdir());
+  const cfg = loadConfig({}, { ASSEMBLY_MODEL: 'qwen' }, os.tmpdir());
   const md = renderFactoryMd({
     cfg,
     state: { startedAt: 'now', jobs: { main: { label: 'Main', summary: 'Built it', requirements: 2, tasks: ['a'], reviews: [{ round: 1, verdict: 'approve', serious: 0, issues: 1 }], commits: ['abcdef123'] } }, baseline: { sha: 'abc1234', results: [{ name: 'test', ok: true }], tests: { passed: 1, failed: 0 } } },
@@ -219,7 +219,7 @@ test('FACTORY.md covers the four required sections', () => {
 
 test('human: answer from another shell is used, counted and logged; timeout uses the default', async () => {
   const { Human, listPending, writeAnswer } = await import('../src/human.mjs');
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'kiln-human-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'assembly-human-'));
   const statuses = [];
   const reporter = { state: { now: 'x' }, async status(s) { statuses.push(s); } };
   let counted = 0;

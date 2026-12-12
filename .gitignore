@@ -2,7 +2,7 @@ node_modules/
 .env
 .env.*
 !.env.example
-.kiln/
-kiln.config.json
+.assembly/
+assembly.config.json
 *.log
 .DS_Store

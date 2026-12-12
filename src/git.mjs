@@ -94,7 +94,7 @@ export class GitHub {
         headers: {
           Authorization: `Bearer ${this.token}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'kiln-factory',
+          'User-Agent': 'assembly-factory',
           ...(body ? { 'Content-Type': 'application/json' } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,

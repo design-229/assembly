@@ -13,17 +13,17 @@ loadDotEnv(path.join(root, '.env'));
 const args = parseArgs(process.argv.slice(2));
 const cmd = args._[0] || 'help';
 
-const HELP = `kiln: a hands-off software factory
+const HELP = `assembly: a hands-off software factory
 
-  kiln doctor [--repo URL] [--report] [--postgres]   prove the setup before the reveal
-  kiln run --repo URL --problem SRC [--watch-until HH:MM]
+  assembly doctor [--repo URL] [--report] [--postgres]   prove the setup before the reveal
+  assembly run --repo URL --problem SRC [--watch-until HH:MM]
                                                      start (or resume) a job
        SRC is a file path, issue:N, repo:path/in/repo, a URL, or the text itself
-  kiln questions                                     questions waiting for a person
-  kiln answer ID "text"                              answer one
-  kiln status                                        stage, checks, cost, last log lines
-  kiln report TYPE [--now TEXT] [--message TEXT]     send one dashboard message by hand
-  kiln scan                                          look for KILN_PRIVATE_WORDS in this repo
+  assembly questions                                     questions waiting for a person
+  assembly answer ID "text"                              answer one
+  assembly status                                        stage, checks, cost, last log lines
+  assembly report TYPE [--now TEXT] [--message TEXT]     send one dashboard message by hand
+  assembly scan                                          look for ASSEMBLY_PRIVATE_WORDS in this repo
 
 Settings come from environment variables or .env (see .env.example).`;
 
@@ -55,7 +55,7 @@ async function main() {
     }
     case 'answer': {
       const [, id, ...rest] = args._;
-      if (!id || !rest.length) throw new Error('Usage: kiln answer ID "text"');
+      if (!id || !rest.length) throw new Error('Usage: assembly answer ID "text"');
       writeAnswer(cfg.home, id, rest.join(' '));
       console.log(`Answer saved for ${id}. The factory picks it up within a few seconds.`);
       return 0;
@@ -92,7 +92,7 @@ async function main() {
       return r.status && r.status < 300 ? 0 : 1;
     }
     case 'scan': {
-      if (!cfg.privateWords.length) throw new Error('Set KILN_PRIVATE_WORDS (comma-separated) in your local .env first.');
+      if (!cfg.privateWords.length) throw new Error('Set ASSEMBLY_PRIVATE_WORDS (comma-separated) in your local .env first.');
       const hits = await scanForWords(root, cfg.privateWords);
       console.log(hits.length ? `Found ${hits.length}:\n${hits.join('\n')}` : 'Clean: no private words in files, file names, history or git identity.');
       return hits.length ? 1 : 0;
@@ -106,7 +106,7 @@ async function main() {
 main().then(
   (code) => { process.exitCode = code ?? 0; },
   (err) => {
-    console.error(`kiln: ${err.message}`);
+    console.error(`assembly: ${err.message}`);
     process.exitCode = 1;
   },
 );

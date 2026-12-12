@@ -76,10 +76,10 @@ export class Factory {
     const { cfg, logger, reporter } = this;
     const policy = checkModelPolicy(cfg);
     if (policy.length) {
-      if (!cfg.allowAnyModel) throw new Error(`${policy.join(' ')} (KILN_ALLOW_ANY_MODEL=1 is for testing before the reveal only.)`);
+      if (!cfg.allowAnyModel) throw new Error(`${policy.join(' ')} (ASSEMBLY_ALLOW_ANY_MODEL=1 is for testing before the reveal only.)`);
       logger.warn(`Model policy overridden for testing: ${policy.join(' ')}`);
     }
-    if (!cfg.repoUrl) throw new Error('No repository. Use --repo <git url> or KILN_REPO.');
+    if (!cfg.repoUrl) throw new Error('No repository. Use --repo <git url> or ASSEMBLY_REPO.');
     reporter.update({ links: { repo: this.slug ? `https://github.com/${this.slug}` : undefined, deploy: cfg.links.deploy } });
     await reporter.pipeline(STAGES, 'setup');
     reporter.start();
@@ -100,7 +100,7 @@ export class Factory {
       return 0;
     } catch (err) {
       logger.error(err?.stack || String(err));
-      logger.stuck(reporter.state.stage || 'run', err?.message || String(err), 'The factory stopped. A person restarts it with the same kiln run command; it resumes.');
+      logger.stuck(reporter.state.stage || 'run', err?.message || String(err), 'The factory stopped. A person restarts it with the same assembly run command; it resumes.');
       await reporter.status('blocked', `Stopped: ${err?.message || err}`);
       try { this.writeFactoryMd(); } catch {}
       return 1;
@@ -439,7 +439,7 @@ export class Factory {
   async qa(key, spec) {
     const up = await this.startApp();
     if (!up) {
-      this.logger.stuck('browser-qa', `The app did not start at ${this.webUrl || '(unknown URL)'} with "${this.commands.dev}"`, 'Skipped browser QA for this job. Set KILN_WEB_URL or commands.dev in kiln.config.json.');
+      this.logger.stuck('browser-qa', `The app did not start at ${this.webUrl || '(unknown URL)'} with "${this.commands.dev}"`, 'Skipped browser QA for this job. Set ASSEMBLY_WEB_URL or commands.dev in assembly.config.json.');
       return null;
     }
     const schema = {
@@ -512,7 +512,7 @@ export class Factory {
     }
     await this.parkWork(key);
     logger.stuck('ship', `${label}: checks failing (${check.gate.failing.join(', ')})`, 'Kept the last good commit on main; saved the work on a side branch.');
-    await this.push(`chore(factory): logs for ${label} (work parked on kiln/wip-${key})`, key);
+    await this.push(`chore(factory): logs for ${label} (work parked on assembly/wip-${key})`, key);
   }
 
   async parkWork(key) {
@@ -521,7 +521,7 @@ export class Factory {
     const backup = path.join(cfg.home, 'logs-backup');
     fs.rmSync(backup, { recursive: true, force: true });
     fs.cpSync(logs, backup, { recursive: true });
-    const branch = `kiln/wip-${key}`;
+    const branch = `assembly/wip-${key}`;
     await git.must(['checkout', '-B', branch]);
     await git.must(['add', '-A']);
     await git.git(['commit', '-m', `wip: unfinished work for ${key} (checks failing)`]);

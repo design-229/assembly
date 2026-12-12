@@ -1,11 +1,11 @@
-# INSTRUCTION.md: running kiln
+# INSTRUCTION.md: running Assembly
 
 ## 1. Install (once)
 
 You need Node 22+, pnpm 10, git, Docker (with compose) and the GitHub CLI or a GitHub token.
 
 ```bash
-git clone <this repo> kiln && cd kiln
+git clone <this repo> assembly && cd assembly
 npm install
 npx playwright install chromium
 cp .env.example .env
@@ -17,15 +17,15 @@ If the target app installs packages from a private registry, put that registry's
 
 | Setting | What to put |
 |---|---|
-| `KILN_LLM_BASE_URL`, `KILN_LLM_API_KEY`, `KILN_MODEL` | Any OpenAI-compatible endpoint and model. Example: `http://localhost:11434/v1` and `qwen2.5-coder:32b`. |
-| `KILN_REVIEW_MODEL` (optional) | A different model for the independent reviewer. |
+| `ASSEMBLY_LLM_BASE_URL`, `ASSEMBLY_LLM_API_KEY`, `ASSEMBLY_MODEL` | Any OpenAI-compatible endpoint and model. Example: `http://localhost:11434/v1` and `qwen2.5-coder:32b`. |
+| `ASSEMBLY_REVIEW_MODEL` (optional) | A different model for the independent reviewer. |
 | `GITHUB_TOKEN` | Can read and push the private repo and read issues. Leave it empty to use `gh auth` / SSH. |
-| `KILN_GIT_NAME`, `KILN_GIT_EMAIL` | The bot identity the factory commits with. |
+| `ASSEMBLY_GIT_NAME`, `ASSEMBLY_GIT_EMAIL` | The bot identity the factory commits with. |
 | `FACTORY_SERVER`, `FACTORY_TOKEN` | Dashboard address and team token, from the organisers. |
-| `KILN_WATCH_UNTIL` | Keep picking up new GitHub issues until this time, for example `17:30`. |
-| `KILN_PRIVATE_WORDS` | Comma-separated words that must never enter this public repo. `kiln scan` and `kiln doctor` check for them. |
+| `ASSEMBLY_WATCH_UNTIL` | Keep picking up new GitHub issues until this time, for example `17:30`. |
+| `ASSEMBLY_PRIVATE_WORDS` | Comma-separated words that must never enter this public repo. `assembly scan` and `assembly doctor` check for them. |
 
-If detection fails, `kiln.config.json` can override the app's commands and URLs (see `kiln.config.example.json`).
+If detection fails, `assembly.config.json` can override the app's commands and URLs (see `assembly.config.example.json`).
 
 ## 2b. Choose a model you can actually run
 
@@ -34,20 +34,20 @@ The factory makes hundreds of model calls with long prompts, so speed matters mo
 - **Local models need a GPU or Apple Silicon.** On an Intel laptop running on the CPU, a 14B model reads about 11 tokens/s. One agent step then takes tens of minutes, which is too slow for a one-day run. Measure your own machine with `ollama run <model> --verbose`.
 - **Free hosted tiers are the practical choice.** Any provider with an OpenAI-compatible `/v1` endpoint and a free tier works. Pick a strong open-weight coding model there, such as a Qwen coder model. Set:
   ```
-  KILN_LLM_BASE_URL=<provider's OpenAI-compatible base URL, ending in /v1>
-  KILN_LLM_API_KEY=<your key>
-  KILN_MODEL=<model id exactly as the provider lists it>
-  KILN_LLM_MIN_INTERVAL_MS=2000   # stay under free-tier rate limits
+  ASSEMBLY_LLM_BASE_URL=<provider's OpenAI-compatible base URL, ending in /v1>
+  ASSEMBLY_LLM_API_KEY=<your key>
+  ASSEMBLY_MODEL=<model id exactly as the provider lists it>
+  ASSEMBLY_LLM_MIN_INTERVAL_MS=2000   # stay under free-tier rate limits
   ```
 - **A shared event model:** if the organisers host one, use their URL and key the same way.
-- **Reviewer on a different model:** set `KILN_REVIEW_*` to a second provider or model, so the writer isn't its own only check, and you keep working if one provider rate-limits you.
+- **Reviewer on a different model:** set `ASSEMBLY_REVIEW_*` to a second provider or model, so the writer isn't its own only check, and you keep working if one provider rate-limits you.
 
-Then run `node bin/kiln.mjs doctor`. The model line must say that tool calling works.
+Then run `node bin/assembly.mjs doctor`. The model line must say that tool calling works.
 
 ## 3. Prove the setup before the job
 
 ```bash
-node bin/kiln.mjs doctor --repo https://github.com/OWNER/REPO --report --postgres
+node bin/assembly.mjs doctor --repo https://github.com/OWNER/REPO --report --postgres
 ```
 
 This checks:
@@ -66,13 +66,13 @@ Fix anything marked ✘.
 Rehearse a full run on any practice repo:
 
 ```bash
-node bin/kiln.mjs run --repo https://github.com/OWNER/practice --problem "Add a /health page that shows API status" --work-dir .kiln-practice
+node bin/assembly.mjs run --repo https://github.com/OWNER/practice --problem "Add a /health page that shows API status" --work-dir .assembly-practice
 ```
 
 ## 4. Start a job
 
 ```bash
-node bin/kiln.mjs run \
+node bin/assembly.mjs run \
   --repo https://github.com/OWNER/REPO \
   --problem problem.md \
   --watch-until 17:30
@@ -85,7 +85,7 @@ node bin/kiln.mjs run \
 - a URL
 - the statement text itself
 
-The work folder is `.kiln/` (change it with `--work-dir`). The target repo is cloned into `.kiln/repo`.
+The work folder is `.assembly/` (change it with `--work-dir`). The target repo is cloned into `.assembly/repo`.
 
 After this point, people only watch, answer questions and restart. Nobody edits files or commits.
 
@@ -93,8 +93,8 @@ After this point, people only watch, answer questions and restart. Nobody edits 
 
 - **Dashboard:** your tile shows the stage (for example `implement 4/8`), what the factory is doing now, tests, tokens and human touches.
 - **Terminal:** a timestamped timeline of every stage, check result and push.
-- **`node bin/kiln.mjs status`:** jobs, test counts, LLM usage and the last log lines.
-- **`.kiln/repo/factory-logs/`:**
+- **`node bin/assembly.mjs status`:** jobs, test counts, LLM usage and the last log lines.
+- **`.assembly/repo/factory-logs/`:**
   - `run.log`: the timeline
   - `commands.log`: every command and its output
   - `prompts/<agent>.jsonl`: what each agent was asked and what it answered
@@ -122,15 +122,15 @@ When the factory is unsure, it prints a boxed question and the dashboard shows `
 - answer from any other shell:
 
   ```bash
-  node bin/kiln.mjs questions
-  node bin/kiln.mjs answer q1abc23 "Use soft delete"
+  node bin/assembly.mjs questions
+  node bin/assembly.mjs answer q1abc23 "Use soft delete"
   ```
 
-If nobody answers within `KILN_ASK_TIMEOUT_MIN`, the factory uses its default on purpose. Either way, the answer goes into `decisions.md` and `questions.md`. Every human answer and every restart counts in `human_interventions`.
+If nobody answers within `ASSEMBLY_ASK_TIMEOUT_MIN`, the factory uses its default on purpose. Either way, the answer goes into `decisions.md` and `questions.md`. Every human answer and every restart counts in `human_interventions`.
 
 ## 7. If it stops
 
-The dashboard shows `blocked` and the log says why. Run the **same command again**. The factory resumes from `.kiln/state.json` and keeps the work already done. The restart is counted as a human intervention.
+The dashboard shows `blocked` and the log says why. Run the **same command again**. The factory resumes from `.assembly/state.json` and keeps the work already done. The restart is counted as a human intervention.
 
 ## 8. The finish
 

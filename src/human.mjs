@@ -1,6 +1,6 @@
 // The way the factory reaches a person. A question shows in the terminal and on the big
 // screen (status waiting_on_human). Answer by typing in the terminal, or from any shell:
-//   kiln answer <id> "your answer"
+//   assembly answer <id> "your answer"
 // No answer before the timeout: the factory takes its stated default and writes that down.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,7 +49,7 @@ export class Human {
       why ? `why:      ${why}` : '',
       options.length ? `options:  ${options.join(' | ')}` : '',
       `default:  ${def}  (used automatically after ${this.timeoutMin} min)`,
-      `answer:   type it here and press Enter, or run: kiln answer ${id} "..."`,
+      `answer:   type it here and press Enter, or run: assembly answer ${id} "..."`,
       '============================================================',
       '',
     ].filter(Boolean).join('\n');

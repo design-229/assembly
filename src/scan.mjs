@@ -1,4 +1,4 @@
-// Scans this repository for words that must never appear in it (KILN_PRIVATE_WORDS):
+// Scans this repository for words that must never appear in it (ASSEMBLY_PRIVATE_WORDS):
 // tracked and new files, file names, commit messages, author and committer names and emails.
 import fs from 'node:fs';
 import path from 'node:path';

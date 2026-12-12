@@ -1,4 +1,4 @@
-# kiln
+# Assembly
 
 A hands-off software factory. You give it a private GitHub repository and a problem statement. It plans the feature, writes the backend, frontend and tests, checks them in a real browser, gets a second agent to review the change, and pushes to `main` under its own git name. Every step goes to a live dashboard and leaves a trail in the repo.
 
@@ -22,7 +22,7 @@ setup → triage → plan → implement → verify → browser-qa → review →
 
 ## The team
 
-kiln is organised like a small company. The **factory lead** is deterministic code: it runs the stages, owns the push gate and the commits, reports to the dashboard and asks people. It manages these roles:
+Assembly is organised like a small company. The **factory lead** is deterministic code: it runs the stages, owns the push gate and the commits, reports to the dashboard and asks people. It manages these roles:
 
 ```
 Factory lead (code)
@@ -45,7 +45,7 @@ Factory lead (code)
 - **Only the factory commits.** Agents can't run `git commit` or `git push`; the orchestrator does that with the bot identity.
 - **Tools are limited.** File writes stay inside the repo and stay out of `.git`, `node_modules`, `.env` and existing tests. Shell commands go through an allowlist. `curl` can only reach localhost.
 - **Reporting can't crash it.** Each report has a 5-second timeout and a rate limit under 30 per minute. Errors are swallowed. The heartbeat runs on its own timer.
-- **Model policy.** At start-up it refuses to run on proprietary frontier models, unless you set `KILN_ALLOW_ANY_MODEL=1` to test before the event.
+- **Model policy.** At start-up it refuses to run on proprietary frontier models, unless you set `ASSEMBLY_ALLOW_ANY_MODEL=1` to test before the event.
 - **Asks on purpose.** Questions appear in the terminal and on the dashboard (`waiting_on_human`). If nobody answers before the timeout, the factory uses its stated default and records why.
 
 ## The trail it leaves in the target repo
@@ -63,12 +63,12 @@ Secrets are redacted from everything it writes.
 ## Quick start
 
 ```bash
-git clone <this repo> && cd kiln
+git clone <this repo> && cd assembly
 npm install                      # Playwright only; the factory itself has no other dependencies
 npx playwright install chromium
 cp .env.example .env             # set the model, GitHub token and dashboard token
-node bin/kiln.mjs doctor --repo https://github.com/you/practice-repo --report
-node bin/kiln.mjs run --repo https://github.com/you/practice-repo --problem problem.md
+node bin/assembly.mjs doctor --repo https://github.com/you/practice-repo --report
+node bin/assembly.mjs run --repo https://github.com/you/practice-repo --problem problem.md
 ```
 
 See **[INSTRUCTION.md](INSTRUCTION.md)** for the full guide: starting a job, following it stage by stage, answering questions and resuming.

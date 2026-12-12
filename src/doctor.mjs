@@ -1,4 +1,4 @@
-// `kiln doctor`: proves, before the reveal, every capability the rules ask for.
+// `assembly doctor`: proves, before the reveal, every capability the rules ask for.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -73,7 +73,7 @@ export async function doctor(cfg, args, factoryRoot) {
     if (slug) {
       await check('Can push and read issues', async () => {
         const r = cfg.githubToken
-          ? await fetch(`https://api.github.com/repos/${slug}`, { headers: { Authorization: `Bearer ${cfg.githubToken}`, 'User-Agent': 'kiln-factory' } }).then((x) => x.json())
+          ? await fetch(`https://api.github.com/repos/${slug}`, { headers: { Authorization: `Bearer ${cfg.githubToken}`, 'User-Agent': 'assembly-factory' } }).then((x) => x.json())
           : JSON.parse((await run(['gh', 'api', `repos/${slug}`], { timeoutMs: 30000 })).out || '{}');
         return { ok: Boolean(r?.permissions?.push), info: r?.permissions ? `push=${r.permissions.push} issues=${r.has_issues}` : r?.message || 'no access' };
       });
@@ -113,7 +113,7 @@ export async function doctor(cfg, args, factoryRoot) {
   if (args.report && cfg.report.url && cfg.report.token) {
     await check('Dashboard accepts a heartbeat', async () => {
       const rep = new Reporter({ url: cfg.report.url, token: cfg.report.token });
-      const r = await rep.send('heartbeat', { now: 'Pre-flight check from kiln doctor' });
+      const r = await rep.send('heartbeat', { now: 'Pre-flight check from assembly doctor' });
       return { ok: r.status === 202 || r.status === 200, info: r.status ? `HTTP ${r.status}` : r.error };
     });
   }
