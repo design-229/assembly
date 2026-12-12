@@ -132,7 +132,7 @@
   .bubble { font-size: 14px; text-anchor: middle; pointer-events: none; }
   .core-ring { fill: none; stroke: var(--gold); stroke-width: 2; opacity: .5; }
   .running .core-ring { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); animation: pulse 2s infinite; }
-  .grid2m { display: block; } .grid2m > .col { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 14px; align-items: start; }
+  .grid2m { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(270px, 1fr); gap: 14px; align-items: start; }
   /* ---- the 3D stage and everything floating on it ---- */
   .stage3d { position: relative; height: calc(100vh - var(--toph, 60px) - 24px); min-height: 560px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: #eef1f6; }
   [data-theme="dark"] .stage3d { background: #0d1320; }
@@ -287,9 +287,6 @@
   @media (max-width: 1500px) { .grid3 { grid-template-columns: 1fr 1fr; } .grid3 > .col:nth-child(2) { grid-column: 1 / -1; order: -1; } }
   @media (max-width: 800px) { .grid3, .grid2, .files { grid-template-columns: 1fr; } .kanban { grid-template-columns: 1fr 1fr; } .search { width: 100%; } }
   .top .search { display: none; } body[data-view="files"] .top .search { display: block; } body[data-view="files"] .top .gs { display: none; }
-  .shell { grid-template-columns: minmax(0, 1fr) !important; }
-  .shell .chatside { position: fixed; top: calc(var(--toph, 60px) + 12px); right: 12px; bottom: 12px; width: 380px; max-width: calc(100vw - 24px); height: auto; z-index: 45; display: flex; transition: transform .38s cubic-bezier(.2, .8, .2, 1), opacity .25s; box-shadow: 0 12px 40px rgba(10, 20, 40, .28); }
-  .shell.nochat .chatside { display: flex; transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -1150,7 +1147,7 @@ $('orgFilter').oninput = paintOrgTree;
 $('orgProfile').onchange = () => loadOrgTab($('orgProfile').value);
 function setChat(on) { $('shell').classList.toggle('nochat', !on); $('dockChat').classList.toggle('on', on); localStorage.setItem('assembly.chat2', on ? '1' : '0'); }
 $('chatHide').onclick = () => setChat(false);
-setChat(localStorage.getItem('assembly.chat2') === '1');
+setChat(localStorage.getItem('assembly.chat2') !== '0');
 $('fixCancel').onclick = () => $('fixDlg').close();
 $('fixGo').onclick = async () => {
   const repo = $('fixRepo').value.trim();
