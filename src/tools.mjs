@@ -309,7 +309,7 @@ export const browserTool = {
 export const messageTool = {
   name: 'message_team',
   description: 'Send a short message to your teammates (all, or one role). Use it to tell others about a shared change (an API shape, an exported name, a schema), to hand over, or to ask something. Their replies reach you automatically.',
-  parameters: obj({ to: { type: 'string', enum: ['all', 'analyst', 'tech-lead', 'engineer', 'fixer', 'qa', 'reviewer', 'writer', 'release'], description: 'Who it is for' }, text: str('The message, one or two sentences') }, ['to', 'text']),
+  parameters: obj({ to: { type: 'string', enum: ['all', 'analyst', 'architect', 'designer', 'tech-lead', 'engineer', 'qa', 'release'], description: 'Who it is for' }, text: str('The message, one or two sentences') }, ['to', 'text']),
   async run({ to = 'all', text }, ctx) {
     if (!ctx.postChat) return 'Team chat is not available in this step.';
     if (!String(text || '').trim()) return 'Write a message.';

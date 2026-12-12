@@ -4,37 +4,37 @@
 
 export const ROLES = {
   lead: { title: 'Factory lead', reportsTo: null, kind: 'code', does: 'Runs the stages, owns the push gate, commits, reports to the dashboard, asks people.' },
-  analyst: { title: 'Analyst', reportsTo: 'lead', does: 'Turns the problem into a testable spec; flags unclear points.' },
-  'tech-lead': { title: 'Tech lead', reportsTo: 'lead', does: 'Splits the spec into ordered tasks on the board.' },
-  engineer: { title: 'Engineer', reportsTo: 'tech-lead', does: 'Claims one task at a time; writes code and new tests.' },
-  fixer: { title: 'Fixer', reportsTo: 'tech-lead', does: 'Repairs failing checks and review findings.' },
+  analyst: { title: 'Business analyst', reportsTo: 'lead', does: 'Turns the problem into a testable spec; flags unclear points.' },
+  architect: { title: 'Software architect', reportsTo: 'lead', does: 'Designs data model, API contracts and module boundaries; reviews every change before it ships (own model when set).' },
+  designer: { title: 'UI/UX designer', reportsTo: 'lead', does: 'Designs screens, flows, states and copy with the design system; accessibility.' },
+  'tech-lead': { title: 'Tech lead', reportsTo: 'architect', does: 'Splits the design into ordered tasks on the board.' },
+  engineer: { title: 'Engineer', reportsTo: 'tech-lead', does: 'Builds tasks with tests, two at a time; repairs failing checks and review findings.' },
   qa: { title: 'QA tester', reportsTo: 'lead', does: 'Clicks through the running app in a real browser.' },
-  reviewer: { title: 'Reviewer', reportsTo: 'lead', does: 'Independent second check of every change (own model when set).' },
-  writer: { title: 'Technical writer', reportsTo: 'lead', does: 'Updates the README.' },
-  release: { title: 'Release engineer', reportsTo: 'lead', does: 'Makes a fresh clone install, test and build.' },
+  release: { title: 'Release engineer', reportsTo: 'lead', does: 'Release notes and README; makes a fresh clone install, test and build.' },
 };
 
 // Tokens per agent run. Generous: they stop runaway loops, not normal work.
 export const DEFAULT_BUDGETS = {
   analyst: 600000,
+  architect: 800000,
+  designer: 400000,
   'tech-lead': 400000,
   engineer: 1500000,
-  fixer: 800000,
   qa: 600000,
-  reviewer: 800000,
-  writer: 150000,
   release: 600000,
 };
 
 const PREFIX = [
   [/^triage-/, 'analyst'],
+  [/^architect-/, 'architect'],
+  [/^design-/, 'designer'],
   [/^plan-/, 'tech-lead'],
   [/^implement-/, 'engineer'],
   [/^fresh-fix/, 'release'],
-  [/^fix-/, 'fixer'],
+  [/^fix-/, 'engineer'],
   [/^qa-/, 'qa'],
-  [/^review-/, 'reviewer'],
-  [/^docs-/, 'writer'],
+  [/^review-/, 'architect'],
+  [/^docs-/, 'release'],
 ];
 
 export function roleOf(agentName) {

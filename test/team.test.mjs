@@ -8,16 +8,16 @@ test('roles come from agent names', () => {
   assert.equal(roleOf('triage-main'), 'analyst');
   assert.equal(roleOf('plan-issue-4'), 'tech-lead');
   assert.equal(roleOf('implement-main-T2'), 'engineer');
-  assert.equal(roleOf('fix-review-main-1'), 'fixer');
+  assert.equal(roleOf('fix-review-main-1'), 'engineer');
   assert.equal(roleOf('fresh-fix'), 'release');
-  assert.equal(roleOf('review-main-2'), 'reviewer');
-  assert.equal(roleOf('docs-main'), 'writer');
+  assert.equal(roleOf('review-main-2'), 'architect');
+  assert.equal(roleOf('docs-main'), 'release');
 });
 
 test('budgets: per role, scaled, and capped by what is left of the run budget', () => {
   const t = new Team({}, { budgets: { engineer: 1000 }, scale: 2 });
   assert.equal(t.budgetFor('engineer'), 2000);
-  assert.equal(t.budgetFor('reviewer'), DEFAULT_BUDGETS.reviewer * 2);
+  assert.equal(t.budgetFor('architect'), DEFAULT_BUDGETS.architect * 2);
   const capped = new Team({}, { runBudget: 5000 });
   assert.equal(capped.budgetFor('engineer', 4000), 1000);
   assert.equal(capped.budgetFor('engineer', 6000), 0);
@@ -31,7 +31,7 @@ test('team books are running totals kept in the persisted object', () => {
   assert.deepEqual(books.engineer, { runs: 2, tokens: 150, calls: 3, ok: 1, failed: 1, overBudget: 1 });
   const chart = t.chart();
   assert.match(chart, /^- \*\*Factory lead\*\*/);
-  assert.match(chart, /\n {4}- \*\*Engineer\*\*.*2 runs, 150 tokens, 1 over budget/);
+  assert.match(chart, /\n {6}- \*\*Engineer\*\*.*2 runs, 150 tokens, 1 over budget/);
   assert.equal(t.org().find((r) => r.id === 'lead').model, 'deterministic code');
 });
 

@@ -13,12 +13,12 @@ setup → triage → plan → implement → verify → browser-qa → review →
 |---|---|
 | setup | Clone, set the bot's git identity, install, start and reset the database, and run the existing checks as a **baseline**. Existing test files are locked so the factory can't edit them. |
 | triage | An analyst agent turns the problem into requirements with acceptance criteria. If something blocking is unclear, it asks a person. Anything else, it decides itself and writes the decision down. |
-| plan | A tech-lead agent writes ordered tasks: schema, then API with API tests, then UI with component tests. |
-| implement | An engineer agent does one task at a time and runs the narrow checks itself. |
-| verify | Reset the database, then run typecheck, lint, tests and build. A fixer agent repairs failures, for a limited number of rounds. If nothing got worse than the baseline, push a verified checkpoint. |
+| plan | A **software architect** designs the data model, API contracts, module boundaries, security and test strategy. A **UI/UX designer** specifies every screen, state, piece of copy and accessibility detail with the design system. A tech lead then writes ordered tasks: schema, then API with API tests, then UI with component tests. |
+| implement | Engineers build tasks (two at once by default) against the architecture and UX spec, and run the narrow checks themselves. |
+| verify | Reset the database, then run typecheck, lint, tests and build. An engineer repairs failures, for a limited number of rounds. If nothing got worse than the baseline, push a verified checkpoint. |
 | browser-qa | Start the app. A QA agent signs in and clicks through every acceptance criterion in headless Chromium, taking screenshots. |
-| review | An **independent reviewer**, which can be a different model, reads the diff against the spec. A fixer handles any serious findings. |
-| ship | Update the README, write `FACTORY.md`, commit and push. At the end, a fresh clone must install, reset, test and build before `done` is reported. |
+| review | The **software architect**, who did not write the change and can run on a different model, reviews the diff against the spec, the architecture and the UX spec. An engineer handles any serious findings. |
+| ship | The release engineer updates the README, write `FACTORY.md`, commit and push. At the end, a fresh clone must install, reset, test and build before `done` is reported. |
 
 ## The team
 
@@ -26,16 +26,16 @@ Assembly is organised like a small company. The **factory lead** is deterministi
 
 ```
 Factory lead (code)
-├─ Analyst          triage: problem → testable spec
-├─ Tech lead        plan: spec → tasks on the board
-│  ├─ Engineer      claims one task at a time
-│  └─ Fixer         repairs failing checks and review findings
-├─ QA tester        real-browser checks
-├─ Reviewer         independent second check (own model when set)
-├─ Technical writer README
-└─ Release engineer fresh-clone fixes
+├─ Business analyst    triage: problem → testable spec
+├─ Software architect  design: data model, API contracts, security; reviews every change
+│  └─ Tech lead        plan: design → tasks on the board
+│     └─ Engineer      builds tasks with tests (two at once); fixes failing checks and findings
+├─ UI/UX designer      screens, states, copy and accessibility with the design system
+├─ QA tester           real-browser checks
+└─ Release engineer    README, fresh-clone install, test and build
 ```
 
+- **Senior-level roles.** Each role's prompt sets the bar of a senior member of a large product company, with a checklist for that craft. The analyst writes Given/When/Then criteria that cover status codes, permissions and edge cases. The architect covers constraints, indexes, transactions and authorization. The designer covers every UI state and WCAG 2.2 AA. Engineers validate input at the boundary, check ownership and test edge cases. QA tries bad input and refreshes. The architect reviews correctness, security, design, UX and tests. The design and UX spec are saved in `factory-logs/specs/`.
 - **Token budgets per role.** An agent that hits its budget is told to wrap up, gets two more steps, and is then stopped. An optional cap for the whole run is available too. Spending per role is in `factory-logs/team.json` and `FACTORY.md`.
 - **Task board with atomic checkout.** Tasks go on a board (`factory-logs/board.md`). An engineer claims one, and no task ever goes to two agents. The board, spec and plan survive a restart, so a resumed run picks up at the next open task instead of starting over.
 
@@ -49,13 +49,13 @@ It shows every factory run live:
 
 - each project's pipeline stage, progress, tests, model usage, human interventions and elapsed time;
 - the **task board** (to do / in progress / done / failed), with who is working on what;
-- the **AI agents** (analyst, tech lead, engineers, fixer, QA, reviewer, writer, release), which are active and what they are doing right now;
+- the **AI agents** (business analyst, software architect, UI/UX designer, tech lead, engineers, QA, release engineer), which are active and what they are doing right now;
 - a **live activity feed** of every tool call, decision and stuck point, plus the jobs table, decisions, run log and browser screenshots.
 
 You can steer from the same page:
 
 - **Give an instruction** to all agents or to one role. Agents follow it from their next step.
-- **Assign a task** to an engineer (it goes on the board), or to QA, the reviewer or the writer.
+- **Assign a task** to an engineer (it goes on the board), or to the designer, architect, QA or release engineer.
 - **Edit, cancel or redo** a task, **queue a new job**, **pause or resume**, and **start, stop or restart** a run.
 - **Fix the repository and start again** when a run could not clone it, and **delete** a stopped run's local folder (you type its name to confirm; the remote repository is not touched).
 - **Answer the factory's questions** with one click.
@@ -67,7 +67,7 @@ The factory applies commands at safe points (before each agent and between tasks
 
 Engineers build at the same time (`--workers N` or `ASSEMBLY_WORKERS`, default 2, at most 4; `1` builds one task after another). Two tasks run side by side only when they are in different areas, one backend and one frontend. A task that touches both runs alone, and tasks keep their order within an area. Each agent counts its own tokens, so parallel agents never use up each other's budget.
 
-Agents talk through a team chat. Each one can send a message to everyone or to one role (`message_team`), and messages for it reach it at its next step. Engineers post when they start and finish a task, and tell each other about shared changes such as API shapes or exported names. The dashboard shows the chat, and the factory floor draws an arc between stations while agents talk.
+Agents talk through a team chat. Each one can send a message to everyone or to one role (`message_team`), and messages for it reach it at its next step. Engineers post when they start and finish a task, and tell each other about shared changes such as API shapes or exported names. The dashboard shows the chat as a full-height panel on the right (you can hide it and bring it back with 💬 Chat), together with the instructions you gave. The factory floor draws an arc between stations while agents talk.
 
 **Event mode** (`--event-mode` or `ASSEMBLY_EVENT_MODE=1`) locks steering. People can then only watch, restart and answer questions, which is what a hands-off run allows. The dashboard listens on 127.0.0.1 only, and every action needs a key that is created at launch.
 

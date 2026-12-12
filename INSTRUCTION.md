@@ -18,7 +18,7 @@ If the target app installs packages from a private registry, put that registry's
 | Setting | What to put |
 |---|---|
 | `ASSEMBLY_LLM_BASE_URL`, `ASSEMBLY_LLM_API_KEY`, `ASSEMBLY_MODEL` | Any OpenAI-compatible endpoint and model. Example: `http://localhost:11434/v1` and `qwen2.5-coder:32b`. |
-| `ASSEMBLY_REVIEW_MODEL` (optional) | A different model for the independent reviewer. |
+| `ASSEMBLY_REVIEW_MODEL` (optional) | A different model for the software architect's independent review. |
 | `GITHUB_TOKEN` | Can read and push the private repo and read issues. Leave it empty to use `gh auth` / SSH. |
 | `ASSEMBLY_GIT_NAME`, `ASSEMBLY_GIT_EMAIL` | The bot identity the factory commits with. |
 | `FACTORY_SERVER`, `FACTORY_TOKEN` | Dashboard address and team token, from the organisers. |
@@ -40,7 +40,7 @@ The factory makes hundreds of model calls with long prompts, so speed matters mo
   ASSEMBLY_LLM_MIN_INTERVAL_MS=2000   # stay under free-tier rate limits
   ```
 - **A shared event model:** if the organisers host one, use their URL and key the same way.
-- **Reviewer on a different model:** set `ASSEMBLY_REVIEW_*` to a second provider or model, so the writer isn't its own only check, and you keep working if one provider rate-limits you.
+- **Reviewer on a different model:** set `ASSEMBLY_REVIEW_*` to a second provider or model, so the model that writes the code isn't its own only check, and you keep working if one provider rate-limits you.
 
 Then run `node bin/assembly.mjs doctor`. The model line must say that tool calling works.
 

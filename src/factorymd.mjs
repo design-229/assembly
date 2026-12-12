@@ -4,11 +4,11 @@
 const STAGE_TEXT = {
   setup: 'clone the repo, set the factory git identity, install, start and reset the database, run the existing checks as a baseline, protect existing test files',
   triage: 'an analyst agent reads the problem and the code and writes a testable spec; unclear points become questions to a person (blocking ones) or recorded decisions',
-  plan: 'a tech-lead agent splits the spec into ordered backend-then-frontend tasks with tests and puts them on the task board',
+  plan: 'a software architect designs the data model, API contracts and module boundaries; a UI/UX designer specifies screens, states, copy and accessibility with the design system; a tech lead splits it into ordered backend and frontend tasks with tests on the task board',
   implement: 'engineer agents claim tasks from the board one at a time (never two agents on one task, never a finished task twice) and write code plus new tests, running the narrow checks themselves',
-  verify: 'the factory resets the database and runs typecheck, lint, tests and build; a fixer agent repairs failures (bounded rounds); a verified checkpoint is pushed',
+  verify: 'the factory resets the database and runs typecheck, lint, tests and build; an engineer repairs failures (bounded rounds); a verified checkpoint is pushed',
   'browser-qa': 'the factory starts the app; a QA agent signs in and clicks through every acceptance criterion in headless Chromium, with screenshots',
-  review: 'an independent reviewer agent (a separate model when configured) reads the diff against the spec; serious findings go back to a fixer',
+  review: 'the software architect (a separate model when configured) reviews the diff against the spec, the architecture and the UX spec; serious findings go back to an engineer',
   ship: 'README update, FACTORY.md, commit with the factory identity and push to main; at the end a fresh clone is installed, reset, tested and built before `done` is reported',
 };
 
@@ -44,7 +44,7 @@ export function renderFactoryMd({ cfg, state, usage, decisions, stages, stuck = 
     lines.push(`- **Baseline before any change** (${String(baseline.sha).slice(0, 7)}): ${baseline.results.map((r) => `${r.name} ${r.skipped ? 'n/a' : r.ok ? 'ok' : 'FAIL'}`).join(', ')}; tests ${fmtTests(baseline.tests)}. Existing test files were locked against edits.`);
   }
   lines.push('- **Push gate:** nothing reaches main unless typecheck, lint, tests and build are no worse than the baseline.');
-  lines.push('- **Second check:** a separate reviewer agent reads every change before the final push; a browser QA agent uses the running app.');
+  lines.push('- **Second check:** the software architect, who did not write the change, reviews every change before the final push; a browser QA agent uses the running app.');
   if (state.freshCheck) lines.push(`- **Fresh clone of main** (install, reset database, test, build): ${state.freshCheck.ok ? 'passed' : 'FAILED'} at ${state.freshCheck.at}.`);
   lines.push('');
   for (const [key, j] of jobs) {

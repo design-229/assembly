@@ -70,7 +70,7 @@
   .b-waiting_on_human, .b-paused, .b-event { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
   .b-stopped, .b-queued { color: var(--muted); }
   .page { padding: 14px 18px 60px; }
-  .grid3 { display: grid; grid-template-columns: minmax(250px, 1fr) minmax(0, 2.3fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
+  .grid3 { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2.2fr) minmax(235px, 1fr); gap: 14px; align-items: start; }
   .col { display: grid; gap: 14px; min-width: 0; }
   .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); min-width: 0; }
@@ -153,11 +153,21 @@
   .cmd-row textarea { min-height: 46px; height: 46px; resize: vertical; }
   .reply { margin-top: 10px; font-size: 13px; white-space: pre-wrap; border-left: 2px solid var(--gold); padding: 6px 10px; background: var(--panel2); border-radius: 0 8px 8px 0; display: none; }
   .reply.err { border-color: var(--red); color: var(--red); }
-  .chat { max-height: 420px; overflow: auto; display: grid; gap: 8px; font-size: 12.5px; }
-  .cm { border-left: 2px solid var(--gold); padding: 4px 0 4px 9px; }
-  .cm .who { font-weight: 700; color: var(--gold); } .cm .to { color: var(--muted); } .cm .tm { color: var(--faint); float: right; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
-  .cm.status, .cm.handoff { border-left-color: var(--line2); } .cm.status .x { color: var(--muted); }
-  .cm.handoff .who { color: var(--green); }
+  .shell { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+  .shell.nochat { grid-template-columns: minmax(0, 1fr); } .shell.nochat .chatside { display: none; }
+  .maincol { min-width: 0; }
+  .chatside { position: sticky; top: 75px; height: calc(100vh - 89px); display: flex; flex-direction: column; min-height: 420px; }
+  .chat-sub { color: var(--muted); font-size: 12px; padding: 2px 16px 8px; border-bottom: 1px solid var(--line); }
+  .chat { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; padding: 12px 14px 16px; }
+  .cm { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; }
+  .av { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font: 700 10px ui-monospace, Menlo, monospace; color: #1a1407; background: var(--gold); }
+  .cm .body { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px 10px 10px 10px; padding: 7px 10px; min-width: 0; word-wrap: break-word; }
+  .cm .meta { display: flex; gap: 6px; align-items: baseline; margin-bottom: 2px; flex-wrap: wrap; }
+  .cm .who { font-weight: 700; } .cm .to { color: var(--muted); font-size: 11.5px; } .cm .tm { margin-left: auto; color: var(--faint); font: 11px ui-monospace, Menlo, monospace; }
+  .cm.status .body { background: transparent; border-style: dashed; color: var(--muted); }
+  .cm.handoff .body { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+  .cm.you { grid-template-columns: 1fr 28px; } .cm.you .av { order: 2; background: var(--violet); color: #fff; } .cm.you .body { border-radius: 10px 4px 10px 10px; border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); }
+  @media (max-width: 1100px) { .shell { grid-template-columns: minmax(0, 1fr); } .chatside { position: static; height: 560px; } }
   .kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .kcol { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-height: 110px; max-height: 460px; overflow: auto; }
   .kcol h4 { margin: 2px 4px 8px; font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
@@ -205,7 +215,7 @@
   .empty { color: var(--muted); padding: 50px; text-align: center; }
   details summary { cursor: pointer; color: var(--muted); }
   [hidden] { display: none !important; }
-  @media (max-width: 1250px) { .grid3 { grid-template-columns: 1fr 1fr; } .grid3 > .col:nth-child(2) { grid-column: 1 / -1; order: -1; } }
+  @media (max-width: 1500px) { .grid3 { grid-template-columns: 1fr 1fr; } .grid3 > .col:nth-child(2) { grid-column: 1 / -1; order: -1; } }
   @media (max-width: 800px) { .grid3, .grid2, .files { grid-template-columns: 1fr; } .kanban { grid-template-columns: 1fr 1fr; } .search { width: 100%; } }
 </style>
 </head>
@@ -223,12 +233,13 @@
   <span class="chip mono" id="modelChip" title="Model the factory uses">–</span>
   <span id="eventBadge"></span>
   <input class="search" id="fileSearch" placeholder="Search workspace files…">
+  <button id="chatShow" class="ghost" title="Show the team chat">💬 Chat</button>
   <button id="themeBtn" class="ghost" title="Switch light / dark">☾</button>
   <button id="newRunBtn">+ New run</button>
   <button id="stopAllBtn" class="danger">■ Stop all</button>
 </header>
 
-<div class="page">
+<div class="page"><div class="shell" id="shell"><div class="maincol">
   <div id="banners"></div>
 
   <section data-tab="floor">
@@ -237,7 +248,6 @@
         <div class="panel"><div class="ph"><h2>Work queue</h2><span class="meta" id="wqMeta"></span></div><div class="pb" id="workQueue"></div></div>
         <div class="panel"><div class="ph"><h2>Throughput</h2><span class="meta">tokens per model call</span></div><div class="pb" id="throughput"></div></div>
         <div class="panel"><div class="ph"><h2>Run</h2><span class="meta" id="runMeta"></span></div><div class="pb" id="runCtl"></div></div>
-        <div class="panel"><div class="ph"><h2>Team chat</h2><span class="meta">agents talking to each other</span></div><div class="pb"><div class="chat" id="chat"></div></div></div>
       </div>
       <div class="col">
         <div class="panel" id="floorPanel">
@@ -291,6 +301,12 @@
     </div>
   </section>
 </div>
+<aside class="panel chatside" id="chatSide">
+  <div class="ph"><h2>Team chat</h2><span class="meta" id="chatMeta"></span><button class="small ghost" id="chatHide" title="Hide the chat">⟩</button></div>
+  <div class="chat-sub">Agents talking to each other, and what you told them</div>
+  <div class="chat" id="chat"></div>
+</aside>
+</div></div>
 
 <dialog id="runDlg">
   <h3>Start a new factory run</h3>
@@ -331,9 +347,9 @@ const KEY = '__ASSEMBLY_KEY__';
 const DISMISSED = new Set(JSON.parse(sessionStorage.getItem('assembly.dismissed') || '[]'));
 let DATA = null, SEL = localStorage.getItem('assembly.sel') || null, VIEW = 'floor', MODE = 'agent', ROLE = 'engineer', MODEL = null;
 const STAGE_LABEL = { setup: 'Setup', triage: 'Triage', plan: 'Plan', implement: 'Implement', verify: 'Verify', 'browser-qa': 'Browser QA', review: 'Review', ship: 'Ship' };
-const STAGE_ROLE = { triage: 'analyst', plan: 'tech-lead', implement: 'engineer', verify: 'fixer', 'browser-qa': 'qa', review: 'reviewer', ship: 'writer' };
-const SHORT = { lead: 'LEAD', analyst: 'ANALYST', 'tech-lead': 'TECH LEAD', engineer: 'ENGINEER', fixer: 'FIXER', qa: 'QA', reviewer: 'REVIEWER', writer: 'WRITER', release: 'RELEASE' };
-const TITLE = { all: 'All agents', analyst: 'Analyst', 'tech-lead': 'Tech lead', engineer: 'Engineer', fixer: 'Fixer', qa: 'QA tester', reviewer: 'Reviewer', writer: 'Technical writer', release: 'Release engineer' };
+const STAGE_ROLE = { triage: 'analyst', plan: 'architect', implement: 'engineer', verify: 'engineer', 'browser-qa': 'qa', review: 'architect', ship: 'release' };
+const SHORT = { lead: 'LEAD', analyst: 'ANALYST', architect: 'ARCHITECT', designer: 'UI/UX', 'tech-lead': 'TECH LEAD', engineer: 'ENGINEER', qa: 'QA', release: 'RELEASE' };
+const TITLE = { all: 'All agents', analyst: 'Business analyst', architect: 'Software architect', designer: 'UI/UX designer', 'tech-lead': 'Tech lead', engineer: 'Engineer', qa: 'QA tester', release: 'Release engineer' };
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -403,6 +419,7 @@ function render() {
   const p = cur();
   if (!p) { paint('banners', 'none', () => h('div', { class: 'empty' }, 'No factory runs yet. Click “+ New run”, or start one with: assembly run … --work-dir <dir>')); return; }
   renderBanners(p);
+  renderChat(p);
   updateCmdBar(p);
   if (VIEW === 'floor') renderFloorTab(p);
   if (VIEW === 'console') renderConsole(p);
@@ -434,7 +451,7 @@ function renderBanners(p) {
 function renderFloorTab(p) {
   const st = statusOf(p);
   $('floorStage').textContent = `${STAGE_LABEL[p.live.stage] || 'Not started'} (${(STATUS_TEXT[st] || st).toLowerCase()})`;
-  renderQueue(p); renderThroughput(p); renderRun(p); renderChat(p); renderFloor(p); renderTimeline(p); renderFleet(p); renderEngine(p); renderAgents(p); renderBoard(p); renderJobs(p); renderOperator(p); renderShots(p);
+  renderQueue(p); renderThroughput(p); renderRun(p); renderFloor(p); renderTimeline(p); renderFleet(p); renderEngine(p); renderAgents(p); renderBoard(p); renderJobs(p); renderOperator(p); renderShots(p);
 }
 
 function renderQueue(p) {
@@ -519,7 +536,9 @@ function openDelete(p) { deleting = p; $('delName').textContent = p.name; $('del
 
 // Isometric factory floor: the lead's core in the middle, a glowing pipe to each agent
 // station, and a conveyor carrying work past the stations in pipeline order.
-const STATIONS = [['analyst', -6, -6], ['tech-lead', 0, -8], ['engineer', 6, -6], ['fixer', 8, 0], ['qa', 6, 6], ['reviewer', 0, 8], ['writer', -6, 6], ['release', -8, 0]];
+// Seven stations on a ring, in pipeline order, starting at the back corner.
+const ORDER = ['analyst', 'architect', 'designer', 'tech-lead', 'engineer', 'qa', 'release'];
+const STATIONS = ORDER.map((r, i) => { const a = (-135 + (i * 360) / ORDER.length) * Math.PI / 180; return [r, +(8 * Math.cos(a)).toFixed(2), +(8 * Math.sin(a)).toFixed(2)]; });
 function renderFloor(p) {
   const act = new Set(p.activeAgents.map((a) => a.role));
   const working = p.running && !p.live.paused && !['done', 'blocked'].includes(p.live.status);
@@ -561,7 +580,9 @@ function renderFloor(p) {
       g += box(x - 1.5, y - 1.5, 3, 3, 0.7);
       let top = 1.3;
       if (role === 'engineer') { g += box(x - 1.3, y - 1.3, 1.2, 1.2, 1.1, 0.7) + box(x + 0.1, y - 1.3, 1.2, 1.2, 1.7, 0.7) + box(x - 1.3, y + 0.1, 1.2, 1.2, 1.4, 0.7) + box(x + 0.1, y + 0.1, 1.2, 1.2, 0.9, 0.7); top = 1.9; }
-      else if (role === 'qa' || role === 'reviewer') { g += box(x - 1.2, y - 1.2, 2.4, 2.4, 1.2, 0.7) + box(x - 0.5, y - 0.5, 1, 1, 0.6, 1.9); top = 1.8; }
+      else if (role === 'architect') { g += box(x - 1.2, y - 1.2, 2.4, 2.4, 0.8, 0.7) + box(x - 0.7, y - 0.7, 1.4, 1.4, 1.6, 1.5); top = 2.4; }
+      else if (role === 'designer') { g += box(x - 1.2, y - 1.2, 1.1, 2.4, 1.5, 0.7) + box(x + 0.1, y - 1.2, 1.1, 1.1, 0.8, 0.7) + box(x + 0.1, y + 0.1, 1.1, 1.1, 1.1, 0.7); top = 1.6; }
+      else if (role === 'qa') { g += box(x - 1.2, y - 1.2, 2.4, 2.4, 1.2, 0.7) + box(x - 0.5, y - 0.5, 1, 1, 0.6, 1.9); top = 1.8; }
       else if (role === 'tech-lead' || role === 'analyst') { g += box(x - 1.2, y - 1.2, 2.4, 1.1, 1.6, 0.7) + box(x - 1.2, y + 0.1, 2.4, 1.1, 0.9, 0.7); top = 1.6; }
       else g += box(x - 1.0, y - 1.0, 2.0, 2.0, 1.3, 0.7);
       const lamp = iso(x, y, 0.7 + top); g += `<circle class="lamp" cx="${lamp[0]}" cy="${lamp[1] - 4}" r="3.2"/></g>`;
@@ -590,11 +611,23 @@ function renderFloor(p) {
   });
 }
 
+const AV = { analyst: 'BA', architect: 'AR', designer: 'UX', 'tech-lead': 'TL', engineer: 'EN', qa: 'QA', release: 'RE', lead: 'LD' };
+const AV_COLOR = { analyst: '#5aa9ff', architect: '#e8b04b', designer: '#e07ab8', 'tech-lead': '#4cc38a', engineer: '#f0a33a', qa: '#a98bff', release: '#7bc4c4' };
 function renderChat(p) {
-  const msgs = (p.chat || []).slice(-40).reverse();
-  paint('chat', [p.id, msgs.map((m) => m.id)], () => msgs.length ? msgs.map((m) => h('div', { class: 'cm ' + (m.kind || 'message') },
-    h('span', { class: 'tm' }, time(m.at)), h('span', { class: 'who' }, m.from), h('span', { class: 'to' }, m.to && m.to !== 'all' ? ` → ${m.to}` : m.kind === 'message' ? ' → everyone' : ''),
-    h('div', { class: 'x' }, m.text))) : h('div', { class: 'muted' }, 'No messages yet. Agents post here when they start and finish tasks, and when they need each other.'));
+  // One conversation: what agents told each other, plus the instructions people gave them.
+  const mine = (p.operator || []).filter((o) => /^(Instruction|New .* task|New job)/.test(o.summary || '')).map((o) => ({ id: 'op' + o.at, at: o.at, from: 'You', you: true, text: o.summary, kind: 'you' }));
+  const msgs = [...(p.chat || []).map((m) => ({ ...m })), ...mine].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).slice(-120);
+  $('chatMeta').textContent = msgs.length ? `${msgs.length} message${msgs.length === 1 ? '' : 's'}` : '';
+  const box = $('chat');
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  paint('chat', [p.id, msgs.map((m) => m.id)], () => msgs.length ? msgs.map((m) => {
+    const role = m.you ? null : (m.fromRole || 'engineer');
+    const toText = m.you ? '' : m.to && m.to !== 'all' ? `→ ${TITLE[m.to] || m.to}` : m.kind === 'message' ? '→ everyone' : '';
+    return h('div', { class: 'cm ' + (m.kind || 'message') },
+      h('div', { class: 'av', style: role ? `background:${AV_COLOR[role] || 'var(--gold)'}` : '', title: role ? TITLE[role] || role : 'You' }, m.you ? 'YOU' : AV[role] || '··'),
+      h('div', { class: 'body' }, h('div', { class: 'meta' }, h('span', { class: 'who' }, m.you ? 'You' : m.from), toText ? h('span', { class: 'to' }, toText) : null, h('span', { class: 'tm' }, time(m.at))), h('div', {}, m.text)));
+  }) : h('div', { class: 'muted', style: 'padding:6px' }, 'No messages yet. Agents post here when they hand over work, start and finish tasks, and when they need each other.'));
+  if (atBottom) box.scrollTop = box.scrollHeight;
 }
 
 function renderTimeline(p) {
@@ -633,7 +666,7 @@ function renderEngine(p) {
       h('div', { class: 'muted mono', style: 'font-size:12px;margin-top:2px' }, MODEL?.host ? `${MODEL.local ? 'local' : 'hosted'} · ${MODEL.host}` : ''),
       s.length ? h('div', { class: 'spark', style: 'height:56px', title: 'Prompt tokens per call' }, s.map((x) => h('i', { class: 'in', style: `height:${Math.max(3, 100 * x.in / max)}%`, title: `${x.agent}: ${x.in} prompt tokens` }))) : null,
       h('div', { class: 'muted', style: 'font-size:12px;margin:6px 0 10px' }, s.length ? `prompt size per call · last ${s.length}` : 'No calls yet.'),
-      h('div', { class: 'row' }, h('span', { class: 'chip mono', style: 'font-size:12px;border-color:var(--gold);color:var(--gold)' }, `builder · ${model || '–'}`), review && review !== model ? h('span', { class: 'chip mono', style: 'font-size:12px' }, `reviewer · ${review}`) : null),
+      h('div', { class: 'row' }, h('span', { class: 'chip mono', style: 'font-size:12px;border-color:var(--gold);color:var(--gold)' }, `builder · ${model || '–'}`), review && review !== model ? h('span', { class: 'chip mono', style: 'font-size:12px' }, `architect review · ${review}`) : null),
     ];
   });
 }
@@ -739,7 +772,7 @@ async function openFile(f) {
 const MODES = {
   ask: { hint: 'Quick ask · read-only: the model answers from this run’s live status and changes nothing, so it also works in event mode.', ph: 'Ask about this run… e.g. Why is the engineer slow? What is left to do?' },
   agent: { hint: 'One agent · a standing instruction the chosen agent follows from its next step.', ph: (r) => r === 'all' ? 'Instruct every agent…' : `Instruct the ${TITLE[r]}…` },
-  task: { hint: 'Assign task · first line is the title, the rest is the detail. Engineers build it; QA, reviewer and writer get it as an instruction.', ph: 'Show the tag count next to each tag in the filter\n(details, and the tests to add)' },
+  task: { hint: 'Assign task · first line is the title, the rest is the detail. Engineers build it; the designer, architect, QA and release engineer get it as an instruction.', ph: 'Show the tag count next to each tag in the filter\n(details, and the tests to add)' },
   team: { hint: 'Full team · a new job through the whole pipeline: triage → plan → build → verify → browser QA → review → ship.', ph: 'Describe the feature like a GitHub issue: first line is the title, then who wants what, and the rules.' },
 };
 function setMode(m, role) {
@@ -752,7 +785,7 @@ let cmdKey = '';
 function updateCmdBar(p) {
   const lk = locked(p);
   if (lk && MODE !== 'ask') MODE = 'ask';
-  const roles = MODE === 'task' ? ['engineer', 'qa', 'reviewer', 'writer'] : (DATA?.config.roles || ['all', 'engineer']);
+  const roles = MODE === 'task' ? ['engineer', 'designer', 'architect', 'qa', 'release'] : (DATA?.config.roles || ['all', 'engineer']);
   if (!roles.includes(ROLE)) ROLE = roles.includes('engineer') ? 'engineer' : roles[0];
   const k = [MODE, ROLE, lk, roles.join()].join('|');
   if (k === cmdKey) return; cmdKey = k;
@@ -799,6 +832,10 @@ $('runGo').onclick = async () => {
 };
 $('stopAllBtn').onclick = async () => { const live = DATA.projects.filter((p) => p.running); if (!live.length || !confirm(`Stop all ${live.length} running factor${live.length > 1 ? 'ies' : 'y'}? Each saves its state and can be restarted.`)) return; for (const p of live) await api('/api/stop', { project: p.id }).catch(() => {}); };
 $('shotClose').onclick = () => $('shotDlg').close();
+function setChat(on) { $('shell').classList.toggle('nochat', !on); $('chatShow').style.display = on ? 'none' : 'inline-flex'; localStorage.setItem('assembly.chat', on ? '1' : '0'); painted.delete('floor'); }
+$('chatHide').onclick = () => setChat(false);
+$('chatShow').onclick = () => setChat(true);
+setChat(localStorage.getItem('assembly.chat') !== '0');
 $('fixCancel').onclick = () => $('fixDlg').close();
 $('fixGo').onclick = async () => {
   const repo = $('fixRepo').value.trim();

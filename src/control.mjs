@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const ROLES_FOR_OPERATOR = ['all', 'analyst', 'tech-lead', 'engineer', 'fixer', 'qa', 'reviewer', 'writer', 'release'];
+export const ROLES_FOR_OPERATOR = ['all', 'analyst', 'architect', 'designer', 'tech-lead', 'engineer', 'qa', 'release'];
 // Commands that steer the work. Event mode refuses them: after the reveal the rules allow
 // only watching, restarting and answering the factory's questions.
 export const STEERING = new Set(['instruction', 'add_task', 'update_task', 'new_job', 'pause', 'resume']);
@@ -30,7 +30,7 @@ export function validateCommand(input) {
       c.title = clean(input.title, 200);
       c.details = clean(input.details, 4000);
       c.area = ['backend', 'frontend', 'both'].includes(input.area) ? input.area : 'both';
-      c.role = ['engineer', 'qa', 'reviewer', 'writer'].includes(input.role) ? input.role : 'engineer';
+      c.role = ['engineer', 'designer', 'architect', 'qa', 'release'].includes(input.role) ? input.role : 'engineer';
       c.job = clean(input.job, 80) || null;
       if (!c.title) return { error: 'The task needs a title.' };
       break;

@@ -62,7 +62,7 @@ export class Factory {
     this.server = null;
     this.state.board ||= [];
     this.state.team ||= {};
-    this.team = new Team(this.state.team, { budgets: cfg.budgets, scale: cfg.budgetScale, runBudget: cfg.runTokenBudget, models: { default: cfg.llm.model, reviewer: cfg.llm.reviewModel } });
+    this.team = new Team(this.state.team, { budgets: cfg.budgets, scale: cfg.budgetScale, runBudget: cfg.runTokenBudget, models: { default: cfg.llm.model, architect: cfg.llm.reviewModel } });
     this.board = new TaskBoard(this.state.board);
     this.state.instructions ||= [];
     this.state.operator ||= [];
@@ -105,7 +105,7 @@ export class Factory {
           break;
         case 'add_task': {
           if (cmd.role !== 'engineer') {
-            // QA, reviewer and writer tasks become standing instructions for that role.
+            // Tasks for the designer, architect, QA or release engineer become standing instructions for that role.
             this.state.instructions.push({ id: cmd.id, at: cmd.at, role: cmd.role, text: `Task from the team: ${cmd.title}${cmd.details ? `. ${cmd.details}` : ''}` });
             result = `given to the ${cmd.role} as an instruction`;
             break;
@@ -432,8 +432,16 @@ export class Factory {
     js.summary = spec.summary;
     js.requirements = (spec.requirements || []).length;
 
-    await reporter.stage('plan', `${label}: planning the work`);
-    const tasks = js.plan || (await this.plan(key, spec)).tasks;
+    await reporter.stage('plan', `${label}: architecture, UX design and planning`);
+    // The architect designs first, the UI/UX designer specifies the screens, then the tech lead plans.
+    // A job that was already planned (a restart) keeps its plan and does not design again.
+    if (!js.plan) {
+      js.design ??= await this.architect(key, spec);
+      const needsUi = (spec.requirements || []).some((r) => r.area !== 'backend');
+      if (js.ux === undefined) js.ux = needsUi ? await this.designUx(key, spec, js.design) : null;
+      this.save();
+    }
+    const tasks = js.plan || (await this.plan(key, spec, js.design, js.ux)).tasks;
     js.plan = tasks;
     js.tasks = tasks.map((t) => t.title);
     this.board.add(key, tasks);
@@ -490,7 +498,7 @@ export class Factory {
       system: P.IMPLEMENT,
       withUi: t.area !== 'backend',
       meter,
-      user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nTask board (for context):\n${all.map((x, i) => `${i + 1}. [${x.status}] [${x.area}] ${x.title}${x.assignee && x.status === 'in_progress' ? ` (${x.assignee})` : ''}`).join('\n')}\n\n${others.length ? `Working at the same time as you: ${others.map((x) => `${x.assignee} on "${x.title}" (${x.area})`).join('; ')}. Their files are theirs; use message_team to coordinate.\n\n` : ''}YOUR TASK (${n}/${all.length}): ${t.title}${t.source === 'operator' ? ' (added by a person on the team)' : ''}\nArea: ${t.area}\nDetails: ${t.details}\nTests to add: ${t.tests || 'as appropriate'}`,
+      user: `Spec:\n${JSON.stringify(spec, null, 1)}${this.state.jobs[key]?.design ? `\n\nArchitecture (follow it):\n${JSON.stringify(this.state.jobs[key].design, null, 1)}` : ''}${t.area !== 'backend' && this.state.jobs[key]?.ux ? `\n\nUX spec (build exactly this):\n${JSON.stringify(this.state.jobs[key].ux, null, 1)}` : ''}\n\nTask board (for context):\n${all.map((x, i) => `${i + 1}. [${x.status}] [${x.area}] ${x.title}${x.assignee && x.status === 'in_progress' ? ` (${x.assignee})` : ''}`).join('\n')}\n\n${others.length ? `Working at the same time as you: ${others.map((x) => `${x.assignee} on "${x.title}" (${x.area})`).join('; ')}. Their files are theirs; use message_team to coordinate.\n\n` : ''}YOUR TASK (${n}/${all.length}): ${t.title}${t.source === 'operator' ? ' (added by a person on the team)' : ''}\nArea: ${t.area}\nDetails: ${t.details}\nTests to add: ${t.tests || 'as appropriate'}`,
       tools: [...readTools, ...writeTools, runTool, decisionTool, messageTool, finishTool('Finish the task', { type: 'object', properties: { summary: S, files_changed: arr(S), tests_added: arr(S) }, required: ['summary'] })],
     });
     this.board.complete(t.id, { ok: Boolean(res), summary: res?.summary || 'Agent ended early; verify and review cover the gap.', tokens: meter.tokens || 0 });
@@ -585,7 +593,40 @@ export class Factory {
     return spec;
   }
 
-  async plan(key, spec) {
+  async architect(key, spec) {
+    const list = (d) => arr(S, d);
+    const schema = { type: 'object', properties: { summary: S, data_model: list('Tables, columns, constraints, indexes, migration'), api: list('One line per endpoint: METHOD /path, auth, body, responses and status codes'), modules: list('Which file or module owns what; shared types'), security: list('Authorization and validation rules'), risks: list('Correctness and performance risks and how to avoid them'), tests: list('What to test where') }, required: ['summary'] };
+    const res = await this.agent({
+      name: `architect-${key}`,
+      system: P.ARCHITECT,
+      user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nRead the code, then call finish with the design.`,
+      tools: [...readTools, decisionTool, finishTool('Return the design', schema)],
+    });
+    const design = res || { summary: 'No design returned; follow the existing architecture.' };
+    this.logger.writeFile(`specs/${key}-architecture.json`, JSON.stringify(design, null, 2));
+    this.postChat(`architect-${key}`, 'all', `Architecture ready: ${oneLine(design.summary || '')}${design.api?.length ? ` API: ${design.api.slice(0, 4).join('; ')}` : ''}`, 'handoff');
+    return design;
+  }
+
+  async designUx(key, spec, design) {
+    const list = (d) => arr(S, d);
+    const schema = { type: 'object', properties: { summary: S, screens: list('One entry per screen or change: where, layout with named components, every state, interactions'), copy: list('Exact labels, buttons, messages'), accessibility: list('Labels, focus, keyboard, announcements') }, required: ['summary', 'screens'] };
+    const res = await this.agent({
+      name: `design-${key}`,
+      system: P.DESIGN,
+      withUi: true,
+      user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nArchitecture:\n${JSON.stringify(design, null, 1)}\n\nRead the existing pages and the design-system docs, then call finish with the UX spec.`,
+      tools: [...readTools, decisionTool, finishTool('Return the UX spec', schema)],
+    });
+    const ux = res || null;
+    if (ux) {
+      this.logger.writeFile(`specs/${key}-ux.json`, JSON.stringify(ux, null, 2));
+      this.postChat(`design-${key}`, 'engineer', `UX spec ready: ${oneLine(ux.summary || '')} (${(ux.screens || []).length} screen(s)). Frontend tasks follow it.`, 'handoff');
+    }
+    return ux;
+  }
+
+  async plan(key, spec, design = null, ux = null) {
     const schema = {
       type: 'object',
       properties: { tasks: arr({ type: 'object', properties: { id: S, title: S, area: { type: 'string', enum: ['backend', 'frontend', 'both'] }, details: S, tests: S }, required: ['title', 'details'] }) },
@@ -594,7 +635,7 @@ export class Factory {
     const res = await this.agent({
       name: `plan-${key}`,
       system: P.PLAN,
-      user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nLook at the code, then call finish with the ordered tasks.`,
+      user: `Spec:\n${JSON.stringify(spec, null, 1)}${design ? `\n\nArchitecture (from the software architect):\n${JSON.stringify(design, null, 1)}` : ''}${ux ? `\n\nUX spec (from the UI/UX designer):\n${JSON.stringify(ux, null, 1)}` : ''}\n\nLook at the code, then call finish with the ordered tasks.`,
       tools: [...readTools, finishTool('Return the plan', schema, (v) => (!Array.isArray(v.tasks) || !v.tasks.length ? 'tasks must be a non-empty array' : null))],
     });
     let tasks = res?.tasks?.slice(0, 12);
@@ -700,7 +741,7 @@ export class Factory {
       llm: this.reviewLlm,
       system: P.REVIEW,
       withUi: true,
-      user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nChecks: ${check.results.map((r) => `${r.name}=${r.skipped ? 'n/a' : r.ok ? 'ok' : 'FAIL'}`).join(' ')}, tests ${JSON.stringify(check.tests)}\nBrowser QA: ${qa ? JSON.stringify(qa.results.map((r) => ({ r: r.requirement, ok: r.passed }))) : 'not run'}\n\nChanged files:\n${stat}\n\nDiff:\n${diff}`,
+      user: `Spec:\n${JSON.stringify(spec, null, 1)}${this.state.jobs[key]?.design ? `\n\nArchitecture:\n${JSON.stringify(this.state.jobs[key].design, null, 1)}` : ''}${this.state.jobs[key]?.ux ? `\n\nUX spec:\n${JSON.stringify(this.state.jobs[key].ux, null, 1)}` : ''}\n\nChecks: ${check.results.map((r) => `${r.name}=${r.skipped ? 'n/a' : r.ok ? 'ok' : 'FAIL'}`).join(' ')}, tests ${JSON.stringify(check.tests)}\nBrowser QA: ${qa ? JSON.stringify(qa.results.map((r) => ({ r: r.requirement, ok: r.passed }))) : 'not run'}\n\nChanged files:\n${stat}\n\nDiff:\n${diff}`,
       tools: [...readTools, runTool, ...(this.server ? [browserTool] : []), finishTool('Give your verdict', schema, (v) => (!['approve', 'changes'].includes(v.verdict) ? 'verdict must be approve or changes' : null))],
       maxSteps: 40,
     });
