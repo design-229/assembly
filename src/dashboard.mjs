@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { listPending, writeAnswer } from './human.mjs';
 import { writeCommand, pendingCommands, STEERING, ROLES_FOR_OPERATOR } from './control.mjs';
@@ -180,6 +180,33 @@ export function discoverProjects(projectsDir, extra = []) {
   return [...homes];
 }
 
+function savedRun(home) {
+  return readJson(path.join(home, 'run.json')) || (() => { const l = readJson(path.join(home, 'live.json')); return l?.argv ? { argv: [...l.argv], cwd: l.cwd } : null; })();
+}
+
+// A new project with no repository yet: a small local git repository (a starter README,
+// package.json and .gitignore) that the factory clones and pushes to, like a real remote.
+export function createStarterRepo(projectsDir, name, problem) {
+  const remote = path.join(projectsDir, '.remotes', `${name}.git`);
+  if (fs.existsSync(remote)) return remote;
+  const seed = fs.mkdtempSync(path.join(projectsDir, '.seed-'));
+  try {
+    const title = String(problem).split('\n').find((l) => l.trim())?.replace(/^#+\s*/, '').slice(0, 120) || name;
+    fs.writeFileSync(path.join(seed, 'README.md'), `# ${name}\n\n${title}\n`);
+    fs.writeFileSync(path.join(seed, 'package.json'), `${JSON.stringify({ name, version: '0.1.0', private: true, type: 'module', scripts: { test: 'node --test' } }, null, 2)}\n`);
+    fs.writeFileSync(path.join(seed, '.gitignore'), 'node_modules/\n.env\n');
+    const git = (...a) => execFileSync('git', a, { cwd: seed, stdio: 'pipe' });
+    git('init', '-q', '-b', 'main');
+    git('add', '-A');
+    git('-c', 'user.name=assembly-bot', '-c', 'user.email=assembly-bot@users.noreply.github.com', 'commit', '-q', '-m', 'Starter');
+    fs.mkdirSync(path.dirname(remote), { recursive: true });
+    execFileSync('git', ['clone', '-q', '--bare', seed, remote], { stdio: 'pipe' });
+  } finally {
+    fs.rmSync(seed, { recursive: true, force: true });
+  }
+  return remote;
+}
+
 function startRun(home, argv, cwd) {
   fs.mkdirSync(home, { recursive: true });
   fs.writeFileSync(path.join(home, 'run.json'), JSON.stringify({ argv, cwd }, null, 2));
@@ -285,10 +312,40 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
       if (url.pathname === '/api/command') {
         const home = findHome(body.project);
         const projEvent = eventMode || Boolean(snapshot(home).live.eventMode);
+        const before = snapshot(home);
+        if (body.type === 'remove_instruction' && !before.running) {
+          // Nothing is running, so edit the saved state directly; the rule disappears at once.
+          if (projEvent) return send(400, { error: 'Event mode: steering is locked.' });
+          const file = path.join(home, 'state.json');
+          const st = readJson(file);
+          const ins = st?.instructions?.find((i) => i.id === String(body.id || ''));
+          if (!ins) return send(404, { error: 'That instruction was not found.' });
+          ins.revoked = new Date().toISOString();
+          (st.operator ||= []).push({ at: ins.revoked, type: 'remove_instruction', summary: `Removed instruction: ${ins.text.slice(0, 80)}`, result: 'applied' });
+          fs.writeFileSync(file, JSON.stringify(st, null, 2));
+          log(`dashboard: removed an instruction for ${before.name}`);
+          return send(200, { ok: true, note: 'Removed.' });
+        }
         const cmd = writeCommand(home, body, { eventMode: projEvent });
         const snap = snapshot(home);
         log(`dashboard: ${cmd.type} for ${snap.name}`);
-        return send(200, { ok: true, cmd, note: snap.running ? 'The factory applies it at its next safe point (within seconds, or after the current agent step).' : 'The factory is not running: this is applied when it starts.' });
+        // Real work (a new job or an engineer task) starts a stopped factory, so it gets done.
+        const work = cmd.type === 'new_job' || (cmd.type === 'add_task' && cmd.role === 'engineer');
+        if (!snap.running && work && body.autostart !== false) {
+          const saved = savedRun(home);
+          if (saved?.argv) {
+            if (!saved.argv.includes('--stay')) saved.argv.push('--stay');
+            const pid = startRun(home, saved.argv, saved.cwd || ROOT);
+            log(`dashboard: started ${snap.name} for new work (pid ${pid})`);
+            return send(200, { ok: true, cmd, started: pid, note: `The factory was stopped, so I started it (process ${pid}). It picks this up in a few seconds; watch the team chat.` });
+          }
+        }
+        const idle = snap.running && !snap.activeAgents.length && !snap.board.some((t) => ['todo', 'in_progress'].includes(t.status)) && !snap.queue.length;
+        const note = !snap.running
+          ? (cmd.type === 'instruction' ? 'Saved as a standing rule. Nothing is running, so no work starts. To get something built, send it with Full team.' : 'The factory is not running: this is applied when it starts.')
+          : cmd.type === 'instruction' && idle ? 'Saved as a standing rule. The team is idle, so no work starts. To get something built, send it with Full team.'
+          : 'The factory applies it at its next safe point (within seconds, or after the current agent step).';
+        return send(200, { ok: true, cmd, note, idle: cmd.type === 'instruction' && (!snap.running || idle) });
       }
       if (url.pathname === '/api/ask') {
         // Quick ask: a read-only question about a run, answered from its live status. Changes nothing.
@@ -329,10 +386,11 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
         if (!projectsDir) return send(400, { error: 'Start the dashboard with --projects DIR to create runs from it.' });
         const home = path.join(projectsDir, name);
         if (snapshot(home).running) return send(409, { error: 'That project is already running.' });
-        const repo = String(body.repo || '').trim();
-        if (!repo) return send(400, { error: 'Repository URL or path is required.' });
         let problem = String(body.problem || '').trim();
-        if (!problem) return send(400, { error: 'Problem statement is required.' });
+        if (!problem) return send(400, { error: 'Describe what to build.' });
+        let repo = String(body.repo || '').trim();
+        if (/github\.com\/(users|orgs)\/[^/]+\/projects\//i.test(repo)) return send(400, { error: 'That is a GitHub Projects board, not a repository. Use the clone URL (…/owner/repo.git), or leave it empty to start a new local project.' });
+        if (!repo) repo = createStarterRepo(projectsDir, name, problem);
         if (problem.includes('\n') || problem.length > 200) {
           fs.mkdirSync(home, { recursive: true });
           fs.writeFileSync(path.join(home, 'problem.md'), problem);
@@ -358,7 +416,7 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
       }
       if (url.pathname === '/api/stop' || url.pathname === '/api/restart') {
         const home = findHome(body.project);
-        const saved = readJson(path.join(home, 'run.json')) || (() => { const l = readJson(path.join(home, 'live.json')); return l?.argv ? { argv: l.argv, cwd: l.cwd } : null; })();
+        const saved = savedRun(home);
         const stopped = await stopRun(home);
         if (url.pathname === '/api/stop') { if (stopped) log(`dashboard: stopped ${path.basename(home)}`); return send(200, { ok: true, stopped }); }
         if (!saved?.argv) return send(400, { error: 'No saved command for this project, so it cannot be restarted from here.' });

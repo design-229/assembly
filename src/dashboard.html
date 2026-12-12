@@ -70,6 +70,7 @@
   .b-waiting_on_human, .b-paused, .b-event { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
   .b-stopped, .b-queued { color: var(--muted); }
   .page { padding: 14px 18px 60px; }
+  .grid2m { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
   .grid3 { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2.2fr) minmax(235px, 1fr); gap: 14px; align-items: start; }
   .col { display: grid; gap: 14px; min-width: 0; }
   .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
@@ -150,6 +151,11 @@
   .modes button.m.on { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); }
   .selrow { display: flex; gap: 6px; } .selrow select { flex: 1; min-width: 0; border-radius: 99px; padding: 5px 10px; font-size: 12.5px; }
   .cmd-hint { color: var(--muted); font-size: 11.5px; line-height: 1.35; margin: 0 2px; }
+  .rules { display: flex; flex-wrap: wrap; gap: 5px; } .rules:empty { display: none; }
+  .rule { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 11.5px; border: 1px solid var(--line2); border-radius: 99px; padding: 2px 4px 2px 9px; background: var(--panel2); }
+  .rule span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+  .rule button { border: 0; background: none; padding: 0 5px; font-size: 13px; color: var(--muted); cursor: pointer; } .rule button:hover { color: var(--red); }
+  .reply .acts { margin-top: 6px; display: flex; gap: 6px; }
   .cmd-row { display: flex; gap: 8px; align-items: flex-end; }
   .cmd-row textarea { min-height: 42px; height: 58px; max-height: 200px; resize: vertical; font-size: 13px; }
   .reply { font-size: 12.5px; white-space: pre-wrap; border-left: 2px solid var(--gold); padding: 6px 10px; background: var(--panel2); border-radius: 0 8px 8px 0; display: none; max-height: 220px; overflow: auto; position: relative; }
@@ -216,6 +222,7 @@
   .empty { color: var(--muted); padding: 50px; text-align: center; }
   details summary { cursor: pointer; color: var(--muted); }
   [hidden] { display: none !important; }
+  @media (max-width: 1250px) { .grid2m { grid-template-columns: 1fr; } }
   @media (max-width: 1500px) { .grid3 { grid-template-columns: 1fr 1fr; } .grid3 > .col:nth-child(2) { grid-column: 1 / -1; order: -1; } }
   @media (max-width: 800px) { .grid3, .grid2, .files { grid-template-columns: 1fr; } .kanban { grid-template-columns: 1fr 1fr; } .search { width: 100%; } }
 </style>
@@ -244,30 +251,18 @@
   <div id="banners"></div>
 
   <section data-tab="floor">
-    <div class="grid3">
+    <div class="grid2m">
+      <div class="panel" id="floorPanel">
+        <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="hint">Click a station to instruct that agent</span><button class="small ghost" id="fsBtn" title="Show the factory floor full screen (Esc to leave)">⛶ Full screen</button></div>
+        <div id="floor"></div>
+      </div>
       <div class="col">
-        <div class="panel"><div class="ph"><h2>Work queue</h2><span class="meta" id="wqMeta"></span></div><div class="pb" id="workQueue"></div></div>
-        <div class="panel"><div class="ph"><h2>Throughput</h2><span class="meta">tokens per model call</span></div><div class="pb" id="throughput"></div></div>
         <div class="panel"><div class="ph"><h2>Run</h2><span class="meta" id="runMeta"></span></div><div class="pb" id="runCtl"></div></div>
-      </div>
-      <div class="col">
-        <div class="panel" id="floorPanel">
-          <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="hint">Click a station to instruct that agent</span><button class="small ghost" id="fsBtn" title="Show the factory floor full screen (Esc to leave)">⛶ Full screen</button></div>
-          <div id="floor"></div>
-        </div>
-        <div class="panel"><div class="ph"><h2>Event timeline</h2><span class="meta mono" id="clock"></span></div><div class="pb" id="timeline"></div></div>
-      </div>
-      <div class="col">
-        <div class="panel"><div class="ph"><h2>Fleet status</h2><span class="meta" id="fleetMeta"></span></div><div class="pb fleet" id="fleet"></div></div>
-        <div class="panel"><div class="ph"><h2>Model engine</h2><span class="meta" id="engineMeta"></span></div><div class="pb" id="engine"></div></div>
+        <div class="panel"><div class="ph"><h2>Work queue</h2><span class="meta" id="wqMeta"></span></div><div class="pb" id="workQueue"></div></div>
         <div class="panel"><div class="ph"><h2>Agents</h2><span class="meta">click to instruct</span></div><div class="pb" id="agents" style="padding-top:6px"></div></div>
       </div>
     </div>
     <div class="panel" style="margin-top:14px"><div class="ph"><h2>Task board</h2><span class="meta" id="boardMeta"></span></div><div class="pb" id="board"></div></div>
-    <div class="grid2">
-      <div class="panel"><div class="ph"><h2>Jobs</h2><span class="meta" id="jobsMeta"></span></div><div class="pb" id="jobs"></div></div>
-      <div class="panel"><div class="ph"><h2>Your actions</h2><span class="meta">each one counts as a human intervention</span></div><div class="pb" id="operator"></div></div>
-    </div>
     <div class="panel" style="margin-top:14px" id="shotsPanel" hidden><div class="ph"><h2>Browser screenshots</h2><span class="meta">taken by the QA agent</span></div><div class="pb" id="shots"></div></div>
   </section>
 
@@ -279,6 +274,10 @@
     <div class="grid2">
       <div class="panel"><div class="ph"><h2>Decisions</h2></div><div class="pb"><pre class="log mono" id="decisions"></pre></div></div>
       <div class="panel"><div class="ph"><h2>Stuck points</h2></div><div class="pb" id="stuck"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="ph"><h2>Jobs</h2><span class="meta" id="jobsMeta"></span></div><div class="pb" id="jobs"></div></div>
+      <div class="panel"><div class="ph"><h2>Your actions</h2><span class="meta">each one counts as a human intervention</span></div><div class="pb" id="operator"></div></div>
     </div>
   </section>
 
@@ -303,6 +302,7 @@
     </div>
     <div class="selrow"><select id="cmdRole" title="Agent"></select><select id="cmdArea" title="Area"><option value="both">Backend + frontend</option><option value="backend">Backend</option><option value="frontend">Frontend</option></select></div>
     <div class="cmd-hint" id="cmdHint"></div>
+    <div class="rules" id="rules"></div>
     <div class="cmd-row"><textarea id="cmdText" rows="2"></textarea><button class="gold" id="cmdSend" title="Send (Enter) · new line (Shift+Enter)">Send</button></div>
   </div>
 </aside>
@@ -310,10 +310,10 @@
 
 <dialog id="runDlg">
   <h3>Start a new factory run</h3>
-  <div class="muted">The factory clones the repository, builds the feature, tests it and pushes to main.</div>
+  <div class="muted">The factory builds what you describe, tests it and pushes to main. With no repository it starts a new local project for you.</div>
   <label>Project name (lowercase, dashes)</label><input id="runName" placeholder="tags-feature">
-  <label>Repository: a git URL ending in .git, or a local path (not a GitHub Projects board link)</label><input id="runRepo" placeholder="https://github.com/org/repo.git">
-  <label>Problem statement (text, a file path, issue:N, or repo:path/in/repo)</label><textarea id="runProblem" style="min-height:90px" placeholder="Describe the feature…"></textarea>
+  <label>Repository (optional): a git URL ending in .git or a local path. Leave empty to start a new project.</label><input id="runRepo" placeholder="empty = new local project · or https://github.com/owner/repo.git">
+  <label>What to build (text, a file path, issue:N, or repo:path/in/repo)</label><textarea id="runProblem" style="min-height:90px" placeholder="Describe the feature…"></textarea>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="runStay" checked style="width:auto"> Keep running after done, to take new work from this dashboard and new GitHub issues</label>
   <div class="msg" id="runMsg"></div>
   <div class="acts-right"><button id="runCancel">Cancel</button><button class="gold" id="runGo">Start run</button></div>
@@ -415,11 +415,11 @@ function render() {
   paint('modelChip', [m, MODEL?.host, MODEL?.online, MODEL?.local, workers], () => m ? [h('span', { class: 'dot ' + (MODEL?.online ? 'green' : MODEL ? 'red' : '') }), h('span', { title: MODEL?.host ? `${MODEL.local ? 'local' : 'hosted'} · ${MODEL.host}` : '' }, m), workers ? h('span', { class: 'muted' }, ` · workers ${workers}`) : null] : ['no model set']);
   paint('eventBadge', DATA.config.eventMode, () => DATA.config.eventMode ? h('span', { class: 'badge b-event', title: 'After the reveal: watch, restart and answer questions only' }, '🔒 EVENT MODE') : null);
   $('stopAllBtn').disabled = !running.length;
-  $('clock').textContent = timeS(new Date());
   const p = cur();
   if (!p) { paint('banners', 'none', () => h('div', { class: 'empty' }, 'No factory runs yet. Click “+ New run”, or start one with: assembly run … --work-dir <dir>')); return; }
   renderBanners(p);
   renderChat(p);
+  renderRules(p);
   updateCmdBar(p);
   if (VIEW === 'floor') renderFloorTab(p);
   if (VIEW === 'console') renderConsole(p);
@@ -451,11 +451,11 @@ function renderBanners(p) {
 function renderFloorTab(p) {
   const st = statusOf(p);
   $('floorStage').textContent = `${STAGE_LABEL[p.live.stage] || 'Not started'} (${(STATUS_TEXT[st] || st).toLowerCase()})`;
-  renderQueue(p); renderThroughput(p); renderRun(p); renderFloor(p); renderTimeline(p); renderFleet(p); renderEngine(p); renderAgents(p); renderBoard(p); renderJobs(p); renderOperator(p); renderShots(p);
+  renderQueue(p); renderRun(p); renderFloor(p); renderAgents(p); renderBoard(p); renderShots(p);
 }
 
 function renderQueue(p) {
-  const jobs = p.jobs, run = jobs.filter((j) => j.status === 'running').length, done = jobs.filter((j) => j.status === 'done').length, queued = p.queue.length + p.followUps.length;
+  const jobs = p.jobs, run = jobs.filter((j) => j.status === 'running').length, done = jobs.filter((j) => j.status === 'done').length, queued = p.queue.filter((q) => !jobs.some((j) => j.key === q.key)).length + p.followUps.length;
   const total = Math.max(1, run + done + queued);
   $('wqMeta').textContent = `${jobs.length + p.queue.length} job${jobs.length + p.queue.length === 1 ? '' : 's'}`;
   const who = p.activeAgents[0] ? (SHORT[p.activeAgents[0].role] || p.activeAgents[0].role) : (STAGE_LABEL[p.live.stage] || '');
@@ -471,25 +471,9 @@ function renderQueue(p) {
           h('div', { class: 't', title: j.summary || '' }, j.label || j.key),
           h('div', { class: 'jbar' }, h('i', { style: `width:${j.status === 'done' ? 100 : tasks.length ? Math.max(4, 100 * tdone / tasks.length) : 4}%;background:${j.status === 'done' ? 'var(--green)' : 'var(--gold)'}` })));
       }),
-      p.queue.map((q) => h('div', { class: 'job' }, h('div', { class: 'r1 mono' }, h('span', { class: 'id', style: 'color:var(--violet)' }, q.key.toUpperCase()), h('span', { class: 'muted', style: 'font-size:12px' }, 'queued')), h('div', { class: 't' }, q.label))),
+      p.queue.filter((q) => !jobs.some((j) => j.key === q.key)).map((q) => h('div', { class: 'job' }, h('div', { class: 'r1 mono' }, h('span', { class: 'id', style: 'color:var(--violet)' }, q.key.toUpperCase()), h('span', { class: 'muted', style: 'font-size:12px' }, 'queued')), h('div', { class: 't' }, q.label))),
       !jobs.length && !p.queue.length ? h('div', { class: 'muted', style: 'margin-top:8px' }, 'No jobs yet.') : null),
   ]);
-}
-
-function renderThroughput(p) {
-  const s = p.tokens || [];
-  const bm = p.usage?.by_model || [];
-  const tin = bm.reduce((a, m) => a + (m.input_tokens || 0), 0);
-  const tout = bm.reduce((a, m) => a + (m.output_tokens || 0), 0);
-  paint('throughput', [s.length && s.at(-1).t, tin, tout], () => {
-    const max = Math.max(1, ...s.map((x) => x.out));
-    return [
-      h('div', { class: 'big' }, fmt(tin + tout), h('small', {}, 'tokens total')),
-      h('div', { class: 'muted mono', style: 'font-size:12px;margin-top:6px' }, `in ${fmt(tin)} · out ${fmt(tout)} · ${p.usage?.llm_calls || 0} calls`),
-      s.length ? h('div', { class: 'spark', title: 'Output tokens per model call (newest on the right)' }, s.map((x) => h('i', { style: `height:${Math.max(3, 100 * x.out / max)}%`, title: `${x.agent}: ${x.out} out / ${fmt(x.in)} in` }))) : null,
-      h('div', { class: 'muted', style: 'font-size:12px;margin-top:6px' }, s.length ? `output tokens per call · last ${s.length}` : 'No model calls yet.'),
-    ];
-  });
 }
 
 function renderRun(p) {
@@ -501,11 +485,12 @@ function renderRun(p) {
   const badRepo = !p.running && /clone failed|not found|No repository/i.test(p.live.now || '');
   const note = RUNMSG.get(p.id);
   $('runMeta').textContent = p.live.updatedAt && p.running ? `updated ${ago(p.live.updatedAt)} ago` : '';
-  paint('runCtl', [p.id, st, p.running, p.live.paused, p.live.now, tests, p.interventions, p.restarts, lk, p.deletable, note, endAt || Math.floor(Date.now() / 1000)], () => [
+  paint('runCtl', [p.id, p.usage?.llm_calls, st, p.running, p.live.paused, p.live.now, tests, p.interventions, p.restarts, lk, p.deletable, note, endAt || Math.floor(Date.now() / 1000)], () => [
     h('div', { class: 'row', style: 'margin-bottom:10px' }, badge(st), h('span', { class: 'muted', style: 'font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: p.live.now || '' }, p.running ? (p.live.now || '…') : (p.doneAt ? 'Finished' : 'Not running'))),
     h('div', { class: 'kv' }, h('span', { class: 'muted' }, 'Tests'), h('b', {}, tests ? `${tests.passed}/${tests.passed + tests.failed} passing` : '–'),
       h('span', { class: 'muted' }, 'Human interventions'), h('b', {}, `${p.interventions} · ${p.restarts} restart(s)`),
       h('span', { class: 'muted' }, 'Elapsed'), h('b', {}, elapsed(p.startedAt, endAt)),
+      h('span', { class: 'muted' }, 'Model tokens'), h('b', {}, `${fmt((p.usage?.by_model || []).reduce((a, m) => a + (m.input_tokens || 0) + (m.output_tokens || 0), 0))} · ${p.usage?.llm_calls || 0} calls`),
       h('span', { class: 'muted' }, 'Repository'), h('b', { class: 'mono', style: 'font-size:11.5px;overflow:hidden;text-overflow:ellipsis;max-width:150px;white-space:nowrap', title: p.live.repo || '' }, (p.live.repo || '–').split('/').slice(-2).join('/'))),
     h('div', { class: 'row', style: 'margin-top:12px' },
       p.running && !p.live.paused ? h('button', { class: 'small', disabled: lk, title: lk ? 'Locked in event mode' : 'Agents stop at the next safe point', onclick: () => cmd(p, { type: 'pause' }) }, '⏸ Pause') : null,
@@ -630,47 +615,6 @@ function renderChat(p) {
   if (atBottom) box.scrollTop = box.scrollHeight;
 }
 
-function renderTimeline(p) {
-  const evs = p.events.filter((e) => ['agent_start', 'operator', 'stuck', 'decision'].includes(e.kind) || (e.kind === 'agent_finish' && /^(triage|plan|docs|review)/.test(e.agent || '')));
-  const items = evs.slice(-7).map((e) => ({
-    t: e.t,
-    lab: e.kind === 'agent_start' ? `${e.agent} started` : e.kind === 'agent_finish' ? `${e.agent} done` : e.kind === 'operator' ? `you: ${e.text}` : e.kind === 'stuck' ? `stuck: ${e.text}` : `decided: ${e.text}`,
-    col: e.kind === 'operator' ? 'var(--violet)' : e.kind === 'stuck' ? 'var(--red)' : e.kind === 'decision' ? 'var(--amber)' : e.kind === 'agent_finish' ? 'var(--green)' : 'var(--gold)',
-  }));
-  if (p.doneAt && (!p.running || p.live.status === 'done')) items.push({ t: p.doneAt, lab: 'run done', col: 'var(--green)' });
-  const show = items.slice(-7);
-  paint('timeline', show, () => show.length ? h('div', { class: 'tl' }, show.map((x) => h('div', { class: 'ev', title: `${timeS(x.t)} ${x.lab}` }, h('div', { class: 'x' }, x.lab), h('div', { class: 'd', style: `background:${x.col}` }), h('div', { class: 'tm' }, time(x.t))))) : h('div', { class: 'muted' }, 'Nothing yet.'));
-}
-
-function renderFleet(p) {
-  const roles = p.team.filter((r) => r.key !== 'lead');
-  const working = p.activeAgents.length, busyRoles = new Set(p.activeAgents.map((a) => a.role)).size;
-  const waiting = p.questions.length, queued = p.board.filter((t) => t.status === 'todo').length + p.queue.length;
-  const online = p.running ? roles.length + Math.max(0, working - busyRoles) : 0, idle = Math.max(0, online - working);
-  $('fleetMeta').textContent = p.running ? (p.live.paused ? 'paused' : 'running') : 'stopped';
-  paint('fleet', [working, waiting, queued, idle, online], () => [
-    h('div', { class: 'big', style: 'margin-bottom:4px' }, String(online), h('small', {}, 'agents online')),
-    h('div', { class: 'seg' }, h('i', { style: `width:${online ? 100 * working / online : 0}%;background:var(--green)` }), h('i', { style: `width:${online ? Math.min(100, 100 * waiting / online) : 0}%;background:var(--amber)` })),
-    ...[['green', 'Working', working], ['amber', 'Waiting for you', waiting], ['violet', 'Queued tasks', queued], ['', 'Idle', idle]].map(([c, l, n]) => h('div', { class: 'row' }, h('span', { class: 'dot ' + c }), l, h('b', {}, String(n)))),
-  ]);
-}
-
-function renderEngine(p) {
-  const s = p.tokens || [];
-  paint('engineMeta', [MODEL?.online, MODEL?.latencyMs, MODEL?.detail], () => MODEL ? h('span', { class: 'row', style: 'gap:6px' }, h('span', { class: 'dot ' + (MODEL.online ? 'green' : 'red') }), MODEL.configured === false ? 'not configured' : MODEL.online ? `online · ${MODEL.latencyMs} ms` : (MODEL.detail || 'offline')) : null);
-  const model = MODEL?.model || DATA.config.model, review = MODEL?.reviewModel || DATA.config.reviewModel;
-  paint('engine', [model, review, MODEL?.host, MODEL?.local, s.length && s.at(-1).t], () => {
-    const max = Math.max(1, ...s.map((x) => x.in));
-    return [
-      h('div', { style: 'font-size:24px;font-weight:300;letter-spacing:-.01em;word-break:break-all' }, model || 'not set'),
-      h('div', { class: 'muted mono', style: 'font-size:12px;margin-top:2px' }, MODEL?.host ? `${MODEL.local ? 'local' : 'hosted'} · ${MODEL.host}` : ''),
-      s.length ? h('div', { class: 'spark', style: 'height:56px', title: 'Prompt tokens per call' }, s.map((x) => h('i', { class: 'in', style: `height:${Math.max(3, 100 * x.in / max)}%`, title: `${x.agent}: ${x.in} prompt tokens` }))) : null,
-      h('div', { class: 'muted', style: 'font-size:12px;margin:6px 0 10px' }, s.length ? `prompt size per call · last ${s.length}` : 'No calls yet.'),
-      h('div', { class: 'row' }, h('span', { class: 'chip mono', style: 'font-size:12px;border-color:var(--gold);color:var(--gold)' }, `builder · ${model || '–'}`), review && review !== model ? h('span', { class: 'chip mono', style: 'font-size:12px' }, `architect review · ${review}`) : null),
-    ];
-  });
-}
-
 function renderAgents(p) {
   const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
   paint('agents', [p.team.map((r) => [r.runs, r.tokens]), p.activeAgents, sel], () => p.team.filter((r) => r.key !== 'lead').map((r) => {
@@ -730,6 +674,7 @@ function renderShots(p) {
 
 // ---------- console tab
 function renderConsole(p) {
+  renderJobs(p); renderOperator(p);
   const feedEl = $('feed'), keep = feedEl.scrollTop;
   paint('feed', [p.id, p.events.length, p.events.at(-1)?.t], () => p.events.length ? p.events.slice().reverse().map((e) => h('div', { class: 'fe ' + e.kind },
     h('span', { class: 'faint mono' }, timeS(e.t)), h('span', { class: 'a mono', title: e.agent }, e.agent || e.kind),
@@ -801,6 +746,12 @@ function updateCmdBar(p) {
 }
 // Shows **bold** and `code` from model answers, built as text nodes (never as HTML).
 function richText(text) { return String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part) => part.startsWith('**') && part.endsWith('**') && part.length > 4 ? h('b', {}, part.slice(2, -2)) : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? h('code', { class: 'mono', style: 'font-size:12px' }, part.slice(1, -1)) : part); }
+function renderRules(p) {
+  const list = (p.instructions || []).filter((i) => !i.revoked);
+  paint('rules', [p.id, list.map((i) => i.id), locked(p)], () => list.length ? [h('span', { class: 'muted', style: 'font-size:11.5px;align-self:center' }, `Standing rules (${list.length}):`), ...list.map((i) => h('span', { class: 'rule', title: `${TITLE[i.role] || i.role}: ${i.text}` },
+    h('span', {}, `${i.role === 'all' ? '' : (TITLE[i.role] || i.role) + ': '}${i.text}`),
+    locked(p) ? null : h('button', { title: 'Remove this rule', onclick: async () => { try { await api('/api/command', { project: p.id, type: 'remove_instruction', id: i.id }); } catch (e) { reply(e.message, true); } } }, '×')))] : []);
+}
 function reply(text, err = false) { const r = $('cmdReply'); r.style.display = 'block'; r.className = 'reply' + (err ? ' err' : ''); r.replaceChildren(...richText(text)); }
 $('cmdSend').onclick = async () => {
   const p = cur(); if (!p) return;
@@ -809,7 +760,13 @@ $('cmdSend').onclick = async () => {
   $('cmdSend').disabled = true;
   try {
     if (MODE === 'ask') { reply('Thinking… (the shared model can take a little while)'); const r = await api('/api/ask', { project: p.id, question: text }); reply(r.answer); }
-    else if (MODE === 'agent') { const r = await api('/api/command', { project: p.id, type: 'instruction', role: ROLE, text }); reply(`✓ Sent to ${TITLE[ROLE] || ROLE}. ${r.note || ''}`); }
+    else if (MODE === 'agent') {
+      const r = await api('/api/command', { project: p.id, type: 'instruction', role: ROLE, text });
+      reply(`✓ Sent to ${TITLE[ROLE] || ROLE}. ${r.note || ''}`);
+      if (r.idle) $('cmdReply').append(h('div', { class: 'acts' }, h('button', { class: 'small gold', onclick: async () => {
+        try { await api('/api/command', { project: p.id, type: 'remove_instruction', id: r.cmd.id }).catch(() => {}); const j = await api('/api/command', { project: p.id, type: 'new_job', title: first, text: rest.join('\n').trim() || first }); reply(`✓ Sent as a new job for the whole team. ${j.note || ''}`); } catch (e) { reply(e.message, true); }
+      } }, '◈ Build it with the full team instead')));
+    }
     else if (MODE === 'task') { const r = await api('/api/command', { project: p.id, type: 'add_task', role: ROLE, area: $('cmdArea').value, title: first, details: rest.join('\n').trim() }); reply(`✓ Task sent. ${r.note || ''}`); }
     else { const r = await api('/api/command', { project: p.id, type: 'new_job', title: first, text: rest.join('\n').trim() || first }); reply(`✓ Job queued for the whole team. ${r.note || ''}`); }
     $('cmdText').value = '';

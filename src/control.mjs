@@ -8,7 +8,7 @@ import path from 'node:path';
 export const ROLES_FOR_OPERATOR = ['all', 'analyst', 'architect', 'designer', 'tech-lead', 'engineer', 'qa', 'release'];
 // Commands that steer the work. Event mode refuses them: after the reveal the rules allow
 // only watching, restarting and answering the factory's questions.
-export const STEERING = new Set(['instruction', 'add_task', 'update_task', 'new_job', 'pause', 'resume']);
+export const STEERING = new Set(['instruction', 'remove_instruction', 'add_task', 'update_task', 'new_job', 'pause', 'resume']);
 
 export function inboxDir(home) {
   return path.join(home, 'inbox');
@@ -25,6 +25,10 @@ export function validateCommand(input) {
       c.text = clean(input.text, 4000);
       c.role = ROLES_FOR_OPERATOR.includes(input.role) ? input.role : 'all';
       if (!c.text) return { error: 'The instruction is empty.' };
+      break;
+    case 'remove_instruction':
+      c.id = clean(input.id, 120);
+      if (!c.id) return { error: 'Which instruction?' };
       break;
     case 'add_task':
       c.title = clean(input.title, 200);
@@ -65,7 +69,9 @@ export function writeCommand(home, input, { eventMode = false } = {}) {
   const dir = inboxDir(home);
   fs.mkdirSync(dir, { recursive: true });
   const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  // The command's own id is `id`; the task or instruction it acts on keeps its id as `target`.
   const cmd = { ...v.cmd, id, at: new Date().toISOString() };
+  if (v.cmd.id) cmd.target = v.cmd.id;
   const tmp = path.join(dir, `.${id}.tmp`);
   fs.writeFileSync(tmp, JSON.stringify(cmd, null, 2));
   fs.renameSync(tmp, path.join(dir, `${id}.json`)); // atomic: the factory never reads half a file
@@ -110,8 +116,9 @@ export function instructionsBlock(instructions, role) {
 export function summarize(cmd) {
   switch (cmd.type) {
     case 'instruction': return `Instruction for ${cmd.role}: ${cmd.text}`;
+    case 'remove_instruction': return `Removed instruction ${cmd.target || cmd.id}`;
     case 'add_task': return `New ${cmd.role} task: ${cmd.title}`;
-    case 'update_task': return `Task ${cmd.id}: ${cmd.action || 'edited'}${cmd.title ? ` (title: ${cmd.title})` : ''}`;
+    case 'update_task': return `Task ${cmd.target || cmd.id}: ${cmd.action || 'edited'}${cmd.title ? ` (title: ${cmd.title})` : ''}`;
     case 'new_job': return `New job: ${cmd.title}`;
     case 'pause': return 'Paused the factory';
     case 'resume': return 'Resumed the factory';

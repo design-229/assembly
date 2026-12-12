@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { validateCommand, writeCommand, drainInbox, instructionsBlock } from '../src/control.mjs';
-import { serveDashboard, snapshot } from '../src/dashboard.mjs';
+import { serveDashboard, snapshot, createStarterRepo } from '../src/dashboard.mjs';
+import { execFileSync } from 'node:child_process';
 import { TaskBoard } from '../src/team.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'dash-'));
@@ -220,4 +221,50 @@ test('dashboard page: its script parses', () => {
   const scripts = html.split('<script>').slice(1).map((x) => x.split('</script>')[0]);
   assert.ok(scripts.length >= 2);
   for (const js of scripts) assert.doesNotThrow(() => new Function(js));
+});
+
+test('new project with no repository gets a local starter repo the factory can clone', () => {
+  const projects = tmp();
+  const remote = createStarterRepo(projects, 'cake-shop', '# Landing page for a cake shop\n\nDetails…');
+  assert.ok(remote.endsWith(path.join('.remotes', 'cake-shop.git')));
+  const work = path.join(tmp(), 'clone');
+  execFileSync('git', ['clone', '-q', remote, work]);
+  assert.match(fs.readFileSync(path.join(work, 'README.md'), 'utf8'), /Landing page for a cake shop/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(work, 'package.json'), 'utf8')).scripts.test, 'node --test');
+  assert.equal(createStarterRepo(projects, 'cake-shop', 'again'), remote);
+});
+
+test('dashboard: new work starts a stopped factory; an instruction to an idle one says nothing runs; rules can be removed', async () => {
+  const projects = tmp();
+  const home = path.join(projects, 'shop');
+  fs.mkdirSync(home);
+  fs.writeFileSync(path.join(home, 'state.json'), JSON.stringify({ instructions: [{ id: 'i1', role: 'all', text: 'old rule', at: '2026-01-01T00:00:00Z' }] }));
+  fs.writeFileSync(path.join(home, 'run.json'), JSON.stringify({ argv: ['help'], cwd: home }));
+  const dash = await serveDashboard({ port: 0, projectsDir: projects, log: () => {} });
+  const port = dash.server.address().port;
+  const H = { 'x-assembly-key': dash.key };
+  try {
+    const ins = JSON.parse((await req(port, '/api/command', { method: 'POST', headers: H, body: { project: home, type: 'instruction', role: 'all', text: 'make a page' } })).body);
+    assert.equal(ins.idle, true);
+    assert.match(ins.note, /Full team/);
+    assert.equal(ins.started, undefined);
+    const rm = await req(port, '/api/command', { method: 'POST', headers: H, body: { project: home, type: 'remove_instruction', id: 'i1' } });
+    assert.equal(rm.status, 200);
+    const st = JSON.parse(fs.readFileSync(path.join(home, 'state.json'), 'utf8'));
+    assert.ok(st.instructions.find((i) => i.id === 'i1').revoked);
+    const job = JSON.parse((await req(port, '/api/command', { method: 'POST', headers: H, body: { project: home, type: 'new_job', title: 'Cake shop page', text: 'A landing page' } })).body);
+    assert.ok(job.started > 0);
+    assert.match(job.note, /started it/);
+    assert.ok(JSON.parse(fs.readFileSync(path.join(home, 'run.json'), 'utf8')).argv.includes('--stay'));
+  } finally {
+    await dash.close();
+  }
+});
+
+test('control: a command that acts on a task or instruction keeps that id as its target', () => {
+  const home = tmp();
+  const c = writeCommand(home, { type: 'remove_instruction', id: 'rule-7' });
+  assert.equal(c.target, 'rule-7');
+  assert.notEqual(c.id, 'rule-7');
+  assert.equal(writeCommand(home, { type: 'update_task', id: 'main/T2', action: 'retry' }).target, 'main/T2');
 });

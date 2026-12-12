@@ -63,6 +63,13 @@ You can steer from the same page:
 
 The factory applies commands at safe points (before each agent and between tasks). Every action is logged, counted as a human intervention, and listed in FACTORY.md.
 
+## Adding a project or an instruction
+
+- **New run** with no repository starts a new local project: a small git repository (README, `package.json`, `.gitignore`) under `projects/.remotes/`, which the factory clones and pushes to. Give a `.git` URL or a local path to work on an existing repository instead. A GitHub Projects board link is refused, because it is not a repository.
+- **◈ Full team** and **＋ Task** (engineer) are real work. If that project's factory is stopped, the dashboard starts it again (with `--stay`) so the work gets done.
+- **◆ One agent** saves a standing rule that agents follow while they work; it does not start work. If nobody is working, the reply says so and offers **Build it with the full team instead**.
+- Standing rules show as chips above the message box. **×** removes one.
+
 ## Engineers in parallel, and a team chat
 
 Engineers build at the same time (`--workers N` or `ASSEMBLY_WORKERS`, default 2, at most 4; `1` builds one task after another). Two tasks run side by side only when they are in different areas, one backend and one frontend. A task that touches both runs alone, and tasks keep their order within an area. Each agent counts its own tokens, so parallel agents never use up each other's budget.

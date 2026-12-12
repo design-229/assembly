@@ -103,6 +103,11 @@ export class Factory {
         case 'instruction':
           this.state.instructions.push({ id: cmd.id, at: cmd.at, role: cmd.role, text: cmd.text });
           break;
+        case 'remove_instruction': {
+          const ins = this.state.instructions.find((i) => i.id === (cmd.target || cmd.id));
+          if (ins) ins.revoked = cmd.at; else result = 'not found';
+          break;
+        }
         case 'add_task': {
           if (cmd.role !== 'engineer') {
             // Tasks for the designer, architect, QA or release engineer become standing instructions for that role.
@@ -117,7 +122,7 @@ export class Factory {
           break;
         }
         case 'update_task': {
-          const t = this.board.update(cmd.id, cmd);
+          const t = this.board.update(cmd.target || cmd.id, { ...cmd, id: cmd.target || cmd.id });
           if (cmd.action === 'retry' && this.implementing !== t.job) this.queueFollowUp(t.job);
           break;
         }
