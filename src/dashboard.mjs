@@ -14,6 +14,47 @@ import { writeCommand, pendingCommands, STEERING, ROLES_FOR_OPERATOR } from './c
 import { DEFAULT_BUDGETS, roleOf, rolesFor } from './team.mjs';
 import { loadOrg, orgSummary, rolePrompt } from './org.mjs';
 import { LLM, isDegenerate } from './llm.mjs';
+import { detectCommands, guessWebUrl } from './repo.mjs';
+import { startBackground } from './shell.mjs';
+
+// Demos: the finished app, started on this machine from a project's repository when a person asks.
+const demos = new Map(); // project home -> { url, stop }
+async function firstUp(urls, timeoutMs) {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    for (const u of urls) {
+      try { const r = await fetch(u, { signal: AbortSignal.timeout(2500) }); if (r.status < 500) return u; } catch {}
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return null;
+}
+async function startDemo(home) {
+  const repoDir = path.join(home, 'repo');
+  if (!fs.existsSync(path.join(repoDir, 'package.json'))) throw new Error('There is no app to run yet: the repository has no package.json.');
+  const cmds = detectCommands(repoDir);
+  if (!cmds.dev) throw new Error('This project has no dev command to start. Open the repository instead.');
+  const guess = guessWebUrl(repoDir);
+  const urls = [...new Set([guess, 'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000'].filter(Boolean))];
+  const live = await firstUp(urls, 1500);
+  if (live) return { url: live, already: true };
+  const have = demos.get(home);
+  if (have) return { url: have.url, already: true };
+  const needInstall = !fs.existsSync(path.join(repoDir, 'node_modules')) && cmds.install;
+  const logFile = path.join(home, 'demo.log');
+  try { fs.writeFileSync(logFile, ''); } catch {}
+  const proc = startBackground(needInstall ? `${cmds.install} && ${cmds.dev}` : cmds.dev, { cwd: repoDir, logFile });
+  const url = await firstUp(urls, 180000);
+  if (!url) {
+    proc.stop();
+    let tail = '';
+    try { tail = fs.readFileSync(logFile, 'utf8').slice(-600); } catch {}
+    throw new Error(`The app did not come up within 3 minutes.${tail ? ' Last output: ' + tail.replace(/\s+/g, ' ').trim() : ''}`);
+  }
+  demos.set(home, { url, stop: () => proc.stop() });
+  return { url };
+}
+process.on('exit', () => { for (const d of demos.values()) try { d.stop(); } catch {} });
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -159,6 +200,8 @@ export function snapshot(home) {
     operator: (state.operator || []).slice(-30),
     chat: (state.chat || []).slice(-80),
     paidUsd: state.paid_usd || 0,
+    demo: demos.has(home) ? { url: demos.get(home).url } : null,
+    canDemo: fs.existsSync(path.join(home, 'repo', 'package.json')) && Object.values(state.jobs || {}).some((j) => j.status === 'done'),
     queue: state.queue || [], followUps: state.followUps || [],
     questions: listPending(home),
     inbox: pendingCommands(home),
@@ -429,6 +472,16 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
         writeAnswer(home, String(body.id || ''), text);
         log(`dashboard: answered ${body.id}`);
         return send(200, { ok: true });
+      }
+      if (url.pathname === '/api/demo') {
+        const home = findHome(body.project);
+        if (!home) return send(400, { error: 'Unknown project.' });
+        try {
+          if (body.action === 'stop') { demos.get(home)?.stop(); demos.delete(home); return send(200, { ok: true }); }
+          return send(200, { ok: true, ...(await startDemo(home)) });
+        } catch (err) {
+          return send(500, { error: err.message });
+        }
       }
       if (url.pathname === '/api/start') {
         const name = String(body.name || '').trim().toLowerCase();

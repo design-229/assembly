@@ -569,7 +569,7 @@ function renderRun(p) {
   const badRepo = !p.running && /clone failed|not found|No repository/i.test(p.live.now || '');
   const note = RUNMSG.get(p.id);
   $('runMeta').textContent = p.live.updatedAt && p.running ? `updated ${ago(p.live.updatedAt)} ago` : '';
-  paint('runCtl', [p.id, p.usage?.llm_calls, st, p.running, p.live.paused, p.live.now, tests, p.interventions, p.restarts, lk, p.deletable, note, endAt || Math.floor(Date.now() / 1000)], () => [
+  paint('runCtl', [p.id, p.usage?.llm_calls, st, p.running, p.live.paused, p.live.now, tests, p.interventions, p.restarts, lk, p.deletable, note, p.canDemo, p.demo?.url, DEMOBUSY.has(p.id), endAt || Math.floor(Date.now() / 1000)], () => [
     h('div', { class: 'row', style: 'margin-bottom:10px' }, badge(st), h('span', { class: 'muted', style: 'font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: p.live.now || '' }, p.running ? (p.live.now || '…') : (p.doneAt ? 'Finished' : 'Not running'))),
     h('div', { class: 'kv' }, h('span', { class: 'muted' }, 'Tests'), h('b', {}, tests ? `${tests.passed}/${tests.passed + tests.failed} passing` : '–'),
       h('span', { class: 'muted' }, 'Human interventions'), h('b', {}, `${p.interventions} · ${p.restarts} restart(s)`),
@@ -583,8 +583,28 @@ function renderRun(p) {
       badRepo ? h('button', { class: 'small gold', title: 'The repository could not be cloned. Correct it and start again.', onclick: () => openFix(p) }, '✎ Fix repo & start')
         : h('button', { class: 'small', onclick: () => confirm(p.running ? 'Restart this factory? It resumes from its saved state.' : 'Start this factory again? It resumes from its saved state.') && runAction(p, '/api/restart', {}, 'Starting…') }, p.running ? '↻ Restart' : '▶ Start again'),
       !p.running && p.deletable ? h('button', { class: 'small danger', disabled: lk, title: lk ? 'Locked in event mode' : 'Delete this run’s local folder', onclick: () => openDelete(p) }, '🗑 Delete') : null),
+    p.canDemo ? h('div', { class: 'row', style: 'margin-top:8px' },
+      h('button', { class: 'small gold', disabled: DEMOBUSY.has(p.id), title: 'Start the finished app on this machine and open it in a new tab', onclick: () => openDemo(p) }, DEMOBUSY.has(p.id) ? 'Starting the app…' : p.demo ? '▶ Open demo' : '▶ Run the demo'),
+      p.demo ? h('button', { class: 'small', title: 'Stop the demo app', onclick: () => stopDemo(p) }, '■ Stop demo') : null,
+      /^https?:\/\//.test(p.live.repo || '') ? h('a', { class: 'small', href: p.live.repo.replace(/\.git$/, ''), target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, 'Open repository ↗') : null) : null,
     note ? h('div', { class: note.err ? 'msg err' : 'msg ok' }, note.text) : null,
   ]);
+}
+
+const DEMOBUSY = new Set();
+async function openDemo(p) {
+  const tab = window.open('', '_blank'); // opened now, in the click, so the browser allows it
+  DEMOBUSY.add(p.id); RUNMSG.set(p.id, { text: 'Starting the finished app. The first start can take a minute while it installs.' }); render();
+  try {
+    const r = await api('/api/demo', { project: p.id });
+    RUNMSG.set(p.id, { text: `Demo is running at ${r.url}` });
+    if (tab) tab.location.href = r.url; else window.open(r.url, '_blank');
+  } catch (e) { if (tab) tab.close(); RUNMSG.set(p.id, { text: e.message, err: true }); }
+  DEMOBUSY.delete(p.id); render();
+}
+async function stopDemo(p) {
+  try { await api('/api/demo', { project: p.id, action: 'stop' }); RUNMSG.set(p.id, { text: 'Demo stopped.' }); } catch (e) { RUNMSG.set(p.id, { text: e.message, err: true }); }
+  render();
 }
 
 const RUNMSG = new Map();
