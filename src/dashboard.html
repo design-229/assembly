@@ -47,7 +47,10 @@
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .28em; font-size: 15px; }
   .logo svg { width: 24px; height: 24px; }
   .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line2); border-radius: 8px; padding: 5px 10px; background: var(--panel2); white-space: nowrap; }
-  .top select { width: auto; padding: 5px 8px; background: var(--panel2); max-width: 200px; }
+  .selwrap { position: relative; display: inline-flex; min-width: 0; }
+  .selwrap::after { content: ''; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .selwrap select { appearance: none; -webkit-appearance: none; width: auto; max-width: 260px; padding: 6px 32px 6px 11px; background: var(--panel2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .selwrap select:hover { border-color: var(--gold); }
   .tabs { display: flex; border: 1px solid var(--line2); border-radius: 10px; padding: 3px; gap: 3px; background: var(--bg2); }
   .tabs button { border: 1px solid transparent; background: transparent; padding: 5px 14px; border-radius: 7px; color: var(--muted); }
   .tabs button.on { border-color: var(--gold); color: var(--text); background: var(--panel); }
@@ -126,6 +129,12 @@
   .running .core-ring { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); animation: pulse 2s infinite; }
   .floor-head { display: flex; align-items: baseline; gap: 10px; padding: 13px 16px 0; flex-wrap: wrap; }
   .floor-head .hint { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  #floorPanel:fullscreen, #floorPanel.fs { background: var(--bg); border: 0; border-radius: 0; display: flex; flex-direction: column; padding: 8px 16px 16px; }
+  #floorPanel:fullscreen #floor, #floorPanel.fs #floor { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  #floorPanel:fullscreen #floor > div, #floorPanel.fs #floor > div { width: 100%; height: 100%; display: flex; justify-content: center; }
+  #floorPanel:fullscreen #floor svg, #floorPanel.fs #floor svg { width: 100%; height: 100%; }
+  #floorPanel.fs { position: fixed; inset: 0; z-index: 50; }
+  #floorPanel:fullscreen .floor-head h2, #floorPanel.fs .floor-head h2 { font-size: 15px !important; }
   .tl { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 4px 4px 0; }
   .tl::before { content: ''; position: absolute; left: 4%; right: 4%; top: 37px; height: 1px; background: var(--line2); }
   .tl .ev { text-align: center; min-width: 0; }
@@ -156,6 +165,9 @@
   td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
   .alert { border: 1px solid var(--amber); background: color-mix(in srgb, var(--amber) 9%, var(--panel)); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .alert { position: relative; padding-right: 48px; }
+  .alert .x { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; padding: 0; border-radius: 7px; background: transparent; border-color: transparent; color: var(--muted); font-size: 17px; line-height: 1; }
+  .alert .x:hover { color: var(--text); border-color: var(--line2); background: var(--panel2); }
   .alert.lock { border-color: var(--line2); background: var(--panel); }
   .alert.bad { border-color: var(--red); background: color-mix(in srgb, var(--red) 7%, var(--panel)); }
   .q + .q { margin-top: 12px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--amber) 40%, transparent); }
@@ -192,7 +204,7 @@
 <body>
 <header class="top">
   <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="var(--gold)"/></svg>ASSEMBLY</div>
-  <select id="projSel" title="Project"></select>
+  <span class="selwrap"><select id="projSel" title="Project"></select></span>
   <span class="chip" id="onlineChip"><span class="dot"></span><span>–</span></span>
   <div class="tabs" role="tablist">
     <button data-view="floor" class="on">◇ Floor</button>
@@ -219,8 +231,8 @@
         <div class="panel"><div class="ph"><h2>Run</h2><span class="meta" id="runMeta"></span></div><div class="pb" id="runCtl"></div></div>
       </div>
       <div class="col">
-        <div class="panel">
-          <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="hint">Click a station to instruct that agent</span></div>
+        <div class="panel" id="floorPanel">
+          <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="hint">Click a station to instruct that agent</span><button class="small ghost" id="fsBtn" title="Show the factory floor full screen (Esc to leave)">⛶ Full screen</button></div>
           <div id="floor"></div>
         </div>
         <div class="panel"><div class="ph"><h2>Event timeline</h2><span class="meta mono" id="clock"></span></div><div class="pb" id="timeline"></div></div>
@@ -244,7 +256,7 @@
         <div class="panel"><div class="ph"><h2>Agents</h2><span class="meta">click to instruct</span></div><div class="pb" id="agents" style="padding-top:6px"></div></div>
       </div>
     </div>
-    <div class="panel" style="margin-top:14px"><div class="ph"><h2>Production line</h2><span class="meta" id="boardMeta"></span></div><div class="pb" id="board"></div></div>
+    <div class="panel" style="margin-top:14px"><div class="ph"><h2>Task board</h2><span class="meta" id="boardMeta"></span></div><div class="pb" id="board"></div></div>
     <div class="grid2">
       <div class="panel"><div class="ph"><h2>Jobs</h2><span class="meta" id="jobsMeta"></span></div><div class="pb" id="jobs"></div></div>
       <div class="panel"><div class="ph"><h2>Your actions</h2><span class="meta">each one counts as a human intervention</span></div><div class="pb" id="operator"></div></div>
@@ -293,6 +305,7 @@
 
 <script>
 const KEY = '__ASSEMBLY_KEY__';
+const DISMISSED = new Set(JSON.parse(sessionStorage.getItem('assembly.dismissed') || '[]'));
 let DATA = null, SEL = localStorage.getItem('assembly.sel') || null, VIEW = 'floor', MODE = 'agent', ROLE = 'engineer', MODEL = null;
 const STAGE_LABEL = { setup: 'Setup', triage: 'Triage', plan: 'Plan', implement: 'Implement', verify: 'Verify', 'browser-qa': 'Browser QA', review: 'Review', ship: 'Ship' };
 const STAGE_ROLE = { triage: 'analyst', plan: 'tech-lead', implement: 'engineer', verify: 'fixer', 'browser-qa': 'qa', review: 'reviewer', ship: 'writer' };
@@ -375,11 +388,13 @@ function render() {
 function renderBanners(p) {
   const qs = p.questions;
   const stopReason = !p.running && !p.doneAt && p.live.now ? p.live.now : '';
-  paint('banners', [p.id, qs.map((q) => q.id), locked(p), stopReason, p.running], () => {
+  paint('banners', [p.id, qs.map((q) => q.id), locked(p), stopReason, p.running, DISMISSED.size], () => {
     const out = [];
-    if (locked(p)) out.push(h('div', { class: 'alert lock' }, h('b', {}, '🔒 Event mode. '), 'After the reveal people may only watch, restart and answer the factory’s questions. Instructions, tasks, new jobs and pause are locked. Quick ask still works: it only reads.'));
-    if (stopReason) out.push(h('div', { class: 'alert bad' }, h('b', {}, 'This run stopped. '), h('span', { class: 'mono', style: 'font-size:12.5px;white-space:pre-wrap' }, stopReason.slice(0, 600)), /not found|clone failed/i.test(stopReason) ? h('div', { style: 'margin-top:6px' }, 'Check the repository: it must be a git URL ending in .git (or a local folder), not a GitHub Projects board link.') : null));
-    if (qs.length) out.push(h('div', { class: 'alert' }, h('b', {}, `❓ The factory is asking you (${qs.length})`), qs.map((q) => {
+    // Every bar can be closed; it stays closed for this browser tab until something new is shown in it.
+    const closable = (key, el) => { if (DISMISSED.has(key)) return; el.prepend(h('button', { class: 'x', title: 'Close', 'aria-label': 'Close', onclick: () => { DISMISSED.add(key); sessionStorage.setItem('assembly.dismissed', JSON.stringify([...DISMISSED])); render(); } }, '×')); out.push(el); };
+    if (locked(p)) closable('lock', h('div', { class: 'alert lock' }, h('b', {}, '🔒 Event mode. '), 'After the reveal people may only watch, restart and answer the factory’s questions. Instructions, tasks, new jobs and pause are locked. Quick ask still works: it only reads.'));
+    if (stopReason) closable(`stop|${p.id}|${stopReason}`, h('div', { class: 'alert bad' }, h('b', {}, 'This run stopped. '), h('span', { class: 'mono', style: 'font-size:12.5px;white-space:pre-wrap' }, stopReason.slice(0, 600)), /not found|clone failed/i.test(stopReason) ? h('div', { style: 'margin-top:6px' }, 'Check the repository: it must be a git URL ending in .git (or a local folder), not a GitHub Projects board link.') : null));
+    if (qs.length) closable(`q|${p.id}|${qs.map((q) => q.id).join(',')}`, h('div', { class: 'alert' }, h('b', {}, `❓ The factory is asking you (${qs.length})`), qs.map((q) => {
       const input = h('input', { 'data-q': q.id, placeholder: `Type an answer, or wait and “${q.default}” is used` });
       const send = (text) => api('/api/answer', { project: p.id, id: q.id, text }).then(() => { input.value = ''; }).catch((e) => alert(e.message));
       return h('div', { class: 'q', style: 'margin-top:10px' }, h('div', { style: 'font-weight:600' }, q.question), q.why ? h('div', { class: 'muted', style: 'font-size:12.5px;margin:4px 0 8px' }, q.why) : null,
@@ -450,7 +465,7 @@ function renderRun(p) {
     h('div', { class: 'row', style: 'margin-top:12px' },
       p.running && !p.live.paused ? h('button', { class: 'small', disabled: lk, title: lk ? 'Locked in event mode' : 'Agents stop at the next safe point', onclick: () => cmd(p, { type: 'pause' }) }, '⏸ Pause') : null,
       p.running && p.live.paused ? h('button', { class: 'small gold', onclick: () => cmd(p, { type: 'resume' }) }, '▶ Resume') : null,
-      p.running ? h('button', { class: 'small danger', onclick: () => confirm('Stop this factory? It saves its state and can be restarted later.') && api('/api/stop', { project: p.id }).catch((e) => alert(e.message)) }, '■ Stop') : null,
+      h('button', { class: 'small danger', disabled: !p.running, title: p.running ? 'Stop this factory; it saves its state' : 'This run is not running', onclick: () => confirm('Stop this factory? It saves its state and can be restarted later.') && api('/api/stop', { project: p.id }).catch((e) => alert(e.message)) }, '■ Stop'),
       h('button', { class: 'small', onclick: () => confirm(p.running ? 'Restart this factory? It resumes from its saved state.' : 'Start this factory again? It resumes from its saved state.') && api('/api/restart', { project: p.id }).catch((e) => alert(e.message)) }, p.running ? '↻ Restart' : '▶ Start again')),
   ]);
 }
@@ -570,15 +585,14 @@ function renderAgents(p) {
 function renderBoard(p) {
   const lk = locked(p);
   const live = p.board.filter((t) => t.status !== 'cancelled');
-  $('boardMeta').textContent = live.length ? `${live.filter((t) => ['done', 'failed'].includes(t.status)).length}/${live.length} tasks finished` : '';
+  $('boardMeta').textContent = `${p.board.length} task${p.board.length === 1 ? '' : 's'}${live.length ? ` · ${live.filter((t) => ['done', 'failed'].includes(t.status)).length} finished` : ''}`;
   paint('board', [p.board, lk], () => {
-    if (!p.board.length) return h('div', { class: 'muted' }, 'No tasks yet. The tech lead puts them here after planning.');
     const cols = [['todo', 'To do'], ['in_progress', 'In progress'], ['done', 'Done'], ['failed', 'Failed / cancelled']];
     return h('div', { class: 'kanban' }, cols.map(([k, l]) => {
       const items = p.board.filter((t) => k === 'failed' ? ['failed', 'cancelled'].includes(t.status) : t.status === k);
-      return h('div', { class: 'kcol' }, h('h4', {}, `${l} · ${items.length}`), items.map((t) => h('div', { class: 'task ' + t.status },
+      return h('div', { class: 'kcol' }, h('h4', {}, `${l} · ${items.length}`), !p.board.length && k === 'todo' ? h('div', { class: 'faint', style: 'font-size:12px;padding:4px' }, 'The tech lead puts tasks here after planning. You can add one with “Assign task”.') : null, items.map((t) => h('div', { class: 'task ' + t.status },
         h('div', { class: 't' }, t.title),
-        h('div', { class: 'meta' }, h('span', { class: 'tag' }, t.job), t.area ? h('span', { class: 'tag' }, t.area) : null, t.source === 'operator' ? h('span', { class: 'tag op' }, 'added by you') : null, t.assignee ? h('span', {}, '◆ ' + t.assignee) : null, t.tokens ? h('span', {}, fmt(t.tokens) + ' tok') : null, t.attempts > 1 ? h('span', {}, t.attempts + ' tries') : null),
+        h('div', { class: 'meta' }, h('span', { class: 'tag' }, t.job), t.area ? h('span', { class: 'tag' }, t.area) : null, t.source === 'operator' ? h('span', { class: 'tag op' }, 'added by you') : null, t.assignee ? h('span', {}, '👤 ' + t.assignee) : null, t.tokens ? h('span', {}, fmt(t.tokens) + ' tok') : null, t.attempts > 1 ? h('span', {}, t.attempts + ' tries') : null),
         t.summary ? h('div', { class: 'muted', style: 'font-size:11.5px;margin-top:4px' }, t.summary) : null,
         t.status !== 'in_progress' && !lk ? h('div', { class: 'acts' },
           t.status === 'todo' ? h('button', { class: 'small', onclick: () => openTask(p, t) }, 'Edit') : null,
@@ -718,6 +732,16 @@ $('runGo').onclick = async () => {
 };
 $('stopAllBtn').onclick = async () => { const live = DATA.projects.filter((p) => p.running); if (!live.length || !confirm(`Stop all ${live.length} running factor${live.length > 1 ? 'ies' : 'y'}? Each saves its state and can be restarted.`)) return; for (const p of live) await api('/api/stop', { project: p.id }).catch(() => {}); };
 $('shotClose').onclick = () => $('shotDlg').close();
+// Full screen: the browser's own full screen when allowed, else the floor fills the window.
+function fsLabel() { const on = document.fullscreenElement === $('floorPanel') || $('floorPanel').classList.contains('fs'); $('fsBtn').textContent = on ? '✕ Exit full screen' : '⛶ Full screen'; }
+function setWindowFs(on) { $('floorPanel').classList.toggle('fs', on); document.body.style.overflow = on ? 'hidden' : ''; fsLabel(); }
+$('fsBtn').onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if ($('floorPanel').classList.contains('fs')) return setWindowFs(false);
+  try { if (!$('floorPanel').requestFullscreen) throw new Error('unsupported'); await $('floorPanel').requestFullscreen(); } catch { setWindowFs(true); }
+};
+document.addEventListener('fullscreenchange', fsLabel);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('floorPanel').classList.contains('fs')) setWindowFs(false); });
 
 setMode('agent', 'engineer');
 connect();
