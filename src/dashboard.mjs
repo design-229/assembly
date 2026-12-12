@@ -426,7 +426,8 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
         let repo = String(body.repo || '').trim();
         if (/github\.com\/(users|orgs)\/[^/]+\/projects\//i.test(repo)) return send(400, { error: 'That is a GitHub Projects board, not a repository. Use the clone URL (…/owner/repo.git), or leave it empty to start a new local project.' });
         if (!repo) repo = createStarterRepo(projectsDir, name, problem);
-        if (problem.includes('\n') || problem.length > 200) {
+        {
+          // Always pass the text as a file, so a short sentence is never mistaken for a file name.
           fs.mkdirSync(home, { recursive: true });
           fs.writeFileSync(path.join(home, 'problem.md'), problem);
           problem = path.join(home, 'problem.md');

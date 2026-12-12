@@ -369,3 +369,12 @@ test('llm: a broken reply switches to the backup model, which is dropped once it
   assert.ok(calls.every((m) => m === 'free'));
   assert.match(r3.content, /ferfer/);
 });
+
+test('problem statement: a short sentence is the text itself, a missing file path is an error', async () => {
+  const { Factory } = await import('../src/factory.mjs');
+  const fake = (problem) => ({ cfg: { problem, repoDir: os.tmpdir() }, logger: { writeFile() {} }, state: { jobs: {} } });
+  const load = (p) => Factory.prototype.loadProblem.call(fake(p));
+  assert.equal(await load('Create landing page for my cake shop.'), 'Create landing page for my cake shop.');
+  assert.equal(await load('Cake shop'), 'Cake shop');
+  await assert.rejects(load('docs/missing-problem.md'), /Cannot find the problem statement file/);
+});

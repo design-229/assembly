@@ -327,8 +327,9 @@ export class Factory {
     else if (/^https?:\/\//.test(p)) text = await (await fetch(p, { signal: AbortSignal.timeout(20000) })).text();
     else if (fs.existsSync(path.resolve(p))) text = fs.readFileSync(path.resolve(p), 'utf8');
     else if (fs.existsSync(path.join(this.cfg.repoDir, p))) text = fs.readFileSync(path.join(this.cfg.repoDir, p), 'utf8');
-    else if (p.length > 40) text = p;
-    else throw new Error(`Cannot find the problem statement "${p}".`);
+    // Anything that does not look like a file path is the problem statement itself, however short.
+    else if (/\s/.test(p) || !/[\\/]|\.(md|txt|markdown)$/i.test(p)) text = p;
+    else throw new Error(`Cannot find the problem statement file "${p}".`);
     this.logger.writeFile('specs/problem.md', text);
     return text;
   }
