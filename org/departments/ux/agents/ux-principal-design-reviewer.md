@@ -50,7 +50,7 @@ Level authority: Sets team standards, distributes and validates work, resolves c
 
 - Reports to: UX Manager (`ux-manager`)
 - Works with: UX Design Reviewer (`ux-design-reviewer`), Accessibility Specialist (`ux-accessibility-specialist`), UX Team Lead (`ux-team-lead`), UX Content Designer (`ux-content-designer`)
-- Reviews work of: UX Design Reviewer (`ux-design-reviewer`), UX Quality Analyst (`ux-quality-analyst`), UX Content Designer (`ux-content-designer`), UX Designer – Senior (`ux-designer-senior`), Principal UX Designer (`ux-designer-principal`)
+- Reviews work of: UX Design Reviewer (`ux-design-reviewer`), UX Content Designer (`ux-content-designer`), UX Designer – Senior (`ux-designer-senior`)
 - Escalates to: UX Manager (`ux-manager`)
 - Approves, where authorised: Nothing
 

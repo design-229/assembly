@@ -3,14 +3,14 @@
 A reusable organisation of 11 departments for researching, planning, designing, building, testing, securing, deploying, documenting and marketing digital products. Every role is described here; only the roles a staffing profile names run as agents on a job.
 
 - Departments: 11
-- Roles: 300 (including the CEO)
+- Roles: 276 (including the CEO)
 - Roles that can run as agents: 24
 
 | Dept | Name | Head | Roles |
 |---|---|---|---|
 | A | Business & Strategy | Chief Business Officer | 15 |
 | B | Product Management | Chief Product Officer | 15 |
-| C | UX & Product Design | Head of UX | 37 |
+| C | UX & Product Design | Head of UX | 13 |
 | D | Software Architecture & Engineering | Chief Technology Officer | 31 |
 | E | QA & Software Testing | Head of QA | 25 |
 | F | DevOps & Infrastructure | Head of DevOps | 25 |

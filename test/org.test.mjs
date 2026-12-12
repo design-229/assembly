@@ -96,3 +96,28 @@ test('roles: organisation stage agents map to their seats', () => {
   assert.equal(roleOf('writer-main'), 'writer');
   assert.equal(roleOf('docs-main'), 'release');
 });
+
+test('the analyst can skip optional stages, never core ones', async () => {
+  const { Factory } = await import('../src/factory.mjs');
+  const { TaskBoard } = await import('../src/team.mjs');
+  const board = new TaskBoard();
+  board.addStages('main', { profile: 'enterprise' });
+  const decisions = [];
+  const self = {
+    orgProfile: 'enterprise', board, logger: { decision: (d) => decisions.push(d) },
+    state: { jobs: { main: { spec: { process: { size: 'small', skip: [{ stage: 'retro', why: 'small fix' }, { stage: 'prd', why: 'one line change' }, { stage: 'review', why: 'trust me' }, { stage: 'security', why: 'no' }] } } } } },
+    hasStage: Factory.prototype.hasStage,
+  };
+  const wants = Factory.prototype.wants.bind(self);
+  assert.equal(wants('main', 'retro'), false);
+  assert.equal(wants('main', 'prd'), false);
+  assert.match(board.stage('main', 'retro').summary, /Not needed: small fix/);
+  assert.equal(board.stage('main', 'retro').status, 'done');
+  assert.equal(wants('main', 'launch'), true, 'a stage nobody skipped still runs');
+  assert.equal(wants('main', 'review'), true, 'core stages cannot be skipped');
+  assert.equal(wants('main', 'security'), true);
+  assert.equal(decisions.length, 2);
+  const lean = { ...self, orgProfile: 'lean' };
+  assert.equal(Factory.prototype.wants.call(lean, 'main', 'retro'), false, 'a stage the profile lacks never runs');
+  assert.ok(stagesFor('enterprise').length === 18);
+});

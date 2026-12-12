@@ -33,43 +33,19 @@
 | Product Owner – Junior | Product Owner – Senior | 0 | — |
 | Associate Product Owner | Product Owner – Senior | 0 | — |
 | Backlog Manager | Product Owner – Senior | 0 | Associate Product Owner |
-| Head of UX | Chief Product Officer | 1 | UX Manager, UX Research Manager, UI Design Manager |
+| Head of UX | Chief Product Officer | 1 | UX Manager, UX Research Manager |
 | UX Manager | Head of UX | 5 | UX Team Lead, Design System Lead, Principal Design Reviewer |
-| UX Team Lead | UX Manager | 6 | UX Designer – Senior, UX Designer – Mid, Interaction Designer |
-| UX Research Manager | UX Manager | 5 | Principal UX Researcher, UX Researcher – Senior, Usability Testing Specialist, User Research Analyst, UX Researcher – Mid |
-| Principal UX Researcher | UX Research Manager | 0 | UX Researcher – Senior, UX Researcher – Mid |
-| UX Researcher – Senior | UX Research Manager | 1 | UX Researcher – Mid, UX Researcher – Junior, User Research Analyst |
-| UX Researcher – Mid | UX Research Manager | 0 | UX Researcher – Junior |
-| UX Researcher – Junior | UX Researcher – Senior | 0 | — |
-| User Research Analyst | UX Research Manager | 0 | UX Researcher – Junior |
-| Usability Testing Specialist | UX Research Manager | 0 | UX Researcher – Mid, UX Researcher – Junior |
-| Principal UX Designer | UX Team Lead | 0 | UX Designer – Senior, Interaction Designer |
-| UX Architect | UX Team Lead | 1 | Information Architect, UX Designer – Senior |
-| UX Designer – Senior | UX Team Lead | 1 | UX Designer – Mid, UX Designer – Junior |
-| UX Designer – Mid | UX Team Lead | 0 | UX Designer – Junior |
-| UX Designer – Junior | UX Designer – Senior | 0 | — |
-| Interaction Designer | UX Team Lead | 0 | UX Designer – Junior |
-| Information Architect | UX Architect | 0 | UX Designer – Mid |
-| Service Designer | Experience Strategist | 0 | UX Designer – Mid |
-| Experience Strategist | UX Team Lead | 1 | Service Designer |
-| UI Design Manager | UX Manager | 1 | UI Design Lead, Visual Designer |
-| UI Design Lead | UI Design Manager | 4 | UI Designer – Senior, UI Designer – Mid, Responsive Design Specialist |
-| UI Designer – Senior | UI Design Lead | 1 | UI Designer – Mid, UI Designer – Junior |
-| UI Designer – Mid | UI Design Lead | 0 | UI Designer – Junior |
-| UI Designer – Junior | UI Designer – Senior | 0 | — |
-| Visual Designer | UI Design Lead | 0 | UI Designer – Junior |
-| Responsive Design Specialist | UI Design Lead | 0 | UI Designer – Mid |
-| Design System Lead | UX Manager | 3 | Design System Architect, Design System Designer – Senior, Design System Designer – Mid |
-| Design System Architect | Design System Lead | 2 | Design Token Specialist, Component Library Specialist |
-| Design System Designer – Senior | Design System Lead | 0 | Design System Designer – Mid |
-| Design System Designer – Mid | Design System Lead | 0 | — |
-| Design Token Specialist | Design System Architect | 0 | Design System Designer – Mid |
-| Component Library Specialist | Design System Architect | 0 | Design System Designer – Mid |
-| Principal Design Reviewer | UX Manager | 3 | UX Design Reviewer, UX Quality Analyst, UX Content Designer, UX Designer – Senior, Principal UX Designer |
-| UX Design Reviewer | Principal Design Reviewer | 1 | UX Designer – Senior, UX Designer – Mid, UI Designer – Senior |
-| Accessibility Specialist | Principal Design Reviewer | 0 | UX Designer – Senior, Interaction Designer, UX Content Designer, UI Designer – Senior |
-| UX Quality Analyst | UX Design Reviewer | 0 | — |
-| UX Content Designer | Principal Design Reviewer | 0 | UX Designer – Senior, UX Designer – Mid, UX Designer – Junior |
+| UX Team Lead | UX Manager | 2 | UX Designer – Senior, UX Designer – Mid |
+| UX Research Manager | UX Manager | 1 | UX Researcher – Senior |
+| UX Researcher – Senior | UX Research Manager | 0 | — |
+| UX Designer – Senior | UX Team Lead | 0 | UX Designer – Mid |
+| UX Designer – Mid | UX Team Lead | 0 | — |
+| UI Designer – Senior | UX Manager | 0 | — |
+| Design System Lead | UX Manager | 0 | — |
+| Principal Design Reviewer | UX Manager | 3 | UX Design Reviewer, UX Content Designer, UX Designer – Senior |
+| UX Design Reviewer | Principal Design Reviewer | 0 | UX Designer – Senior, UX Designer – Mid, UI Designer – Senior |
+| Accessibility Specialist | Principal Design Reviewer | 0 | UX Designer – Senior, UX Content Designer, UI Designer – Senior |
+| UX Content Designer | Principal Design Reviewer | 0 | UX Designer – Senior, UX Designer – Mid |
 | Chief Technology Officer | Chief Executive Officer | 4 | Engineering Director, Chief Architect, Head of QA, Head of DevOps |
 | Engineering Director | Chief Technology Officer | 1 | Engineering Manager, Chief Architect |
 | Engineering Manager | Engineering Director | 1 | Technical Lead, Frontend Developer – Senior, Backend Developer – Senior, Full-Stack Developer – Senior |

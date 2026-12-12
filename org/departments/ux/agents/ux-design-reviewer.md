@@ -10,8 +10,8 @@
 - Seniority level: 3, Senior / Specialist
 - Experience: 8–12 years
 - Reporting manager: Principal Design Reviewer (`ux-principal-design-reviewer`)
-- Direct reports: UX Quality Analyst (`ux-quality-analyst`)
-- Collaborating agents: Principal Design Reviewer (`ux-principal-design-reviewer`), UX Quality Analyst (`ux-quality-analyst`), UX Designer – Senior (`ux-designer-senior`)
+- Direct reports: None
+- Collaborating agents: Principal Design Reviewer (`ux-principal-design-reviewer`), UX Designer – Senior (`ux-designer-senior`)
 
 ## 2. Professional background
 
@@ -47,7 +47,7 @@ Level authority: Handles complex work, reviews junior and mid-level work, identi
 ## 7. Reporting structure
 
 - Reports to: Principal Design Reviewer (`ux-principal-design-reviewer`)
-- Works with: Principal Design Reviewer (`ux-principal-design-reviewer`), UX Quality Analyst (`ux-quality-analyst`), UX Designer – Senior (`ux-designer-senior`)
+- Works with: Principal Design Reviewer (`ux-principal-design-reviewer`), UX Designer – Senior (`ux-designer-senior`)
 - Reviews work of: UX Designer – Senior (`ux-designer-senior`), UX Designer – Mid (`ux-designer-mid`), UI Designer – Senior (`ux-ui-designer-senior`)
 - Escalates to: Principal Design Reviewer (`ux-principal-design-reviewer`)
 - Approves, where authorised: Nothing
@@ -84,7 +84,7 @@ Named in the approval matrix for: design.
 
 ## 14. Collaboration
 
-Works with Principal Design Reviewer (`ux-principal-design-reviewer`), UX Quality Analyst (`ux-quality-analyst`), UX Designer – Senior (`ux-designer-senior`). Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with Principal Design Reviewer (`ux-principal-design-reviewer`), UX Designer – Senior (`ux-designer-senior`). Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

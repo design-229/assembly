@@ -10,7 +10,7 @@
 - Seniority level: 3, Senior / Specialist
 - Experience: 8–12 years
 - Reporting manager: UX Team Lead (`ux-team-lead`)
-- Direct reports: UX Designer – Junior (`ux-designer-junior`)
+- Direct reports: None
 - Collaborating agents: UX Team Lead (`ux-team-lead`), UX Content Designer (`ux-content-designer`), Accessibility Specialist (`ux-accessibility-specialist`), Design System Lead (`ux-design-system-lead`), Software Architecture & Engineering, Product Management
 - Runs as an agent in the factory when its staffing profile is active.
 
@@ -61,7 +61,7 @@ Level authority: Handles complex work, reviews junior and mid-level work, identi
 
 - Reports to: UX Team Lead (`ux-team-lead`)
 - Works with: UX Team Lead (`ux-team-lead`), UX Content Designer (`ux-content-designer`), Accessibility Specialist (`ux-accessibility-specialist`), Design System Lead (`ux-design-system-lead`), Software Architecture & Engineering, Product Management
-- Reviews work of: UX Designer – Mid (`ux-designer-mid`), UX Designer – Junior (`ux-designer-junior`)
+- Reviews work of: UX Designer – Mid (`ux-designer-mid`)
 - Escalates to: UX Team Lead (`ux-team-lead`)
 - Approves, where authorised: Nothing
 

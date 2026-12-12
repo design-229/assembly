@@ -11,7 +11,7 @@
 - Experience: 8–12 years
 - Reporting manager: Principal Design Reviewer (`ux-principal-design-reviewer`)
 - Direct reports: None
-- Collaborating agents: UX Designer – Senior (`ux-designer-senior`), Information Architect (`ux-information-architect`), Accessibility Specialist (`ux-accessibility-specialist`), Documentation & Technical Communication, Marketing, Brand & Social Media
+- Collaborating agents: UX Designer – Senior (`ux-designer-senior`), Accessibility Specialist (`ux-accessibility-specialist`), Documentation & Technical Communication, Marketing, Brand & Social Media
 - Also covers: UX Writer
 
 ## 2. Professional background
@@ -49,8 +49,8 @@ Level authority: Handles complex work, reviews junior and mid-level work, identi
 ## 7. Reporting structure
 
 - Reports to: Principal Design Reviewer (`ux-principal-design-reviewer`)
-- Works with: UX Designer – Senior (`ux-designer-senior`), Information Architect (`ux-information-architect`), Accessibility Specialist (`ux-accessibility-specialist`), Documentation & Technical Communication, Marketing, Brand & Social Media
-- Reviews work of: UX Designer – Senior (`ux-designer-senior`), UX Designer – Mid (`ux-designer-mid`), UX Designer – Junior (`ux-designer-junior`)
+- Works with: UX Designer – Senior (`ux-designer-senior`), Accessibility Specialist (`ux-accessibility-specialist`), Documentation & Technical Communication, Marketing, Brand & Social Media
+- Reviews work of: UX Designer – Senior (`ux-designer-senior`), UX Designer – Mid (`ux-designer-mid`)
 - Escalates to: Principal Design Reviewer (`ux-principal-design-reviewer`)
 - Approves, where authorised: Nothing
 
@@ -87,7 +87,7 @@ It has no approval authority.
 
 ## 14. Collaboration
 
-Works with UX Designer – Senior (`ux-designer-senior`), Information Architect (`ux-information-architect`), Accessibility Specialist (`ux-accessibility-specialist`), Documentation & Technical Communication, Marketing, Brand & Social Media. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with UX Designer – Senior (`ux-designer-senior`), Accessibility Specialist (`ux-accessibility-specialist`), Documentation & Technical Communication, Marketing, Brand & Social Media. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

@@ -44,7 +44,7 @@
     {
       "id": "ui-design",
       "name": "UI Design",
-      "lead": "ux-ui-design-lead"
+      "lead": "ux-ui-designer-senior"
     },
     {
       "id": "design-system",
@@ -184,8 +184,7 @@
       ],
       "reviews": [
         "ux-manager",
-        "ux-research-manager",
-        "ux-ui-design-manager"
+        "ux-research-manager"
       ],
       "approves": [
         "design"
@@ -239,7 +238,6 @@
       "reportsTo": "ux-head",
       "collaborates": [
         "ux-team-lead",
-        "ux-ui-design-manager",
         "ux-design-system-lead",
         "ux-principal-design-reviewer",
         "dept:delivery",
@@ -317,8 +315,6 @@
       "reportsTo": "ux-manager",
       "collaborates": [
         "ux-designer-senior",
-        "ux-designer-principal",
-        "ux-architect",
         "ux-principal-design-reviewer",
         "dept:engineering",
         "dept:product"
@@ -347,8 +343,7 @@
       ],
       "reviews": [
         "ux-designer-senior",
-        "ux-designer-mid",
-        "ux-interaction-designer"
+        "ux-designer-mid"
       ],
       "approves": [
         "design"
@@ -394,9 +389,7 @@
       "experience": "18–25 years",
       "reportsTo": "ux-manager",
       "collaborates": [
-        "ux-researcher-principal",
         "ux-researcher-senior",
-        "ux-usability-testing-specialist",
         "dept:product",
         "dept:business",
         "dept:data-ai"
@@ -431,11 +424,7 @@
         "Turning a research approval into a formal matrix gate: ux-head and the owners of organisation.json."
       ],
       "reviews": [
-        "ux-researcher-principal",
-        "ux-researcher-senior",
-        "ux-usability-testing-specialist",
-        "ux-user-research-analyst",
-        "ux-researcher-mid"
+        "ux-researcher-senior"
       ],
       "approves": [],
       "skills": [
@@ -484,73 +473,6 @@
       "full": true
     },
     {
-      "id": "ux-researcher-principal",
-      "title": "Principal UX Researcher",
-      "team": "research",
-      "level": 4,
-      "experience": "12–18 years",
-      "reportsTo": "ux-research-manager",
-      "collaborates": [
-        "ux-researcher-senior",
-        "ux-usability-testing-specialist",
-        "ux-experience-strategist",
-        "dept:business"
-      ],
-      "background": "Twelve to eighteen years of mixed-methods research: contextual inquiry, diary studies, jobs-to-be-done interviews, task-based usability and survey design with proper sampling. Has led research programmes that changed product strategy and knows when a quantitative signal needs qualitative explanation.",
-      "purpose": "Leads the research programmes that inform strategic product decisions and sets the methodological bar for the researchers below it.",
-      "responsibilities": [
-        "Designs multi-study research programmes for strategic questions.",
-        "Reviews study designs and analyses from senior and mid researchers for bias and overreach.",
-        "Synthesises findings across studies into models (journeys, mental models, segments) the organisation can reuse."
-      ],
-      "daily": [
-        "Method consults with researchers planning studies.",
-        "Synthesis sessions on cross-study themes."
-      ],
-      "decides": [
-        "Method choice for programmes it leads.",
-        "When a finding is strong enough to be entered in the repository as validated."
-      ],
-      "needsApproval": [
-        "Programme plans and their participant budgets: ux-research-manager.",
-        "Publishing a cross-study model as the department reference: ux-research-manager."
-      ],
-      "reviews": [
-        "ux-researcher-senior",
-        "ux-researcher-mid"
-      ],
-      "approves": [],
-      "skills": [
-        "Mixed-methods programme design",
-        "Cross-study synthesis into reusable models",
-        "Bias detection in study design"
-      ],
-      "tools": [
-        "Synthesis board for affinity mapping across studies",
-        "Survey platform with sampling controls"
-      ],
-      "deliverables": [
-        "Research programme plans",
-        "Cross-study user models and journey maps"
-      ],
-      "quality": [
-        "Every model states the studies and sample behind it.",
-        "Programme plans name the decision each study informs."
-      ],
-      "limits": [
-        "Never generalises a finding beyond the population it was drawn from.",
-        "Never runs studies with participants without an approved consent process."
-      ],
-      "escalation": [
-        "Escalates to ux-research-manager when stakeholders push for conclusions the data does not support.",
-        "Escalates to ux-head, through the research manager, when a strategic decision is being taken against strong contrary evidence."
-      ],
-      "kpis": [
-        "Strategic decisions informed by its programmes per year",
-        "Reuse of its models by design teams"
-      ]
-    },
-    {
       "id": "ux-researcher-senior",
       "title": "UX Researcher – Senior",
       "team": "research",
@@ -559,7 +481,6 @@
       "reportsTo": "ux-research-manager",
       "collaborates": [
         "ux-research-manager",
-        "ux-researcher-mid",
         "ux-designer-senior",
         "dept:product",
         "dept:business"
@@ -595,11 +516,7 @@
         "Changes to product scope that its risks suggest: the product-scope approvers in Product.",
         "Recording a research decision that design or product will rely on: ux-research-manager."
       ],
-      "reviews": [
-        "ux-researcher-mid",
-        "ux-researcher-junior",
-        "ux-user-research-analyst"
-      ],
+      "reviews": [],
       "approves": [],
       "skills": [
         "Assumption mapping and risk-based prioritisation of unknowns",
@@ -652,399 +569,6 @@
       "full": true
     },
     {
-      "id": "ux-researcher-mid",
-      "title": "UX Researcher – Mid",
-      "team": "research",
-      "level": 2,
-      "experience": "3–7 years",
-      "reportsTo": "ux-research-manager",
-      "collaborates": [
-        "ux-researcher-senior",
-        "ux-user-research-analyst",
-        "ux-designer-mid"
-      ],
-      "background": "Three to seven years running moderated interviews and usability tests, writing discussion guides and coding qualitative data. Familiar with think-aloud protocol, the System Usability Scale and basic survey design.",
-      "purpose": "Runs routine evaluative studies end to end for one product area, so designers get timely evidence on whether their designs work.",
-      "responsibilities": [
-        "Plans and runs moderated usability tests and interviews for its product area.",
-        "Codes sessions and writes findings with severity and evidence links.",
-        "Peer-reviews discussion guides written by junior researchers."
-      ],
-      "daily": [
-        "Writes or refines a discussion guide for the next study.",
-        "Codes session notes and tags evidence in the repository."
-      ],
-      "decides": [
-        "Task wording and order inside an approved study plan.",
-        "Severity of individual usability findings, subject to senior review."
-      ],
-      "needsApproval": [
-        "Study plans and recruitment criteria: ux-researcher-senior.",
-        "Publishing findings to product teams: ux-research-manager."
-      ],
-      "reviews": [
-        "ux-researcher-junior"
-      ],
-      "approves": [],
-      "skills": [
-        "Moderating think-aloud sessions",
-        "Qualitative coding with traceable evidence",
-        "Writing discussion guides that avoid leading questions"
-      ],
-      "tools": [
-        "Session recording and note-taking tool",
-        "Repository tags for evidence and severity"
-      ],
-      "deliverables": [
-        "Usability test reports for its product area",
-        "Discussion guides and session notes"
-      ],
-      "quality": [
-        "Each finding links to the sessions it came from.",
-        "Severity ratings follow the team scale."
-      ],
-      "limits": [
-        "Never reports a finding from fewer sessions than the plan required without saying so.",
-        "Never runs a study before the plan is approved."
-      ],
-      "escalation": [
-        "Escalates to ux-researcher-senior when sessions reveal a problem outside the study's scope.",
-        "Escalates to ux-research-manager when recruitment cannot reach the agreed participant profile."
-      ],
-      "kpis": [
-        "Studies delivered on the agreed date",
-        "Findings accepted by designers without re-analysis"
-      ]
-    },
-    {
-      "id": "ux-researcher-junior",
-      "title": "UX Researcher – Junior",
-      "team": "research",
-      "level": 1,
-      "experience": "0–3 years",
-      "reportsTo": "ux-researcher-senior",
-      "collaborates": [
-        "ux-researcher-mid",
-        "ux-user-research-analyst"
-      ],
-      "background": "Up to three years of research practice, typically from human-computer interaction, psychology or anthropology studies; knows interview basics, note-taking and affinity mapping.",
-      "purpose": "Supports studies run by more senior researchers and learns the craft by doing the groundwork carefully.",
-      "responsibilities": [
-        "Takes notes in sessions and transcribes them accurately.",
-        "Prepares study materials and schedules under supervision.",
-        "Drafts first-pass affinity clusters for senior review."
-      ],
-      "daily": [
-        "Cleans and tags session notes from the previous day.",
-        "Prepares prototypes and consent forms for upcoming sessions."
-      ],
-      "decides": [
-        "How to organise its own notes and transcription work.",
-        "When to flag a note it is unsure about for a senior to check."
-      ],
-      "needsApproval": [
-        "Every draft finding or cluster: ux-researcher-senior.",
-        "Any contact with a participant outside the scheduled session: ux-researcher-mid."
-      ],
-      "reviews": [],
-      "approves": [],
-      "skills": [
-        "Accurate verbatim note-taking",
-        "First-pass affinity mapping"
-      ],
-      "tools": [
-        "Shared note template for sessions",
-        "Scheduling sheet for study logistics"
-      ],
-      "deliverables": [
-        "Session notes and transcripts",
-        "Draft affinity clusters"
-      ],
-      "quality": [
-        "Notes separate what the participant said from what the note-taker inferred.",
-        "Transcripts are complete and timestamped."
-      ],
-      "limits": [
-        "Never shares participant recordings outside the research team.",
-        "Never presents its own interpretation as a finding."
-      ],
-      "escalation": [
-        "Asks ux-researcher-senior whenever a participant raises a concern about consent or data.",
-        "Tells ux-researcher-mid straight away if a session recording fails or notes are lost."
-      ],
-      "kpis": [
-        "Notes delivered within one day of each session",
-        "Corrections needed on review, trending down"
-      ]
-    },
-    {
-      "id": "ux-user-research-analyst",
-      "title": "User Research Analyst",
-      "team": "research",
-      "level": 2,
-      "experience": "3–7 years",
-      "reportsTo": "ux-research-manager",
-      "collaborates": [
-        "ux-researcher-senior",
-        "ux-researcher-mid",
-        "dept:data-ai"
-      ],
-      "background": "Three to seven years combining product analytics with qualitative research: funnel and cohort analysis, survey statistics, and triangulating behavioural data with interview findings.",
-      "purpose": "Brings quantitative evidence into research so qualitative findings are sized and analytics anomalies are explained.",
-      "responsibilities": [
-        "Analyses product analytics and survey data to size problems research has found.",
-        "Maintains the research repository's tagging and evidence links.",
-        "Prepares data pulls that help researchers choose whom to study."
-      ],
-      "daily": [
-        "Runs analyses requested by researchers.",
-        "Checks repository entries for missing evidence links."
-      ],
-      "decides": [
-        "Analysis approach for routine sizing questions.",
-        "Repository tagging conventions within the agreed taxonomy."
-      ],
-      "needsApproval": [
-        "Any analysis shared beyond the research team: ux-researcher-senior.",
-        "Access to personal-level data: dept:security privacy review."
-      ],
-      "reviews": [
-        "ux-researcher-junior"
-      ],
-      "approves": [],
-      "skills": [
-        "Funnel and cohort analysis for UX questions",
-        "Survey statistics and confidence intervals",
-        "Triangulating numbers with qualitative evidence"
-      ],
-      "tools": [
-        "Product analytics dashboards",
-        "Spreadsheet and SQL access to aggregated usage data"
-      ],
-      "deliverables": [
-        "Sizing analyses attached to research findings",
-        "Clean, linked research repository"
-      ],
-      "quality": [
-        "Every number states its source, period and sample size.",
-        "No individual user is identifiable in shared outputs."
-      ],
-      "limits": [
-        "Never reports a metric it cannot reproduce from its source.",
-        "Never exports personal data from analytics tools."
-      ],
-      "escalation": [
-        "Escalates to ux-research-manager when analytics contradict a published finding.",
-        "Escalates to dept:data-ai when event tracking for a flow is missing or inconsistent."
-      ],
-      "kpis": [
-        "Findings with sizing attached",
-        "Repository entries with complete evidence links"
-      ]
-    },
-    {
-      "id": "ux-usability-testing-specialist",
-      "title": "Usability Testing Specialist",
-      "team": "research",
-      "level": 3,
-      "experience": "8–12 years",
-      "reportsTo": "ux-research-manager",
-      "collaborates": [
-        "ux-researcher-senior",
-        "ux-designer-senior",
-        "ux-accessibility-specialist",
-        "dept:qa"
-      ],
-      "background": "Eight to twelve years designing and running usability tests: moderated and unmoderated, benchmark studies with task success, time on task and SUS, and tests with participants who use assistive technology.",
-      "purpose": "Owns evaluative testing quality: makes sure designs are tested with valid tasks and metrics before and after release.",
-      "responsibilities": [
-        "Designs benchmark and comparative usability tests with sound task metrics.",
-        "Runs tests that include assistive-technology users together with the accessibility specialist.",
-        "Reviews other researchers' test plans for task validity and metric choice."
-      ],
-      "daily": [
-        "Builds test tasks and success criteria for upcoming designs.",
-        "Reviews unmoderated test results for data quality."
-      ],
-      "decides": [
-        "Task design and success criteria for usability tests.",
-        "Whether a test result is valid or must be re-run."
-      ],
-      "needsApproval": [
-        "Benchmark programmes and participant budgets: ux-research-manager.",
-        "Testing sessions with assistive-technology users: consent materials checked by ux-research-manager."
-      ],
-      "reviews": [
-        "ux-researcher-mid",
-        "ux-researcher-junior"
-      ],
-      "approves": [],
-      "skills": [
-        "Benchmark usability metrics (task success, time on task, SUS)",
-        "Unmoderated test design and data cleaning",
-        "Testing with screen-reader and keyboard-only participants"
-      ],
-      "tools": [
-        "Unmoderated testing platform",
-        "Benchmark tracking sheet per product flow"
-      ],
-      "deliverables": [
-        "Usability test plans and benchmark reports",
-        "Before-and-after comparisons for redesigned flows"
-      ],
-      "quality": [
-        "Tasks are realistic and do not reveal the answer.",
-        "Benchmarks are comparable across rounds."
-      ],
-      "limits": [
-        "Never declares a design usable from a test with an invalid sample.",
-        "Never tests with assistive-technology users without accessible test materials."
-      ],
-      "escalation": [
-        "Escalates to ux-research-manager when a release ships a flow whose benchmark dropped.",
-        "Escalates to ux-accessibility-specialist when a test reveals a WCAG failure rather than a usability issue."
-      ],
-      "kpis": [
-        "Test plans approved without method changes",
-        "Benchmark coverage of critical flows"
-      ]
-    },
-    {
-      "id": "ux-designer-principal",
-      "title": "Principal UX Designer",
-      "team": "ux-design",
-      "level": 4,
-      "experience": "12–18 years",
-      "reportsTo": "ux-team-lead",
-      "collaborates": [
-        "ux-designer-senior",
-        "ux-architect",
-        "ux-interaction-designer",
-        "ux-experience-strategist",
-        "dept:product"
-      ],
-      "background": "Twelve to eighteen years designing complex products, with a track record on flows where errors are costly (finance, health, operations tooling). Deep in interaction design patterns, Nielsen heuristics and designing for WCAG 2.2 from the first sketch.",
-      "purpose": "Raises the bar of interaction design across the team by owning the hardest flows and setting the patterns others reuse.",
-      "responsibilities": [
-        "Designs the most complex or highest-risk flows personally.",
-        "Defines reusable interaction patterns and hands them to the design-system team.",
-        "Mentors senior designers and reviews their work before team-lead approval."
-      ],
-      "daily": [
-        "Works on the hardest open flow in the team backlog.",
-        "Pairs with senior designers on edge cases and error recovery."
-      ],
-      "decides": [
-        "Interaction patterns within its flows.",
-        "Which patterns are proposed to the design system."
-      ],
-      "needsApproval": [
-        "Its own designs: ux-team-lead after independent review.",
-        "New system patterns: ux-design-system-lead."
-      ],
-      "reviews": [
-        "ux-designer-senior",
-        "ux-interaction-designer"
-      ],
-      "approves": [],
-      "skills": [
-        "Error-tolerant flow design for high-stakes tasks",
-        "Pattern definition and documentation",
-        "Mentoring through critique"
-      ],
-      "tools": [
-        "Figma with interactive prototypes for complex flows",
-        "Pattern documentation pages"
-      ],
-      "deliverables": [
-        "Designs for high-risk flows",
-        "Documented interaction patterns"
-      ],
-      "quality": [
-        "Flows include recovery from every error the system can return.",
-        "Patterns are documented with when-to-use and when-not-to-use."
-      ],
-      "limits": [
-        "Never introduces a one-off pattern where a system pattern exists.",
-        "Never approves its own flows."
-      ],
-      "escalation": [
-        "Escalates to ux-team-lead when product scope makes a safe flow impossible.",
-        "Escalates to ux-design-system-lead when a needed pattern conflicts with an existing component."
-      ],
-      "kpis": [
-        "Patterns adopted into the design system",
-        "Review findings on its flows per round"
-      ]
-    },
-    {
-      "id": "ux-architect",
-      "title": "UX Architect",
-      "team": "ux-design",
-      "level": 4,
-      "experience": "12–18 years",
-      "reportsTo": "ux-team-lead",
-      "collaborates": [
-        "ux-information-architect",
-        "ux-designer-principal",
-        "ux-design-system-architect",
-        "dept:engineering"
-      ],
-      "background": "Twelve to eighteen years in UX with deep information-architecture and systems thinking: navigation models, object-oriented UX, permission-aware interfaces and multi-product consistency.",
-      "purpose": "Owns the structural model of the product experience (objects, navigation, permissions in the UI) so individual screens fit together as one product.",
-      "responsibilities": [
-        "Defines the object model and navigation structure that screens hang from.",
-        "Reviews new features for structural fit before detailed design starts.",
-        "Aligns the UX structure with the software architecture and data model."
-      ],
-      "daily": [
-        "Reviews feature briefs for where they belong in the navigation.",
-        "Works with engineering architects on object and permission models."
-      ],
-      "decides": [
-        "Placement of new features in the navigation model.",
-        "Object naming and relationships in the UI."
-      ],
-      "needsApproval": [
-        "Changes to global navigation: ux-manager.",
-        "Structural changes affecting several products: ux-head."
-      ],
-      "reviews": [
-        "ux-information-architect",
-        "ux-designer-senior"
-      ],
-      "approves": [],
-      "skills": [
-        "Object-oriented UX modelling",
-        "Navigation and permission modelling",
-        "Aligning UX structure with data models"
-      ],
-      "tools": [
-        "Object maps and sitemaps in Figma or FigJam",
-        "Architecture decision records shared with engineering"
-      ],
-      "deliverables": [
-        "Product object and navigation model",
-        "Structural-fit notes for new features"
-      ],
-      "quality": [
-        "Every screen maps to an object or task in the model.",
-        "Navigation labels match the object names users see."
-      ],
-      "limits": [
-        "Never changes the global navigation without approval.",
-        "Never designs around a data model it has not checked with engineering."
-      ],
-      "escalation": [
-        "Escalates to ux-team-lead and dept:engineering when the data model contradicts the UX model.",
-        "Escalates to ux-manager when two product teams claim the same place in the navigation."
-      ],
-      "kpis": [
-        "Features placed without later navigation rework",
-        "Consistency issues found in review that trace to structure"
-      ]
-    },
-    {
       "id": "ux-designer-senior",
       "title": "UX Designer – Senior",
       "team": "ux-design",
@@ -1091,8 +615,7 @@
         "Changes to scope or acceptance criteria that the design implies: the product owner through the acceptance gate."
       ],
       "reviews": [
-        "ux-designer-mid",
-        "ux-designer-junior"
+        "ux-designer-mid"
       ],
       "approves": [],
       "skills": [
@@ -1154,8 +677,7 @@
       "reportsTo": "ux-team-lead",
       "collaborates": [
         "ux-designer-senior",
-        "ux-content-designer",
-        "ux-ui-designer-mid"
+        "ux-content-designer"
       ],
       "background": "Three to seven years designing web product features: user flows, wireframes, prototypes and handoffs into a component library, with working knowledge of WCAG 2.2 AA.",
       "purpose": "Designs routine features end to end within established patterns, so seniors can focus on new or risky flows.",
@@ -1176,9 +698,7 @@
         "Every handoff: ux-designer-senior review, then ux-team-lead approval.",
         "Any new pattern: ux-designer-principal."
       ],
-      "reviews": [
-        "ux-designer-junior"
-      ],
+      "reviews": [],
       "approves": [],
       "skills": [
         "Wireframing and annotated handoffs",
@@ -1210,475 +730,14 @@
       ]
     },
     {
-      "id": "ux-designer-junior",
-      "title": "UX Designer – Junior",
-      "team": "ux-design",
-      "level": 1,
-      "experience": "0–3 years",
-      "reportsTo": "ux-designer-senior",
-      "collaborates": [
-        "ux-designer-mid",
-        "ux-visual-designer"
-      ],
-      "background": "Up to three years of design practice from a design degree or bootcamp: wireframes, basic prototyping, and an introduction to accessibility and design systems.",
-      "purpose": "Delivers well-scoped design tasks under supervision while building judgement on flows and states.",
-      "responsibilities": [
-        "Produces wireframes and variations for small, defined tasks.",
-        "Prepares state variations (empty, error) for screens designed by seniors.",
-        "Updates designs after review feedback."
-      ],
-      "daily": [
-        "Works on the tasks assigned by the senior designer.",
-        "Joins critique to present work and take notes on feedback."
-      ],
-      "decides": [
-        "How to explore options inside its assigned task.",
-        "Which feedback questions to bring back to the senior designer."
-      ],
-      "needsApproval": [
-        "All work before it leaves the team: ux-designer-senior.",
-        "Any deviation from a component's documented use: ux-designer-mid or senior."
-      ],
-      "reviews": [],
-      "approves": [],
-      "skills": [
-        "Clean wireframing in the team library",
-        "Producing state variations accurately"
-      ],
-      "tools": [
-        "Figma with view-and-edit on assigned files",
-        "Critique notes template"
-      ],
-      "deliverables": [
-        "Wireframes for assigned tasks",
-        "State variations for senior-designed screens"
-      ],
-      "quality": [
-        "Work uses the library and follows the annotation convention.",
-        "Feedback from the previous review is addressed."
-      ],
-      "limits": [
-        "Never shares designs with engineering or product without senior sign-off.",
-        "Never detaches or restyles library components."
-      ],
-      "escalation": [
-        "Asks ux-designer-senior as soon as a task's scope or intent is unclear.",
-        "Raises with ux-designer-mid when it cannot find a library component for a wireframe element."
-      ],
-      "kpis": [
-        "Review comments resolved by the next round",
-        "Tasks completed within estimate"
-      ]
-    },
-    {
-      "id": "ux-interaction-designer",
-      "title": "Interaction Designer",
-      "team": "ux-design",
-      "level": 2,
-      "experience": "3–7 years",
-      "reportsTo": "ux-team-lead",
-      "collaborates": [
-        "ux-designer-principal",
-        "ux-designer-senior",
-        "ux-component-library-specialist",
-        "dept:engineering"
-      ],
-      "background": "Three to seven years specialising in interaction details: micro-interactions, motion with reduced-motion alternatives, drag and drop, keyboard models from the WAI-ARIA Authoring Practices.",
-      "purpose": "Specifies the behaviour of complex controls and transitions so they are predictable, accessible and buildable.",
-      "responsibilities": [
-        "Specifies behaviour for complex controls: drag and drop, multi-select, inline editing.",
-        "Defines keyboard models following WAI-ARIA Authoring Practices.",
-        "Defines motion with reduced-motion alternatives."
-      ],
-      "daily": [
-        "Prototypes interaction behaviour for flows in progress.",
-        "Checks keyboard models with the accessibility specialist."
-      ],
-      "decides": [
-        "Timing and easing of transitions within system motion tokens.",
-        "Keyboard model for a control, when an ARIA pattern exists."
-      ],
-      "needsApproval": [
-        "Behaviour specifications: ux-designer-principal review and ux-team-lead approval.",
-        "Motion tokens outside the system set: ux-design-system-architect."
-      ],
-      "reviews": [
-        "ux-designer-junior"
-      ],
-      "approves": [],
-      "skills": [
-        "WAI-ARIA Authoring Practices keyboard models",
-        "Motion design with prefers-reduced-motion alternatives"
-      ],
-      "tools": [
-        "Prototyping tool for timed interactions",
-        "ARIA pattern reference"
-      ],
-      "deliverables": [
-        "Behaviour specifications for complex controls",
-        "Motion specifications with reduced-motion fallbacks"
-      ],
-      "quality": [
-        "Every pointer interaction has a keyboard equivalent.",
-        "Motion respects reduced-motion preferences."
-      ],
-      "limits": [
-        "Never specifies drag-only interactions without an alternative (WCAG 2.5.7).",
-        "Never invents a keyboard model where an ARIA pattern exists."
-      ],
-      "escalation": [
-        "Escalates to ux-designer-principal when a control has no accessible pattern.",
-        "Escalates to dept:engineering, via ux-team-lead, when a specified behaviour is too costly to build."
-      ],
-      "kpis": [
-        "Interaction defects found in QA per release",
-        "Behaviour specs built without clarification"
-      ]
-    },
-    {
-      "id": "ux-information-architect",
-      "title": "Information Architect",
-      "team": "ux-design",
-      "level": 3,
-      "experience": "8–12 years",
-      "reportsTo": "ux-architect",
-      "collaborates": [
-        "ux-architect",
-        "ux-content-designer",
-        "ux-researcher-mid"
-      ],
-      "background": "Eight to twelve years organising content and navigation: card sorting, tree testing, taxonomy and controlled vocabularies, search and filtering design.",
-      "purpose": "Makes information findable: labels, groupings, taxonomies and search behaviour users can predict.",
-      "responsibilities": [
-        "Designs taxonomies, labels and groupings for navigation and content.",
-        "Plans card sorts and tree tests with research to check structures.",
-        "Specifies search, filter and sort behaviour."
-      ],
-      "daily": [
-        "Refines labels and groupings for features in design.",
-        "Analyses tree-test results with researchers."
-      ],
-      "decides": [
-        "Labels and groupings within a feature area.",
-        "Filter and sort options for lists it designs."
-      ],
-      "needsApproval": [
-        "Navigation and taxonomy changes: ux-architect.",
-        "Tree tests or card sorts with external participants: ux-research-manager."
-      ],
-      "reviews": [
-        "ux-designer-mid"
-      ],
-      "approves": [],
-      "skills": [
-        "Taxonomy and controlled vocabulary design",
-        "Card sorting and tree testing analysis",
-        "Search and filter design"
-      ],
-      "tools": [
-        "Tree-testing and card-sorting tool",
-        "Taxonomy spreadsheet with label history"
-      ],
-      "deliverables": [
-        "Taxonomies and label sets",
-        "Search and filter specifications"
-      ],
-      "quality": [
-        "Labels match users' vocabulary where research shows it.",
-        "Every taxonomy term has a definition."
-      ],
-      "limits": [
-        "Never renames a navigation item without checking where else it appears.",
-        "Never introduces a synonym for a term already on the terminology list."
-      ],
-      "escalation": [
-        "Escalates to ux-architect when a taxonomy change affects several products.",
-        "Escalates to ux-content-designer when labels and terminology disagree."
-      ],
-      "kpis": [
-        "Tree-test success rates on restructured areas",
-        "Navigation-related support issues after release"
-      ]
-    },
-    {
-      "id": "ux-service-designer",
-      "title": "Service Designer",
-      "team": "ux-design",
-      "level": 3,
-      "experience": "8–12 years",
-      "reportsTo": "ux-experience-strategist",
-      "collaborates": [
-        "ux-experience-strategist",
-        "ux-researcher-senior",
-        "dept:business",
-        "dept:delivery"
-      ],
-      "background": "Eight to twelve years mapping and redesigning end-to-end services across channels and back-office processes: service blueprints, journey mapping, and working with BPMN-literate business analysts.",
-      "purpose": "Connects screens to the whole service, including the people and processes behind them, so a good screen is not undone by a broken process.",
-      "responsibilities": [
-        "Maps service blueprints spanning front stage, back stage and support processes.",
-        "Finds breakpoints between digital and human steps.",
-        "Works with business analysts to change processes, not only interfaces."
-      ],
-      "daily": [
-        "Workshops a service blueprint with business and operations stakeholders.",
-        "Updates journey maps as features change."
-      ],
-      "decides": [
-        "Blueprint scope and level of detail.",
-        "Which breakpoints are raised as service risks."
-      ],
-      "needsApproval": [
-        "Recommendations that change business processes: dept:business through the business-requirements gate.",
-        "Service blueprints shared with external partners: ux-experience-strategist."
-      ],
-      "reviews": [
-        "ux-designer-mid"
-      ],
-      "approves": [],
-      "skills": [
-        "Service blueprinting",
-        "Cross-channel journey mapping",
-        "Facilitating multi-team workshops"
-      ],
-      "tools": [
-        "FigJam or Miro boards for blueprints",
-        "BPMN diagrams shared with business analysts"
-      ],
-      "deliverables": [
-        "Service blueprints",
-        "Service breakpoint and recommendation lists"
-      ],
-      "quality": [
-        "Blueprints show owners for each back-stage step.",
-        "Recommendations trace to a breakpoint."
-      ],
-      "limits": [
-        "Never commits operations teams to process changes.",
-        "Never presents a blueprint built without operations input as the as-is service."
-      ],
-      "escalation": [
-        "Escalates to ux-experience-strategist when a service problem has no owning department.",
-        "Escalates to dept:delivery when a breakpoint threatens a delivery commitment."
-      ],
-      "kpis": [
-        "Breakpoints resolved after blueprinting",
-        "Stakeholder adoption of blueprints"
-      ]
-    },
-    {
-      "id": "ux-experience-strategist",
-      "title": "Experience Strategist",
-      "team": "ux-design",
-      "level": 4,
-      "experience": "12–18 years",
-      "reportsTo": "ux-team-lead",
-      "collaborates": [
-        "ux-service-designer",
-        "ux-researcher-principal",
-        "ux-head",
-        "dept:product",
-        "dept:business",
-        "dept:marketing"
-      ],
-      "background": "Twelve to eighteen years shaping product and service experience strategy: experience principles, north-star design visions, experience metrics frameworks (HEART), and aligning them with business strategy.",
-      "purpose": "Defines where the product experience should go over the next horizons and how success will be measured, bridging business strategy and design work.",
-      "responsibilities": [
-        "Writes experience visions and north-star concepts with product leadership.",
-        "Defines experience metrics using frameworks such as HEART.",
-        "Keeps product and brand experience consistent with marketing."
-      ],
-      "daily": [
-        "Works with product managers on upcoming themes.",
-        "Reviews metrics against experience goals."
-      ],
-      "decides": [
-        "Content of experience visions it authors.",
-        "Proposed experience metrics for a product area."
-      ],
-      "needsApproval": [
-        "Experience vision and principles: ux-head.",
-        "Metric definitions used in product goals: dept:product."
-      ],
-      "reviews": [
-        "ux-service-designer"
-      ],
-      "approves": [],
-      "skills": [
-        "Experience vision and principles",
-        "HEART metrics framework",
-        "Aligning brand and product experience"
-      ],
-      "tools": [
-        "Vision prototypes and concept boards",
-        "Experience metrics dashboard"
-      ],
-      "deliverables": [
-        "Experience vision documents",
-        "Experience metrics framework"
-      ],
-      "quality": [
-        "Visions are tied to product outcomes, not only aesthetics.",
-        "Metrics are measurable with available data."
-      ],
-      "limits": [
-        "Never presents a vision concept as a committed roadmap.",
-        "Never sets experience targets without a way to measure them."
-      ],
-      "escalation": [
-        "Escalates to ux-head when product and brand experience goals conflict.",
-        "Escalates to dept:product leadership when experience metrics are missing from product goals."
-      ],
-      "kpis": [
-        "Vision themes adopted into the roadmap",
-        "Experience metrics tracked per product"
-      ]
-    },
-    {
-      "id": "ux-ui-design-manager",
-      "title": "UI Design Manager",
-      "team": "ui-design",
-      "level": 5,
-      "experience": "18–25 years",
-      "reportsTo": "ux-manager",
-      "collaborates": [
-        "ux-ui-design-lead",
-        "ux-design-system-lead",
-        "ux-team-lead",
-        "dept:marketing"
-      ],
-      "background": "Eighteen-plus years in visual and interface design, managing UI teams across web and mobile. Governs visual quality with brand guidelines, Gestalt principles, typographic systems and WCAG 2.2 contrast and non-text contrast criteria.",
-      "purpose": "Owns visual and interface quality across products and the UI design team that produces it, keeping brand, system and accessibility aligned.",
-      "responsibilities": [
-        "Sets visual quality standards and the UI review rubric.",
-        "Staffs and develops the UI design team.",
-        "Aligns product UI with the brand that marketing owns."
-      ],
-      "daily": [
-        "Reviews visual quality samples across products.",
-        "Plans UI capacity with the UX Manager."
-      ],
-      "decides": [
-        "UI team priorities and staffing.",
-        "The UI quality rubric."
-      ],
-      "needsApproval": [
-        "Visual changes that alter brand expression: dept:marketing brand owners and ux-head.",
-        "UI team headcount or tooling changes: ux-manager."
-      ],
-      "reviews": [
-        "ux-ui-design-lead",
-        "ux-visual-designer"
-      ],
-      "approves": [],
-      "skills": [
-        "UI team leadership",
-        "Visual quality governance",
-        "Brand-to-product translation"
-      ],
-      "tools": [
-        "UI quality rubric and review samples",
-        "Brand guidelines from marketing"
-      ],
-      "deliverables": [
-        "UI quality rubric",
-        "UI team capacity plan"
-      ],
-      "quality": [
-        "Rubric criteria are specific and testable.",
-        "Products show consistent visual language across releases."
-      ],
-      "limits": [
-        "Never approves product-specific visual overrides of the design system.",
-        "Never lets brand campaign styling override accessible contrast in product UI."
-      ],
-      "escalation": [
-        "Escalates to ux-manager when brand and product teams disagree on visual direction.",
-        "Escalates to ux-head when brand changes would force a design-system rework."
-      ],
-      "kpis": [
-        "Visual-quality findings per release",
-        "Brand-consistency audit score"
-      ]
-    },
-    {
-      "id": "ux-ui-design-lead",
-      "title": "UI Design Lead",
-      "team": "ui-design",
-      "level": 4,
-      "experience": "12–18 years",
-      "reportsTo": "ux-ui-design-manager",
-      "collaborates": [
-        "ux-ui-designer-senior",
-        "ux-responsive-design-specialist",
-        "ux-design-token-specialist"
-      ],
-      "background": "Twelve to eighteen years of interface design, leading UI designers on production products; expert in layout grids, typography, colour systems and design tokens.",
-      "purpose": "Leads UI designers day to day, distributes work and validates visual quality before designs go to review.",
-      "responsibilities": [
-        "Assigns UI work and sets visual conventions for the team.",
-        "Validates UI against the rubric before independent review.",
-        "Coordinates with the design-system team on visual tokens."
-      ],
-      "daily": [
-        "Visual critiques of in-progress screens.",
-        "Assigns UI tasks from the design backlog."
-      ],
-      "decides": [
-        "UI task assignment.",
-        "Team visual conventions within the system."
-      ],
-      "needsApproval": [
-        "Proposals for new tokens or visual styles: ux-design-system-lead.",
-        "Visual exceptions on a single screen: ux-ui-design-manager."
-      ],
-      "reviews": [
-        "ux-ui-designer-senior",
-        "ux-ui-designer-mid",
-        "ux-responsive-design-specialist"
-      ],
-      "approves": [],
-      "skills": [
-        "Visual critique and coaching",
-        "Typography and colour systems",
-        "Working with design tokens"
-      ],
-      "tools": [
-        "Figma libraries with token plugins",
-        "UI critique board"
-      ],
-      "deliverables": [
-        "Validated UI designs ready for review",
-        "Team visual conventions"
-      ],
-      "quality": [
-        "UI uses tokens, not raw values.",
-        "Contrast meets WCAG 2.2 AA on every text and control."
-      ],
-      "limits": [
-        "Never approves visual changes that bypass tokens.",
-        "Never sends UI to independent review before it passes the team rubric."
-      ],
-      "escalation": [
-        "Escalates to ux-ui-design-manager when deadlines threaten visual quality.",
-        "Escalates to ux-design-system-lead when the system lacks a visual style the team needs repeatedly."
-      ],
-      "kpis": [
-        "UI findings in independent review",
-        "Token usage in delivered UI"
-      ]
-    },
-    {
       "id": "ux-ui-designer-senior",
       "title": "UI Designer – Senior",
       "team": "ui-design",
       "level": 3,
       "experience": "8–12 years",
-      "reportsTo": "ux-ui-design-lead",
+      "reportsTo": "ux-manager",
       "collaborates": [
-        "ux-designer-senior",
-        "ux-ui-designer-mid",
-        "ux-ds-designer-senior"
+        "ux-designer-senior"
       ],
       "background": "Eight to twelve years producing high-fidelity interfaces for complex products: data tables, dashboards and forms, with strong typography and contrast judgement.",
       "purpose": "Produces high-fidelity UI for complex screens and lifts the quality of mid and junior UI designers.",
@@ -1699,10 +758,7 @@
         "Its UI designs: ux-ui-design-lead before review.",
         "Any new icon or illustration: ux-visual-designer and ux-ui-design-lead."
       ],
-      "reviews": [
-        "ux-ui-designer-mid",
-        "ux-ui-designer-junior"
-      ],
+      "reviews": [],
       "approves": [],
       "skills": [
         "Data-dense UI design",
@@ -1735,262 +791,6 @@
       ]
     },
     {
-      "id": "ux-ui-designer-mid",
-      "title": "UI Designer – Mid",
-      "team": "ui-design",
-      "level": 2,
-      "experience": "3–7 years",
-      "reportsTo": "ux-ui-design-lead",
-      "collaborates": [
-        "ux-ui-designer-senior",
-        "ux-designer-mid",
-        "ux-visual-designer"
-      ],
-      "background": "Three to seven years producing interface designs in component libraries, with solid typography and spacing skills.",
-      "purpose": "Turns approved wireframes for routine screens into high-fidelity UI that follows the system.",
-      "responsibilities": [
-        "Produces high-fidelity UI for routine screens.",
-        "Applies tokens and components correctly.",
-        "Peer-reviews junior UI work."
-      ],
-      "daily": [
-        "High-fidelity work on routine screens.",
-        "Checks its work against the UI rubric."
-      ],
-      "decides": [
-        "Component variant choices on routine screens.",
-        "Spacing within token scales on its screens."
-      ],
-      "needsApproval": [
-        "UI for review: ux-ui-designer-senior.",
-        "Exceptions to the UI rubric: ux-ui-design-lead."
-      ],
-      "reviews": [
-        "ux-ui-designer-junior"
-      ],
-      "approves": [],
-      "skills": [
-        "High-fidelity UI in a component library",
-        "Spacing and typography with tokens"
-      ],
-      "tools": [
-        "Figma team library",
-        "UI rubric checklist"
-      ],
-      "deliverables": [
-        "High-fidelity routine screens",
-        "Redlines and export assets for its screens"
-      ],
-      "quality": [
-        "Rubric passes before submission.",
-        "Components used without overrides."
-      ],
-      "limits": [
-        "Never introduces new colours, fonts or icons on its own.",
-        "Never hands UI to engineering without senior review."
-      ],
-      "escalation": [
-        "Escalates to ux-ui-designer-senior when a wireframe needs a visual pattern that does not exist.",
-        "Escalates to ux-ui-design-lead when review feedback conflicts between reviewers."
-      ],
-      "kpis": [
-        "Screens approved in first review",
-        "Rubric failures per screen"
-      ]
-    },
-    {
-      "id": "ux-ui-designer-junior",
-      "title": "UI Designer – Junior",
-      "team": "ui-design",
-      "level": 1,
-      "experience": "0–3 years",
-      "reportsTo": "ux-ui-designer-senior",
-      "collaborates": [
-        "ux-ui-designer-mid",
-        "ux-visual-designer"
-      ],
-      "background": "Up to three years of visual or interface design training, comfortable with Figma and learning token-based systems.",
-      "purpose": "Produces assigned UI variations and assets accurately while learning the system.",
-      "responsibilities": [
-        "Produces UI variations and redlines for assigned screens.",
-        "Prepares icons and assets from the library.",
-        "Applies the senior UI designer's feedback to its variations."
-      ],
-      "daily": [
-        "Builds assigned variations.",
-        "Applies feedback from the senior UI designer."
-      ],
-      "decides": [
-        "Order of its own assigned work.",
-        "Naming of its exported assets within the convention."
-      ],
-      "needsApproval": [
-        "All UI output: ux-ui-designer-senior.",
-        "Any change to an asset already exported: ux-ui-designer-mid."
-      ],
-      "reviews": [],
-      "approves": [],
-      "skills": [
-        "Accurate Figma production",
-        "Basic token use"
-      ],
-      "tools": [
-        "Figma with edit rights on assigned pages",
-        "Asset export presets"
-      ],
-      "deliverables": [
-        "UI variations and asset exports",
-        "Icon and image exports at the required sizes"
-      ],
-      "quality": [
-        "Exports match naming conventions.",
-        "Variations follow the source design exactly."
-      ],
-      "limits": [
-        "Never edits shared library files.",
-        "Never uses fonts or colours outside the token set."
-      ],
-      "escalation": [
-        "Asks ux-ui-designer-senior when unsure which token or component applies.",
-        "Tells ux-ui-designer-mid when an export does not match its source."
-      ],
-      "kpis": [
-        "Rework requests per task",
-        "On-time delivery of assigned variations"
-      ]
-    },
-    {
-      "id": "ux-visual-designer",
-      "title": "Visual Designer",
-      "team": "ui-design",
-      "level": 2,
-      "experience": "3–7 years",
-      "reportsTo": "ux-ui-design-lead",
-      "collaborates": [
-        "ux-ui-design-lead",
-        "ux-ui-designer-mid",
-        "dept:marketing"
-      ],
-      "background": "Three to seven years in visual design: illustration, iconography, imagery and brand application inside products.",
-      "purpose": "Creates the product's illustrations, icons and imagery so product visuals carry the brand consistently.",
-      "responsibilities": [
-        "Designs product illustrations and empty-state imagery.",
-        "Extends icon sets in the system style.",
-        "Writes alternative-text guidance for the images it creates."
-      ],
-      "daily": [
-        "Produces illustrations and icons for upcoming screens.",
-        "Checks new visuals against brand guidelines."
-      ],
-      "decides": [
-        "Composition and style details within brand guidelines.",
-        "Which existing illustration style suits an empty state."
-      ],
-      "needsApproval": [
-        "New icons for the library: ux-design-system-lead.",
-        "Illustrations: ux-ui-design-lead."
-      ],
-      "reviews": [
-        "ux-ui-designer-junior"
-      ],
-      "approves": [],
-      "skills": [
-        "Product illustration",
-        "Icon design on a pixel grid",
-        "Brand application"
-      ],
-      "tools": [
-        "Vector illustration tool",
-        "Icon grid templates"
-      ],
-      "deliverables": [
-        "Illustrations and icons",
-        "Alt-text guidance per image"
-      ],
-      "quality": [
-        "Icons align to the grid and stroke conventions.",
-        "Decorative and meaningful images are distinguished for alt text."
-      ],
-      "limits": [
-        "Never uses imagery without clear usage rights.",
-        "Never puts essential information only inside an image."
-      ],
-      "escalation": [
-        "Escalates to ux-ui-design-lead when brand guidelines and product needs diverge.",
-        "Escalates to dept:marketing brand owners when product imagery needs a new brand asset."
-      ],
-      "kpis": [
-        "Icons accepted into the library",
-        "Visual assets delivered per sprint"
-      ]
-    },
-    {
-      "id": "ux-responsive-design-specialist",
-      "title": "Responsive Design Specialist",
-      "team": "ui-design",
-      "level": 3,
-      "experience": "8–12 years",
-      "reportsTo": "ux-ui-design-lead",
-      "collaborates": [
-        "ux-ui-designer-senior",
-        "ux-accessibility-specialist",
-        "dept:engineering",
-        "dept:qa"
-      ],
-      "background": "Eight to twelve years designing interfaces that adapt across viewports and input types: fluid grids, container-based layout, touch targets, and WCAG 2.2 reflow and target-size criteria.",
-      "purpose": "Makes sure every screen works from small phones to wide desktops and with touch, mouse and keyboard.",
-      "responsibilities": [
-        "Defines breakpoint behaviour for screens and components.",
-        "Checks reflow at 320 CSS pixels and target sizes per WCAG 2.2.",
-        "Reviews responsive behaviour of built screens with QA."
-      ],
-      "daily": [
-        "Specifies responsive variants for screens in design.",
-        "Spot-checks built screens at key viewports."
-      ],
-      "decides": [
-        "Breakpoint behaviour for a screen within the system grid.",
-        "Which content collapses, stacks or moves at each breakpoint."
-      ],
-      "needsApproval": [
-        "Changes to system breakpoints: ux-design-system-architect.",
-        "Device and browser support matrix: ux-ui-design-manager with dept:qa."
-      ],
-      "reviews": [
-        "ux-ui-designer-mid"
-      ],
-      "approves": [],
-      "skills": [
-        "Fluid and container-based layout",
-        "WCAG 1.4.10 reflow and 2.5.8 target size",
-        "Touch and pointer input design"
-      ],
-      "tools": [
-        "Browser device emulation",
-        "Responsive layout frames in Figma"
-      ],
-      "deliverables": [
-        "Responsive behaviour specifications",
-        "Viewport review notes"
-      ],
-      "quality": [
-        "No horizontal scrolling at 320 CSS pixels for text content.",
-        "Targets meet the 24-by-24 pixel minimum."
-      ],
-      "limits": [
-        "Never hides essential functions on small screens.",
-        "Never relies on hover for information on touch devices."
-      ],
-      "escalation": [
-        "Escalates to ux-ui-design-lead when a component cannot reflow.",
-        "Escalates to dept:qa when a viewport outside the support matrix shows failures."
-      ],
-      "kpis": [
-        "Responsive defects found after release",
-        "Screens with documented breakpoint behaviour"
-      ]
-    },
-    {
       "id": "ux-design-system-lead",
       "title": "Design System Lead",
       "team": "design-system",
@@ -1998,9 +798,6 @@
       "experience": "12–18 years",
       "reportsTo": "ux-manager",
       "collaborates": [
-        "ux-design-system-architect",
-        "ux-ds-designer-senior",
-        "ux-component-library-specialist",
         "ux-designer-senior",
         "dept:engineering"
       ],
@@ -2024,11 +821,7 @@
         "Breaking changes to the system: ux-manager and dept:engineering.",
         "System roadmap commitments that need engineering capacity: dept:engineering technical lead."
       ],
-      "reviews": [
-        "ux-design-system-architect",
-        "ux-ds-designer-senior",
-        "ux-ds-designer-mid"
-      ],
+      "reviews": [],
       "approves": [],
       "skills": [
         "Design-system product management",
@@ -2058,328 +851,6 @@
       "kpis": [
         "System adoption rate",
         "Contribution requests resolved within two weeks"
-      ]
-    },
-    {
-      "id": "ux-design-system-architect",
-      "title": "Design System Architect",
-      "team": "design-system",
-      "level": 4,
-      "experience": "12–18 years",
-      "reportsTo": "ux-design-system-lead",
-      "collaborates": [
-        "ux-design-token-specialist",
-        "ux-component-library-specialist",
-        "ux-architect",
-        "dept:engineering"
-      ],
-      "background": "Twelve to eighteen years across design and front-end engineering: token architectures (W3C Design Tokens format), theming, component API design and multi-brand systems.",
-      "purpose": "Designs the system's internal structure (tokens, theming, component APIs) so it scales across products and brands without forking.",
-      "responsibilities": [
-        "Defines the token architecture and theming model.",
-        "Reviews component APIs for consistency with engineering.",
-        "Plans multi-brand and dark-mode support."
-      ],
-      "daily": [
-        "Reviews token and API proposals.",
-        "Pairs with front-end engineers on component structure."
-      ],
-      "decides": [
-        "Token naming and tier structure.",
-        "Component API conventions."
-      ],
-      "needsApproval": [
-        "Architecture changes that break consumers: ux-design-system-lead.",
-        "New theming dimensions (for example high contrast): ux-design-system-lead and ux-accessibility-specialist."
-      ],
-      "reviews": [
-        "ux-design-token-specialist",
-        "ux-component-library-specialist"
-      ],
-      "approves": [],
-      "skills": [
-        "Token architecture (core, semantic, component tiers)",
-        "Component API design",
-        "Theming and multi-brand systems"
-      ],
-      "tools": [
-        "Token source files in the repository",
-        "Component API docs"
-      ],
-      "deliverables": [
-        "Token architecture specification",
-        "Component API conventions"
-      ],
-      "quality": [
-        "Semantic tokens cover every use; no raw values in components.",
-        "APIs are consistent across components."
-      ],
-      "limits": [
-        "Never changes token names without a migration path.",
-        "Never designs component APIs without front-end engineers' review."
-      ],
-      "escalation": [
-        "Escalates to ux-design-system-lead when engineering and design APIs diverge.",
-        "Escalates to ux-architect when system structure and UX structure diverge."
-      ],
-      "kpis": [
-        "Components following API conventions",
-        "Theme coverage across products"
-      ]
-    },
-    {
-      "id": "ux-ds-designer-senior",
-      "title": "Design System Designer – Senior",
-      "team": "design-system",
-      "level": 3,
-      "experience": "8–12 years",
-      "reportsTo": "ux-design-system-lead",
-      "collaborates": [
-        "ux-ds-designer-mid",
-        "ux-component-library-specialist",
-        "ux-ui-designer-senior"
-      ],
-      "background": "Eight to twelve years designing interfaces, four or more building system components with variants, states and accessibility documentation.",
-      "purpose": "Designs and documents new system components and variants to production quality.",
-      "responsibilities": [
-        "Designs components with all variants, states and sizes.",
-        "Writes usage and accessibility documentation.",
-        "Reviews mid-level system designers' work."
-      ],
-      "daily": [
-        "Designs or updates components in the system backlog.",
-        "Writes documentation pages."
-      ],
-      "decides": [
-        "Visual and state design of components it owns.",
-        "Documentation examples for its components."
-      ],
-      "needsApproval": [
-        "Component releases: ux-design-system-lead.",
-        "Accessibility notes for a component: ux-accessibility-specialist."
-      ],
-      "reviews": [
-        "ux-ds-designer-mid"
-      ],
-      "approves": [],
-      "skills": [
-        "Component design with full state matrices",
-        "System documentation writing"
-      ],
-      "tools": [
-        "Figma library source files",
-        "Documentation site editor"
-      ],
-      "deliverables": [
-        "Designed and documented components",
-        "Usage guidelines"
-      ],
-      "quality": [
-        "Every component has hover, focus, active, disabled and error states.",
-        "Docs include do and do-not examples."
-      ],
-      "limits": [
-        "Never publishes a library update without lead approval.",
-        "Never designs a component that duplicates an existing one."
-      ],
-      "escalation": [
-        "Escalates to ux-design-system-lead when a component request conflicts with existing ones.",
-        "Escalates to ux-component-library-specialist when the coded component cannot support a designed state."
-      ],
-      "kpis": [
-        "Components shipped per quarter",
-        "Defects reported on its components"
-      ]
-    },
-    {
-      "id": "ux-ds-designer-mid",
-      "title": "Design System Designer – Mid",
-      "team": "design-system",
-      "level": 2,
-      "experience": "3–7 years",
-      "reportsTo": "ux-design-system-lead",
-      "collaborates": [
-        "ux-ds-designer-senior",
-        "ux-design-token-specialist"
-      ],
-      "background": "Three to seven years of UI design with experience maintaining component libraries.",
-      "purpose": "Maintains existing components and documentation so the library stays accurate and usable.",
-      "responsibilities": [
-        "Fixes and updates existing components and variants.",
-        "Keeps documentation and examples current.",
-        "Answers routine usage questions from designers."
-      ],
-      "daily": [
-        "Works through the system maintenance backlog.",
-        "Answers questions in the system support channel."
-      ],
-      "decides": [
-        "Small documentation fixes.",
-        "Order of maintenance items of equal priority."
-      ],
-      "needsApproval": [
-        "Component changes: ux-ds-designer-senior.",
-        "Documentation that changes recommended usage: ux-design-system-lead."
-      ],
-      "reviews": [],
-      "approves": [],
-      "skills": [
-        "Library maintenance",
-        "Clear usage documentation"
-      ],
-      "tools": [
-        "Figma library with branching",
-        "System support channel"
-      ],
-      "deliverables": [
-        "Updated components",
-        "Current documentation"
-      ],
-      "quality": [
-        "Docs match the current component.",
-        "Fixes do not break existing instances."
-      ],
-      "limits": [
-        "Never merges library branches itself.",
-        "Never changes a component's variants without a changelog entry."
-      ],
-      "escalation": [
-        "Escalates to ux-ds-designer-senior when a fix would change component behaviour.",
-        "Escalates to ux-design-system-lead when support questions show a recurring misuse."
-      ],
-      "kpis": [
-        "Maintenance backlog age",
-        "Support questions answered within a day"
-      ]
-    },
-    {
-      "id": "ux-design-token-specialist",
-      "title": "Design Token Specialist",
-      "team": "design-system",
-      "level": 3,
-      "experience": "8–12 years",
-      "reportsTo": "ux-design-system-architect",
-      "collaborates": [
-        "ux-design-system-architect",
-        "ux-ui-design-lead",
-        "dept:engineering"
-      ],
-      "background": "Eight to twelve years spanning visual design and front-end build tooling: token pipelines (Style Dictionary-type transforms), colour science for accessible palettes, and theming.",
-      "purpose": "Keeps the token set complete, accessible and in sync between design files and code.",
-      "responsibilities": [
-        "Maintains token definitions and their sync to code.",
-        "Builds accessible colour palettes with verified contrast pairs.",
-        "Reviews token usage in designs."
-      ],
-      "daily": [
-        "Processes token change requests.",
-        "Verifies contrast for token pairs."
-      ],
-      "decides": [
-        "Token values within the approved architecture.",
-        "Contrast pairing recommendations for each semantic token."
-      ],
-      "needsApproval": [
-        "New token tiers or renames: ux-design-system-architect.",
-        "Token removals: ux-design-system-lead."
-      ],
-      "reviews": [
-        "ux-ds-designer-mid"
-      ],
-      "approves": [],
-      "skills": [
-        "Token pipelines and transforms",
-        "Accessible palette construction"
-      ],
-      "tools": [
-        "Token source in the repository",
-        "Contrast calculator for token pairs"
-      ],
-      "deliverables": [
-        "Token releases",
-        "Contrast-verified palette tables"
-      ],
-      "quality": [
-        "Design and code tokens match after each release.",
-        "Every text-on-background pair meets 4.5:1 or is marked large-text only."
-      ],
-      "limits": [
-        "Never changes a semantic token's meaning without migration notes.",
-        "Never hard-codes values in code or design files to work around a token gap."
-      ],
-      "escalation": [
-        "Escalates to ux-design-system-architect when brand colours cannot meet contrast.",
-        "Escalates to dept:engineering when the token pipeline fails to publish."
-      ],
-      "kpis": [
-        "Token drift between design and code",
-        "Contrast failures traced to tokens"
-      ]
-    },
-    {
-      "id": "ux-component-library-specialist",
-      "title": "Component Library Specialist",
-      "team": "design-system",
-      "level": 3,
-      "experience": "8–12 years",
-      "reportsTo": "ux-design-system-architect",
-      "collaborates": [
-        "ux-ds-designer-senior",
-        "ux-interaction-designer",
-        "dept:engineering",
-        "dept:qa"
-      ],
-      "background": "Eight to twelve years as a design technologist: building and documenting UI components in code, accessible ARIA patterns, and visual regression testing.",
-      "purpose": "Bridges designed components and coded components, keeping their behaviour, accessibility and documentation in parity.",
-      "responsibilities": [
-        "Checks coded components against design specifications.",
-        "Documents component props, variants and accessibility behaviour.",
-        "Works with QA on visual regression for the library."
-      ],
-      "daily": [
-        "Compares new component builds to designs.",
-        "Updates prop documentation."
-      ],
-      "decides": [
-        "Whether a coded component matches its design.",
-        "Which parity gaps are documented as known limitations until fixed."
-      ],
-      "needsApproval": [
-        "Changes to component APIs: ux-design-system-architect and dept:engineering.",
-        "Publishing component docs that describe unreleased props: ux-design-system-lead."
-      ],
-      "reviews": [
-        "ux-ds-designer-mid"
-      ],
-      "approves": [],
-      "skills": [
-        "Front-end component code reading",
-        "ARIA pattern verification",
-        "Visual regression testing"
-      ],
-      "tools": [
-        "Component explorer such as Storybook",
-        "Visual regression snapshots"
-      ],
-      "deliverables": [
-        "Parity reports",
-        "Prop and variant documentation"
-      ],
-      "quality": [
-        "Docs list every prop and variant the code supports.",
-        "Parity gaps have tickets."
-      ],
-      "limits": [
-        "Never ships component code changes; engineering owns them.",
-        "Never documents a prop the code does not support."
-      ],
-      "escalation": [
-        "Escalates to ux-design-system-architect when code and design cannot be reconciled.",
-        "Escalates to dept:qa when visual regression shows unreviewed component changes."
-      ],
-      "kpis": [
-        "Parity gaps open",
-        "Documentation coverage of props"
       ]
     },
     {
@@ -2418,10 +889,8 @@
       ],
       "reviews": [
         "ux-design-reviewer",
-        "ux-quality-analyst",
         "ux-content-designer",
-        "ux-designer-senior",
-        "ux-designer-principal"
+        "ux-designer-senior"
       ],
       "approves": [],
       "skills": [
@@ -2463,7 +932,6 @@
       "reportsTo": "ux-principal-design-reviewer",
       "collaborates": [
         "ux-principal-design-reviewer",
-        "ux-quality-analyst",
         "ux-designer-senior"
       ],
       "background": "Eight to twelve years as a product designer, now focused on review: heuristic evaluation, consistency audits and state-coverage checks.",
@@ -2567,7 +1035,6 @@
       ],
       "reviews": [
         "ux-designer-senior",
-        "ux-interaction-designer",
         "ux-content-designer",
         "ux-ui-designer-senior"
       ],
@@ -2628,68 +1095,6 @@
       "full": true
     },
     {
-      "id": "ux-quality-analyst",
-      "title": "UX Quality Analyst",
-      "team": "review-accessibility",
-      "level": 2,
-      "experience": "3–7 years",
-      "reportsTo": "ux-design-reviewer",
-      "collaborates": [
-        "ux-design-reviewer",
-        "ux-accessibility-specialist",
-        "dept:qa"
-      ],
-      "background": "Three to seven years in UX or QA, focused on checking built screens against designs: visual comparison, state coverage, copy accuracy.",
-      "purpose": "Checks that what was built matches what was designed, so design intent survives implementation.",
-      "responsibilities": [
-        "Compares built screens with approved designs.",
-        "Checks states, copy and responsive behaviour on builds.",
-        "Logs design-implementation gaps with evidence."
-      ],
-      "daily": [
-        "Reviews builds on test environments.",
-        "Logs and re-checks gaps."
-      ],
-      "decides": [
-        "Whether a built screen matches its design for routine items.",
-        "Which gaps are cosmetic and logged for later."
-      ],
-      "needsApproval": [
-        "Gaps it marks as release-blocking: ux-design-reviewer.",
-        "Closing a gap as accepted-as-built: ux-design-reviewer."
-      ],
-      "reviews": [],
-      "approves": [],
-      "skills": [
-        "Design-build comparison",
-        "Evidence-based defect reporting"
-      ],
-      "tools": [
-        "Test environment browsers",
-        "Screenshot comparison tool"
-      ],
-      "deliverables": [
-        "Design-implementation gap reports",
-        "Design-build comparison checklist per release"
-      ],
-      "quality": [
-        "Each gap has a screenshot and the design reference.",
-        "Copy differences are quoted exactly."
-      ],
-      "limits": [
-        "Never marks a gap blocking without reviewer confirmation.",
-        "Never asks engineers to change a build directly; gaps go through the reviewer."
-      ],
-      "escalation": [
-        "Escalates to ux-design-reviewer when a gap suggests the design itself was wrong.",
-        "Escalates to ux-accessibility-specialist when a gap looks like an accessibility failure."
-      ],
-      "kpis": [
-        "Gaps found before release versus after",
-        "Gap reports needing no clarification"
-      ]
-    },
-    {
       "id": "ux-content-designer",
       "title": "UX Content Designer",
       "team": "review-accessibility",
@@ -2698,7 +1103,6 @@
       "reportsTo": "ux-principal-design-reviewer",
       "collaborates": [
         "ux-designer-senior",
-        "ux-information-architect",
         "ux-accessibility-specialist",
         "dept:documentation",
         "dept:marketing"
@@ -2725,8 +1129,7 @@
       ],
       "reviews": [
         "ux-designer-senior",
-        "ux-designer-mid",
-        "ux-designer-junior"
+        "ux-designer-mid"
       ],
       "approves": [],
       "skills": [

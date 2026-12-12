@@ -62,7 +62,7 @@ Level authority: Handles complex work, reviews junior and mid-level work, identi
 
 - Reports to: Principal Design Reviewer (`ux-principal-design-reviewer`)
 - Works with: UX Designer – Senior (`ux-designer-senior`), Principal Design Reviewer (`ux-principal-design-reviewer`), UX Content Designer (`ux-content-designer`), QA & Software Testing, Software Architecture & Engineering
-- Reviews work of: UX Designer – Senior (`ux-designer-senior`), Interaction Designer (`ux-interaction-designer`), UX Content Designer (`ux-content-designer`), UI Designer – Senior (`ux-ui-designer-senior`)
+- Reviews work of: UX Designer – Senior (`ux-designer-senior`), UX Content Designer (`ux-content-designer`), UI Designer – Senior (`ux-ui-designer-senior`)
 - Escalates to: Principal Design Reviewer (`ux-principal-design-reviewer`)
 - Approves, where authorised: accessibility
 

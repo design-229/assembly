@@ -36,6 +36,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const arr = (items, description) => ({ type: 'array', items, description });
 const S = { type: 'string' };
 
+// Optional stages the analyst may skip for a job that does not need them.
+const SKIPPABLE = ['prd', 'acceptance', 'research', 'ux', 'data-ai', 'delivery', 'accessibility', 'deploy-plan', 'launch', 'retro'];
+
 export class Factory {
   constructor(cfg) {
     this.cfg = cfg;
@@ -469,8 +472,8 @@ export class Factory {
     js.requirements = (spec.requirements || []).length;
     js.docs ||= {};
     if (!js.plan) {
-      if (this.hasStage('prd')) await this.docStage(key, 'prd', { problem: text, spec });
-      if (this.hasStage('acceptance')) spec = await this.acceptance(key, label, text, spec);
+      if (this.wants(key, 'prd')) await this.docStage(key, 'prd', { problem: text, spec });
+      if (this.wants(key, 'acceptance')) spec = await this.acceptance(key, label, text, spec);
     }
 
     await reporter.stage('plan', `${label}: architecture, UX design and planning`);
@@ -478,15 +481,15 @@ export class Factory {
     // A job that was already planned (a restart) keeps its plan and does not design again.
     if (!js.plan) {
       js.design ??= await this.tracked(key, 'architecture', `architect-${key}`, () => this.architect(key, spec), (d) => `${oneLine(d.summary || '')}${d.api?.length ? ` · ${d.api.length} API endpoint(s)` : ''}`);
-      if (this.hasStage('data-ai')) await this.dataAiReview(key, spec, js);
+      if (this.wants(key, 'data-ai')) await this.dataAiReview(key, spec, js);
       const needsUi = (spec.requirements || []).some((r) => r.area !== 'backend');
-      if (this.hasStage('research')) {
+      if (this.wants(key, 'research')) {
         if (needsUi) await this.docStage(key, 'research', { spec });
         else this.board.stageDone(key, 'research', { summary: 'Not needed: this job has no screen work.' });
       }
       if (js.ux === undefined) {
-        if (needsUi) js.ux = await this.tracked(key, 'ux', `design-${key}`, () => this.designUx(key, spec, js.design), (u) => (u ? `${(u.screens || []).length} screen(s): ${oneLine(u.summary || '')}` : 'No UX spec returned; engineers follow the existing screens.'));
-        else { js.ux = null; this.board.stageDone(key, 'ux', { summary: 'Not needed: this job has no screen work.' }); }
+        if (needsUi && this.wants(key, 'ux')) js.ux = await this.tracked(key, 'ux', `design-${key}`, () => this.designUx(key, spec, js.design), (u) => (u ? `${(u.screens || []).length} screen(s): ${oneLine(u.summary || '')}` : 'No UX spec returned; engineers follow the existing screens.'));
+        else { js.ux = null; if (this.board.stage(key, 'ux')?.status !== 'done') this.board.stageDone(key, 'ux', { summary: 'Not needed: this job has no screen work.' }); }
       }
       this.save();
     }
@@ -505,7 +508,7 @@ export class Factory {
     this.writeBoard();
     reporter.update({ progress: this.board.progress() });
     this.save();
-    if (this.hasStage('delivery')) await this.docStage(key, 'delivery', { spec, tasks: tasks.map((t) => ({ id: t.id, title: t.title, area: t.area })) });
+    if (this.wants(key, 'delivery')) await this.docStage(key, 'delivery', { spec, tasks: tasks.map((t) => ({ id: t.id, title: t.title, area: t.area })) });
 
     await this.implementTasks(key, label, spec);
     await this.finishJob(key, label, spec, issue);
@@ -594,7 +597,7 @@ export class Factory {
       check = await this.verifyLoop(key, label, spec);
     }
 
-    if (this.hasStage('accessibility')) {
+    if (this.wants(key, 'accessibility')) {
       const needsUi = (spec.requirements || []).some((r) => r.area !== 'backend');
       if (needsUi && this.server) {
         await this.gateStage(key, 'accessibility', {
@@ -663,7 +666,7 @@ export class Factory {
         this.logger.decision({ topic: `${label}: open high security findings`, decision: 'Released with the risk accepted', reason: 'A person accepted the risk in place of the CISO.', by: ans.by || 'human' });
       }
     }
-    if (this.hasStage('deploy-plan')) {
+    if (this.wants(key, 'deploy-plan')) {
       const { stat } = await this.git.diff(js.startSha);
       await this.docStage(key, 'deploy-plan', { spec, commands: this.commands, changedFiles: stat });
     }
@@ -679,8 +682,8 @@ export class Factory {
     js.finalTests = check.tests;
     this.board.stageDone(key, 'release', { summary: `Shipped${check.tests ? ` · tests ${check.tests.passed}/${check.tests.passed + check.tests.failed}` : ''}`, tokens: this.usage.totalTokens() - releaseTokens });
     this.writeBoard();
-    if (this.hasStage('launch')) await this.docStage(key, 'launch', { spec: { summary: spec.summary, requirements: spec.requirements }, tests: check.tests });
-    if (this.hasStage('retro')) {
+    if (this.wants(key, 'launch')) await this.docStage(key, 'launch', { spec: { summary: spec.summary, requirements: spec.requirements }, tests: check.tests });
+    if (this.wants(key, 'retro')) {
       const record = { reviews: js.reviews, qa: js.qa, tests: check.tests, board: this.board.forJob(key).map((t) => ({ title: t.title, status: t.status, summary: t.summary, attempts: t.attempts })) };
       await this.docStage(key, 'retro', { spec: { summary: spec.summary }, record });
     }
@@ -689,6 +692,21 @@ export class Factory {
   }
 
   // ---------------------------------------------------------------- organisation stages
+  // The analyst sizes each job and names optional stages it does not need. A stage that is skipped is closed
+  // on the board with the reason. The core stages (analyse, architecture, plan, verify, QA, review,
+  // security, release) are never skippable, whatever the analyst says.
+  wants(key, stageKey) {
+    if (!this.hasStage(stageKey)) return false;
+    const skip = (this.state.jobs[key]?.spec?.process?.skip || []).find((x) => x.stage === stageKey);
+    if (!skip || !SKIPPABLE.includes(stageKey)) return true;
+    const st = this.board.stage(key, stageKey);
+    if (st && ['todo', 'assigned'].includes(st.status)) {
+      this.board.stageDone(key, stageKey, { summary: `Not needed: ${oneLine(skip.why || 'the analyst judged this stage unnecessary for this job.')}`.slice(0, 280) });
+      this.logger.decision({ topic: `Skip the ${stageKey} stage`, decision: 'skipped', reason: skip.why || 'Not needed for this job.', by: 'analyst' });
+    }
+    return false;
+  }
+
   hasStage(stageKey) {
     return stagesFor(this.orgProfile).some((s) => s.key === stageKey);
   }
@@ -882,6 +900,7 @@ export class Factory {
         requirements: arr({ type: 'object', properties: { id: S, area: { type: 'string', enum: ['backend', 'frontend', 'both'] }, text: S, acceptance: arr(S) }, required: ['id', 'text'] }),
         ambiguities: arr({ type: 'object', properties: { question: S, options: arr(S), default: S, why: S, blocking: { type: 'boolean' } }, required: ['question', 'default'] }),
         notes: S,
+        process: { type: 'object', properties: { size: { type: 'string', enum: ['tiny', 'small', 'medium', 'large'] }, skip: arr({ type: 'object', properties: { stage: { type: 'string', enum: SKIPPABLE }, why: S }, required: ['stage', 'why'] }) }, required: ['size'] },
       },
       required: ['summary', 'requirements'],
     };

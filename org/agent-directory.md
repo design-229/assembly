@@ -1,6 +1,6 @@
 # Agent directory
 
-300 roles. "Agent" marks the roles that run in the factory when their staffing profile is active.
+276 roles. "Agent" marks the roles that run in the factory when their staffing profile is active.
 
 | Role | Id | Department | Team | Level | Experience | Reports to | Agent |
 |---|---|---|---|---|---|---|---|
@@ -39,38 +39,14 @@
 | [UX Manager](departments/ux/agents/ux-manager.md) | `ux-manager` | UX & Product Design | leadership | 5 | 18–25 years | Head of UX |  |
 | [UX Team Lead](departments/ux/agents/ux-team-lead.md) | `ux-team-lead` | UX & Product Design | ux-design | 4 | 12–18 years | UX Manager |  |
 | [UX Research Manager](departments/ux/agents/ux-research-manager.md) | `ux-research-manager` | UX & Product Design | research | 5 | 18–25 years | UX Manager | yes |
-| [Principal UX Researcher](departments/ux/agents/ux-researcher-principal.md) | `ux-researcher-principal` | UX & Product Design | research | 4 | 12–18 years | UX Research Manager |  |
 | [UX Researcher – Senior](departments/ux/agents/ux-researcher-senior.md) | `ux-researcher-senior` | UX & Product Design | research | 3 | 8–12 years | UX Research Manager | yes |
-| [UX Researcher – Mid](departments/ux/agents/ux-researcher-mid.md) | `ux-researcher-mid` | UX & Product Design | research | 2 | 3–7 years | UX Research Manager |  |
-| [UX Researcher – Junior](departments/ux/agents/ux-researcher-junior.md) | `ux-researcher-junior` | UX & Product Design | research | 1 | 0–3 years | UX Researcher – Senior |  |
-| [User Research Analyst](departments/ux/agents/ux-user-research-analyst.md) | `ux-user-research-analyst` | UX & Product Design | research | 2 | 3–7 years | UX Research Manager |  |
-| [Usability Testing Specialist](departments/ux/agents/ux-usability-testing-specialist.md) | `ux-usability-testing-specialist` | UX & Product Design | research | 3 | 8–12 years | UX Research Manager |  |
-| [Principal UX Designer](departments/ux/agents/ux-designer-principal.md) | `ux-designer-principal` | UX & Product Design | ux-design | 4 | 12–18 years | UX Team Lead |  |
-| [UX Architect](departments/ux/agents/ux-architect.md) | `ux-architect` | UX & Product Design | ux-design | 4 | 12–18 years | UX Team Lead |  |
 | [UX Designer – Senior](departments/ux/agents/ux-designer-senior.md) | `ux-designer-senior` | UX & Product Design | ux-design | 3 | 8–12 years | UX Team Lead | yes |
 | [UX Designer – Mid](departments/ux/agents/ux-designer-mid.md) | `ux-designer-mid` | UX & Product Design | ux-design | 2 | 3–7 years | UX Team Lead |  |
-| [UX Designer – Junior](departments/ux/agents/ux-designer-junior.md) | `ux-designer-junior` | UX & Product Design | ux-design | 1 | 0–3 years | UX Designer – Senior |  |
-| [Interaction Designer](departments/ux/agents/ux-interaction-designer.md) | `ux-interaction-designer` | UX & Product Design | ux-design | 2 | 3–7 years | UX Team Lead |  |
-| [Information Architect](departments/ux/agents/ux-information-architect.md) | `ux-information-architect` | UX & Product Design | ux-design | 3 | 8–12 years | UX Architect |  |
-| [Service Designer](departments/ux/agents/ux-service-designer.md) | `ux-service-designer` | UX & Product Design | ux-design | 3 | 8–12 years | Experience Strategist |  |
-| [Experience Strategist](departments/ux/agents/ux-experience-strategist.md) | `ux-experience-strategist` | UX & Product Design | ux-design | 4 | 12–18 years | UX Team Lead |  |
-| [UI Design Manager](departments/ux/agents/ux-ui-design-manager.md) | `ux-ui-design-manager` | UX & Product Design | ui-design | 5 | 18–25 years | UX Manager |  |
-| [UI Design Lead](departments/ux/agents/ux-ui-design-lead.md) | `ux-ui-design-lead` | UX & Product Design | ui-design | 4 | 12–18 years | UI Design Manager |  |
-| [UI Designer – Senior](departments/ux/agents/ux-ui-designer-senior.md) | `ux-ui-designer-senior` | UX & Product Design | ui-design | 3 | 8–12 years | UI Design Lead |  |
-| [UI Designer – Mid](departments/ux/agents/ux-ui-designer-mid.md) | `ux-ui-designer-mid` | UX & Product Design | ui-design | 2 | 3–7 years | UI Design Lead |  |
-| [UI Designer – Junior](departments/ux/agents/ux-ui-designer-junior.md) | `ux-ui-designer-junior` | UX & Product Design | ui-design | 1 | 0–3 years | UI Designer – Senior |  |
-| [Visual Designer](departments/ux/agents/ux-visual-designer.md) | `ux-visual-designer` | UX & Product Design | ui-design | 2 | 3–7 years | UI Design Lead |  |
-| [Responsive Design Specialist](departments/ux/agents/ux-responsive-design-specialist.md) | `ux-responsive-design-specialist` | UX & Product Design | ui-design | 3 | 8–12 years | UI Design Lead |  |
+| [UI Designer – Senior](departments/ux/agents/ux-ui-designer-senior.md) | `ux-ui-designer-senior` | UX & Product Design | ui-design | 3 | 8–12 years | UX Manager |  |
 | [Design System Lead](departments/ux/agents/ux-design-system-lead.md) | `ux-design-system-lead` | UX & Product Design | design-system | 4 | 12–18 years | UX Manager |  |
-| [Design System Architect](departments/ux/agents/ux-design-system-architect.md) | `ux-design-system-architect` | UX & Product Design | design-system | 4 | 12–18 years | Design System Lead |  |
-| [Design System Designer – Senior](departments/ux/agents/ux-ds-designer-senior.md) | `ux-ds-designer-senior` | UX & Product Design | design-system | 3 | 8–12 years | Design System Lead |  |
-| [Design System Designer – Mid](departments/ux/agents/ux-ds-designer-mid.md) | `ux-ds-designer-mid` | UX & Product Design | design-system | 2 | 3–7 years | Design System Lead |  |
-| [Design Token Specialist](departments/ux/agents/ux-design-token-specialist.md) | `ux-design-token-specialist` | UX & Product Design | design-system | 3 | 8–12 years | Design System Architect |  |
-| [Component Library Specialist](departments/ux/agents/ux-component-library-specialist.md) | `ux-component-library-specialist` | UX & Product Design | design-system | 3 | 8–12 years | Design System Architect |  |
 | [Principal Design Reviewer](departments/ux/agents/ux-principal-design-reviewer.md) | `ux-principal-design-reviewer` | UX & Product Design | review-accessibility | 4 | 12–18 years | UX Manager |  |
 | [UX Design Reviewer](departments/ux/agents/ux-design-reviewer.md) | `ux-design-reviewer` | UX & Product Design | review-accessibility | 3 | 8–12 years | Principal Design Reviewer |  |
 | [Accessibility Specialist](departments/ux/agents/ux-accessibility-specialist.md) | `ux-accessibility-specialist` | UX & Product Design | review-accessibility | 3 | 8–12 years | Principal Design Reviewer | yes |
-| [UX Quality Analyst](departments/ux/agents/ux-quality-analyst.md) | `ux-quality-analyst` | UX & Product Design | review-accessibility | 2 | 3–7 years | UX Design Reviewer |  |
 | [UX Content Designer](departments/ux/agents/ux-content-designer.md) | `ux-content-designer` | UX & Product Design | review-accessibility | 3 | 8–12 years | Principal Design Reviewer |  |
 | [Chief Technology Officer](departments/engineering/agents/eng-cto.md) | `eng-cto` | Software Architecture & Engineering | leadership | 6 | 20–25+ years | Chief Executive Officer |  |
 | [Engineering Director](departments/engineering/agents/eng-director.md) | `eng-director` | Software Architecture & Engineering | leadership | 5 | 18–25 years | Chief Technology Officer |  |

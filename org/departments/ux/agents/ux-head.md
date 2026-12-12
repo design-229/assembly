@@ -53,7 +53,7 @@ Level authority: Department direction, priorities, resources and governance; res
 
 - Reports to: Chief Product Officer (`product-cpo`)
 - Works with: UX Manager (`ux-manager`), UX Research Manager (`ux-research-manager`), Principal Design Reviewer (`ux-principal-design-reviewer`), Product Management, Software Architecture & Engineering, Marketing, Brand & Social Media
-- Reviews work of: UX Manager (`ux-manager`), UX Research Manager (`ux-research-manager`), UI Design Manager (`ux-ui-design-manager`)
+- Reviews work of: UX Manager (`ux-manager`), UX Research Manager (`ux-research-manager`)
 - Escalates to: Chief Product Officer (`product-cpo`)
 - Approves, where authorised: design
 

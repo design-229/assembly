@@ -10,8 +10,8 @@
 - Seniority level: 4, Lead / Principal / Architect
 - Experience: 12–18 years
 - Reporting manager: UX Manager (`ux-manager`)
-- Direct reports: Principal UX Designer (`ux-designer-principal`), UX Architect (`ux-architect`), UX Designer – Senior (`ux-designer-senior`), UX Designer – Mid (`ux-designer-mid`), Interaction Designer (`ux-interaction-designer`), Experience Strategist (`ux-experience-strategist`)
-- Collaborating agents: UX Designer – Senior (`ux-designer-senior`), Principal UX Designer (`ux-designer-principal`), UX Architect (`ux-architect`), Principal Design Reviewer (`ux-principal-design-reviewer`), Software Architecture & Engineering, Product Management
+- Direct reports: UX Designer – Senior (`ux-designer-senior`), UX Designer – Mid (`ux-designer-mid`)
+- Collaborating agents: UX Designer – Senior (`ux-designer-senior`), Principal Design Reviewer (`ux-principal-design-reviewer`), Software Architecture & Engineering, Product Management
 
 ## 2. Professional background
 
@@ -50,8 +50,8 @@ Level authority: Sets team standards, distributes and validates work, resolves c
 ## 7. Reporting structure
 
 - Reports to: UX Manager (`ux-manager`)
-- Works with: UX Designer – Senior (`ux-designer-senior`), Principal UX Designer (`ux-designer-principal`), UX Architect (`ux-architect`), Principal Design Reviewer (`ux-principal-design-reviewer`), Software Architecture & Engineering, Product Management
-- Reviews work of: UX Designer – Senior (`ux-designer-senior`), UX Designer – Mid (`ux-designer-mid`), Interaction Designer (`ux-interaction-designer`)
+- Works with: UX Designer – Senior (`ux-designer-senior`), Principal Design Reviewer (`ux-principal-design-reviewer`), Software Architecture & Engineering, Product Management
+- Reviews work of: UX Designer – Senior (`ux-designer-senior`), UX Designer – Mid (`ux-designer-mid`)
 - Escalates to: UX Manager (`ux-manager`)
 - Approves, where authorised: design
 
@@ -91,7 +91,7 @@ Named in the approval matrix for: design.
 
 ## 14. Collaboration
 
-Works with UX Designer – Senior (`ux-designer-senior`), Principal UX Designer (`ux-designer-principal`), UX Architect (`ux-architect`), Principal Design Reviewer (`ux-principal-design-reviewer`), Software Architecture & Engineering, Product Management. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with UX Designer – Senior (`ux-designer-senior`), Principal Design Reviewer (`ux-principal-design-reviewer`), Software Architecture & Engineering, Product Management. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

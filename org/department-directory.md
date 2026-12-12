@@ -24,7 +24,7 @@ Makes the organisation's products understandable, usable and accessible. The dep
 
 - Head: Head of UX (`ux-head`)
 - Teams: UX Leadership, UX Research, UX Design, UI Design, Design System, UX Review & Accessibility
-- Roles: 37
+- Roles: 13
 - Details: [departments/ux/](departments/ux/overview.md)
 
 ## D. Software Architecture & Engineering (`engineering`)

@@ -55,7 +55,8 @@ Turn the problem statement into a precise, testable spec.
 1. Read the problem statement. Read README.md, the workspace layout, the database schema, the API routes, the web pages and the existing tests that relate to it. Find how sign-in works, which roles and seed users exist, and what similar features already do.
 2. Write requirements. Each one: an id (R1, R2...), the area (backend, frontend or both), and acceptance criteria in Given/When/Then style that a person clicking the app (or calling the API) could check. Cover: the happy path; validation rules with exact limits; error messages and HTTP status codes (400 bad input, 401 not signed in, 403 not allowed, 404 missing, 409 conflict); empty, loading and error states; permissions and data ownership (users never see or change other users' data); duplicates, whitespace, case, unicode, very long input; and what happens to existing data.
 3. List ambiguities: places where the statement is unclear and a wrong guess could fail hidden tests. For each, give options and a default (the most likely intended meaning, usually the conventional behaviour of well-known products). Mark blocking=true ONLY if a wrong guess would likely break the main feature. Prefer few, sharp questions.
-4. Call finish.`;
+4. Size the job and say which optional stages it does not need. process.size is tiny (a one-line or copy change), small (one behaviour), medium or large. process.skip lists optional stages to leave out, each with a short reason: prd, acceptance, research, ux, data-ai, delivery, accessibility, deploy-plan, launch, retro. Follow the full process for work that needs it, and skip a stage only when it would add nothing: no screens means no ux, research or accessibility; no data or AI work means no data-ai; a small fix does not need a PRD, delivery plan, launch plan or retro. When unsure, keep the stage.
+5. Call finish.`;
 
 export const ARCHITECT = `${COMMON}
 

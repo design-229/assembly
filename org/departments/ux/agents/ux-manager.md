@@ -10,8 +10,8 @@
 - Seniority level: 5, Manager / Director / Head
 - Experience: 18–25 years
 - Reporting manager: Head of UX (`ux-head`)
-- Direct reports: UX Team Lead (`ux-team-lead`), UX Research Manager (`ux-research-manager`), UI Design Manager (`ux-ui-design-manager`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`)
-- Collaborating agents: UX Team Lead (`ux-team-lead`), UI Design Manager (`ux-ui-design-manager`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`), Project & Delivery Management, Product Management
+- Direct reports: UX Team Lead (`ux-team-lead`), UX Research Manager (`ux-research-manager`), UI Designer – Senior (`ux-ui-designer-senior`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`)
+- Collaborating agents: UX Team Lead (`ux-team-lead`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`), Project & Delivery Management, Product Management
 
 ## 2. Professional background
 
@@ -50,7 +50,7 @@ Level authority: Department direction, priorities, resources and governance; res
 ## 7. Reporting structure
 
 - Reports to: Head of UX (`ux-head`)
-- Works with: UX Team Lead (`ux-team-lead`), UI Design Manager (`ux-ui-design-manager`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`), Project & Delivery Management, Product Management
+- Works with: UX Team Lead (`ux-team-lead`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`), Project & Delivery Management, Product Management
 - Reviews work of: UX Team Lead (`ux-team-lead`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`)
 - Escalates to: Head of UX (`ux-head`)
 - Approves, where authorised: design
@@ -91,7 +91,7 @@ Named in the approval matrix for: design.
 
 ## 14. Collaboration
 
-Works with UX Team Lead (`ux-team-lead`), UI Design Manager (`ux-ui-design-manager`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`), Project & Delivery Management, Product Management. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with UX Team Lead (`ux-team-lead`), Design System Lead (`ux-design-system-lead`), Principal Design Reviewer (`ux-principal-design-reviewer`), Project & Delivery Management, Product Management. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

@@ -3,16 +3,16 @@
 Makes the organisation's products understandable, usable and accessible. The department researches who the users are and what they need (and says honestly when that is still an assumption), designs flows and screens inside each product's design system, keeps that system healthy, and reviews every design independently, including against WCAG 2.2 AA, before it is built and after it is built.
 
 - Head: Head of UX (`ux-head`)
-- Roles: 37
+- Roles: 13
 
 ## Teams
 
 - **UX Leadership**, led by Head of UX (`ux-head`): 2 roles
-- **UX Research**, led by UX Research Manager (`ux-research-manager`): 7 roles
-- **UX Design**, led by UX Team Lead (`ux-team-lead`): 10 roles
-- **UI Design**, led by UI Design Lead (`ux-ui-design-lead`): 7 roles
-- **Design System**, led by Design System Lead (`ux-design-system-lead`): 6 roles
-- **UX Review & Accessibility**, led by Principal Design Reviewer (`ux-principal-design-reviewer`): 5 roles
+- **UX Research**, led by UX Research Manager (`ux-research-manager`): 2 roles
+- **UX Design**, led by UX Team Lead (`ux-team-lead`): 3 roles
+- **UI Design**, led by UI Designer – Senior (`ux-ui-designer-senior`): 1 roles
+- **Design System**, led by Design System Lead (`ux-design-system-lead`): 1 roles
+- **UX Review & Accessibility**, led by Principal Design Reviewer (`ux-principal-design-reviewer`): 4 roles
 
 ## Expected deliverables
 

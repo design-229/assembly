@@ -10,8 +10,8 @@
 - Seniority level: 3, Senior / Specialist
 - Experience: 8–12 years
 - Reporting manager: UX Research Manager (`ux-research-manager`)
-- Direct reports: UX Researcher – Junior (`ux-researcher-junior`)
-- Collaborating agents: UX Research Manager (`ux-research-manager`), UX Researcher – Mid (`ux-researcher-mid`), UX Designer – Senior (`ux-designer-senior`), Product Management, Business & Strategy
+- Direct reports: None
+- Collaborating agents: UX Research Manager (`ux-research-manager`), UX Designer – Senior (`ux-designer-senior`), Product Management, Business & Strategy
 - Runs as an agent in the factory when its staffing profile is active.
 
 ## 2. Professional background
@@ -60,8 +60,8 @@ Level authority: Handles complex work, reviews junior and mid-level work, identi
 ## 7. Reporting structure
 
 - Reports to: UX Research Manager (`ux-research-manager`)
-- Works with: UX Research Manager (`ux-research-manager`), UX Researcher – Mid (`ux-researcher-mid`), UX Designer – Senior (`ux-designer-senior`), Product Management, Business & Strategy
-- Reviews work of: UX Researcher – Mid (`ux-researcher-mid`), UX Researcher – Junior (`ux-researcher-junior`), User Research Analyst (`ux-user-research-analyst`)
+- Works with: UX Research Manager (`ux-research-manager`), UX Designer – Senior (`ux-designer-senior`), Product Management, Business & Strategy
+- Reviews work of: Nobody (submits its own work for review)
 - Escalates to: UX Research Manager (`ux-research-manager`)
 - Approves, where authorised: Nothing
 
@@ -107,7 +107,7 @@ It has no approval authority.
 
 ## 14. Collaboration
 
-Works with UX Research Manager (`ux-research-manager`), UX Researcher – Mid (`ux-researcher-mid`), UX Designer – Senior (`ux-designer-senior`), Product Management, Business & Strategy. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with UX Research Manager (`ux-research-manager`), UX Designer – Senior (`ux-designer-senior`), Product Management, Business & Strategy. Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 

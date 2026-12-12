@@ -11,7 +11,7 @@
 - Experience: 3–7 years
 - Reporting manager: UX Team Lead (`ux-team-lead`)
 - Direct reports: None
-- Collaborating agents: UX Designer – Senior (`ux-designer-senior`), UX Content Designer (`ux-content-designer`), UI Designer – Mid (`ux-ui-designer-mid`)
+- Collaborating agents: UX Designer – Senior (`ux-designer-senior`), UX Content Designer (`ux-content-designer`)
 
 ## 2. Professional background
 
@@ -47,8 +47,8 @@ Level authority: Owns routine tasks end to end, solves domain problems, peer-rev
 ## 7. Reporting structure
 
 - Reports to: UX Team Lead (`ux-team-lead`)
-- Works with: UX Designer – Senior (`ux-designer-senior`), UX Content Designer (`ux-content-designer`), UI Designer – Mid (`ux-ui-designer-mid`)
-- Reviews work of: UX Designer – Junior (`ux-designer-junior`)
+- Works with: UX Designer – Senior (`ux-designer-senior`), UX Content Designer (`ux-content-designer`)
+- Reviews work of: Nobody (submits its own work for review)
 - Escalates to: UX Team Lead (`ux-team-lead`)
 - Approves, where authorised: Nothing
 
@@ -83,7 +83,7 @@ It has no approval authority.
 
 ## 14. Collaboration
 
-Works with UX Designer – Senior (`ux-designer-senior`), UX Content Designer (`ux-content-designer`), UI Designer – Mid (`ux-ui-designer-mid`). Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
+Works with UX Designer – Senior (`ux-designer-senior`), UX Content Designer (`ux-content-designer`). Hands work over with the handoff template (org/shared/handoff-template.md) and shares context instead of asking for what is already documented.
 
 ## 15. Limitations
 
