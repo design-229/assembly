@@ -144,16 +144,17 @@
   .tl .ev .x { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 20px; }
   .tl .ev .d { width: 11px; height: 11px; border-radius: 50%; margin: 7px auto; position: relative; background: var(--faint); border: 2px solid var(--panel); box-sizing: content-box; }
   .tl .ev .tm { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
-  .modes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .modes button.m { border-radius: 99px; padding: 6px 14px; }
+  .composer { border-top: 1px solid var(--line); padding: 10px 12px 12px; display: grid; gap: 8px; background: var(--panel); border-radius: 0 0 14px 14px; }
+  .modes { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+  .modes button.m { border-radius: 99px; padding: 5px 6px; font-size: 12px; white-space: nowrap; justify-content: center; }
   .modes button.m.on { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); }
-  .modes select { width: auto; border-radius: 99px; padding: 6px 12px; }
-  .cmd-hint { color: var(--muted); font-size: 12.5px; margin: 8px 2px; min-height: 18px; }
-  .cmd-row { display: flex; gap: 10px; align-items: flex-end; }
-  .cmd-row textarea { min-height: 46px; height: 46px; resize: vertical; }
-  .reply { margin-top: 10px; font-size: 13px; white-space: pre-wrap; border-left: 2px solid var(--gold); padding: 6px 10px; background: var(--panel2); border-radius: 0 8px 8px 0; display: none; }
+  .selrow { display: flex; gap: 6px; } .selrow select { flex: 1; min-width: 0; border-radius: 99px; padding: 5px 10px; font-size: 12.5px; }
+  .cmd-hint { color: var(--muted); font-size: 11.5px; line-height: 1.35; margin: 0 2px; }
+  .cmd-row { display: flex; gap: 8px; align-items: flex-end; }
+  .cmd-row textarea { min-height: 42px; height: 58px; max-height: 200px; resize: vertical; font-size: 13px; }
+  .reply { font-size: 12.5px; white-space: pre-wrap; border-left: 2px solid var(--gold); padding: 6px 10px; background: var(--panel2); border-radius: 0 8px 8px 0; display: none; max-height: 220px; overflow: auto; position: relative; }
   .reply.err { border-color: var(--red); color: var(--red); }
-  .shell { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+  .shell { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 14px; align-items: start; }
   .shell.nochat { grid-template-columns: minmax(0, 1fr); } .shell.nochat .chatside { display: none; }
   .maincol { min-width: 0; }
   .chatside { position: sticky; top: 75px; height: calc(100vh - 89px); display: flex; flex-direction: column; min-height: 420px; }
@@ -255,19 +256,6 @@
           <div id="floor"></div>
         </div>
         <div class="panel"><div class="ph"><h2>Event timeline</h2><span class="meta mono" id="clock"></span></div><div class="pb" id="timeline"></div></div>
-        <div class="panel"><div class="pb" id="cmdBar">
-          <div class="modes">
-            <button class="m" data-mode="ask">⚡ Quick ask</button>
-            <button class="m" data-mode="agent">◆ One agent</button>
-            <button class="m" data-mode="task">＋ Assign task</button>
-            <button class="m" data-mode="team">◈ Full team</button>
-            <select id="cmdRole" title="Agent"></select>
-            <select id="cmdArea" title="Area"><option value="both">Backend + frontend</option><option value="backend">Backend</option><option value="frontend">Frontend</option></select>
-          </div>
-          <div class="cmd-hint" id="cmdHint"></div>
-          <div class="cmd-row"><textarea id="cmdText"></textarea><button class="gold" id="cmdSend">Send</button></div>
-          <div class="reply" id="cmdReply"></div>
-        </div></div>
       </div>
       <div class="col">
         <div class="panel"><div class="ph"><h2>Fleet status</h2><span class="meta" id="fleetMeta"></span></div><div class="pb fleet" id="fleet"></div></div>
@@ -305,6 +293,18 @@
   <div class="ph"><h2>Team chat</h2><span class="meta" id="chatMeta"></span><button class="small ghost" id="chatHide" title="Hide the chat">⟩</button></div>
   <div class="chat-sub">Agents talking to each other, and what you told them</div>
   <div class="chat" id="chat"></div>
+  <div class="composer" id="cmdBar">
+    <div class="reply" id="cmdReply"></div>
+    <div class="modes">
+      <button class="m" data-mode="ask" title="Ask the model a question about this project">⚡ Ask</button>
+      <button class="m" data-mode="agent" title="A standing instruction one agent follows">◆ One agent</button>
+      <button class="m" data-mode="task" title="Put a task on the board">＋ Task</button>
+      <button class="m" data-mode="team" title="A new job through the whole team">◈ Full team</button>
+    </div>
+    <div class="selrow"><select id="cmdRole" title="Agent"></select><select id="cmdArea" title="Area"><option value="both">Backend + frontend</option><option value="backend">Backend</option><option value="frontend">Frontend</option></select></div>
+    <div class="cmd-hint" id="cmdHint"></div>
+    <div class="cmd-row"><textarea id="cmdText" rows="2"></textarea><button class="gold" id="cmdSend" title="Send (Enter) · new line (Shift+Enter)">Send</button></div>
+  </div>
 </aside>
 </div></div>
 
@@ -606,7 +606,7 @@ function renderFloor(p) {
     svg += `<g class="labels">${labels}</g>${talkSvg}</svg>`;
     const wrap = h('div');
     wrap.innerHTML = svg; // built only from the fixed role names and numbers above, never from run data
-    wrap.querySelectorAll('[data-role]').forEach((g) => g.addEventListener('click', () => { if (locked(cur())) { setMode('ask'); } else setMode(MODE === 'task' ? 'task' : 'agent', g.dataset.role); $('cmdText').focus(); }));
+    wrap.querySelectorAll('[data-role]').forEach((g) => g.addEventListener('click', () => { if (locked(cur())) { setMode('ask'); } else setMode(MODE === 'task' ? 'task' : 'agent', g.dataset.role); if ($('shell').classList.contains('nochat')) setChat(true); $('cmdText').focus(); }));
     return wrap;
   });
 }
@@ -675,7 +675,7 @@ function renderAgents(p) {
   const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
   paint('agents', [p.team.map((r) => [r.runs, r.tokens]), p.activeAgents, sel], () => p.team.filter((r) => r.key !== 'lead').map((r) => {
     const a = p.activeAgents.find((x) => x.role === r.key);
-    return h('div', { class: 'agent-row', style: sel === r.key ? 'background:var(--panel2)' : '', title: r.does, onclick: () => { if (locked(cur())) return; setMode(MODE === 'task' ? 'task' : 'agent', r.key); $('cmdText').focus(); } },
+    return h('div', { class: 'agent-row', style: sel === r.key ? 'background:var(--panel2)' : '', title: r.does, onclick: () => { if (locked(cur())) return; setMode(MODE === 'task' ? 'task' : 'agent', r.key); if ($('shell').classList.contains('nochat')) setChat(true); $('cmdText').focus(); } },
       h('span', { class: 'dot ' + (a ? 'gold pulse' : r.runs ? 'green' : '') }),
       h('div', { style: 'min-width:0' }, h('div', { class: 'nm' }, r.title), h('div', { class: 'st' }, a ? `${a.name}: ${a.doing}` : r.does)),
       h('span', { class: 'ct' }, r.runs ? `${r.runs}× · ${fmt(r.tokens)}` : '–'));
@@ -816,7 +816,7 @@ $('cmdSend').onclick = async () => {
   } catch (e) { reply(e.message, true); }
   $('cmdSend').disabled = false;
 };
-$('cmdText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('cmdSend').click(); });
+$('cmdText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('cmdSend').click(); } });
 
 async function cmd(p, body) { try { await api('/api/command', { project: p.id, ...body }); } catch (e) { alert(e.message); } }
 let editing = null;
