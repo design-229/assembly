@@ -934,6 +934,10 @@ function renderSearch() {
 // ---------------------------------------------------------------- the command dock
 function dockFor(mode, role) { setMode(mode, role); openDock(true); }
 function openDock(on) { $('dockCompose').classList.toggle('open', on); document.querySelectorAll('[data-dock]').forEach((b) => b.classList.toggle('on', on && b.dataset.dock === MODE)); if (on) { updateCmdBar(cur()); $('cmdText').focus(); } }
+const TASK_ROLES = ['engineer', 'designer', 'architect', 'qa', 'release'];
+const deptSeats = (id) => { const c = campusOf(cur()); return [...new Set(((c?.departments.find((d) => d.id === id) || {}).teams || []).flatMap((t) => t.roles.map((r) => r.seat)).filter(Boolean))]; };
+const deptTaskRole = (id) => { const s = deptSeats(id); return TASK_ROLES.find((r) => s.includes(r)) || ''; };
+const allDepts = () => (campusOf(cur())?.departments || []).map((d) => 'dept:' + d.id);
 function deptTargets() { const c = campusOf(cur()); if (!c) return []; const ok = new Set(DATA?.config.roles || []); return c.departments.filter((d) => d.teams.some((t) => t.roles.some((r) => r.seat && ok.has(r.seat) && r.seat !== 'lead'))).map((d) => 'dept:' + d.id); }
 const targetLabel = (r) => (r.startsWith('dept:') ? 'Department: ' + ((campusOf(cur())?.departments.find((d) => d.id === r.slice(5)) || {}).name || r.slice(5)) : TITLE[r] || r);
 async function sendToDept(p, text) {
@@ -1079,16 +1083,16 @@ let cmdKey = '';
 function updateCmdBar(p) {
   const lk = locked(p);
   if (lk && MODE !== 'ask') MODE = 'ask';
-  let roles = MODE === 'task' ? ['engineer', 'designer', 'architect', 'qa', 'release'] : (DATA?.config.roles || ['all', 'engineer']);
-  if (MODE === 'agent') roles = [...roles, ...deptTargets()];
+  let roles = MODE === 'task' ? [...TASK_ROLES, ...allDepts()] : (DATA?.config.roles || ['all', 'engineer']);
+  if (MODE === 'agent') roles = [...roles, ...allDepts()];
   if (!roles.includes(ROLE)) ROLE = roles.includes('engineer') ? 'engineer' : roles[0];
   const k = [MODE, ROLE, lk, roles.join()].join('|');
   if (k === cmdKey) return; cmdKey = k;
   document.querySelectorAll('[data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === MODE); b.disabled = lk && b.dataset.mode !== 'ask'; b.title = b.disabled ? 'Locked in event mode' : ''; });
   const sel = $('cmdRole');
-  sel.replaceChildren(...roles.map((r) => h('option', { value: r }, targetLabel(r))));
+  sel.replaceChildren(...roles.map((r) => { const dd = r.startsWith('dept:'), none = dd && !(MODE === 'task' ? deptTaskRole(r.slice(5)) : deptSeats(r.slice(5)).some((x) => x !== 'lead')); return h('option', { value: r, disabled: none || null }, targetLabel(r) + (none ? ' (not staffed in this profile)' : '')); }));
   sel.value = ROLE; sel.hidden = MODE === 'ask' || MODE === 'team';
-  $('cmdArea').hidden = MODE !== 'task' || ROLE !== 'engineer';
+  $('cmdArea').hidden = MODE !== 'task' || (ROLE.startsWith('dept:') ? deptTaskRole(ROLE.slice(5)) : ROLE) !== 'engineer';
   const md = MODES[MODE];
   $('cmdHint').textContent = md.hint;
   $('cmdText').placeholder = typeof md.ph === 'function' ? md.ph(ROLE) : md.ph;
@@ -1118,7 +1122,7 @@ $('cmdSend').onclick = async () => {
         try { await api('/api/command', { project: p.id, type: 'remove_instruction', id: r.cmd.id }).catch(() => {}); const j = await api('/api/command', { project: p.id, type: 'new_job', title: first, text: rest.join('\n').trim() || first }); reply(`✓ Sent as a new job for the whole team. ${j.note || ''}`); } catch (e) { reply(e.message, true); }
       } }, '◈ Build it with the full team instead')));
     }
-    else if (MODE === 'task') { const r = await api('/api/command', { project: p.id, type: 'add_task', role: ROLE, area: $('cmdArea').value, title: first, details: rest.join('\n').trim() }); reply(`✓ Task sent. ${r.note || ''}`); }
+    else if (MODE === 'task') { const r = await api('/api/command', { project: p.id, type: 'add_task', role: ROLE.startsWith('dept:') ? deptTaskRole(ROLE.slice(5)) : ROLE, area: $('cmdArea').value, title: first, details: rest.join('\n').trim() }); reply(`✓ Task sent. ${r.note || ''}`); }
     else { const r = await api('/api/command', { project: p.id, type: 'new_job', title: first, text: rest.join('\n').trim() || first }); reply(`✓ Job queued for the whole team. ${r.note || ''}`); }
     $('cmdText').value = '';
   } catch (e) { reply(e.message, true); }
