@@ -350,6 +350,13 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
       if (req.method === 'GET' && url.pathname === '/') {
         return send(200, html().replace('__ASSEMBLY_KEY__', key), 'text/html; charset=utf-8');
       }
+      // Static scripts for the page: the 3D floor module and the vendored three.js build. Plain names only, no paths.
+      const asset = req.method === 'GET' && /^\/(vendor|assets)\/([\w.-]+\.js)$/.exec(url.pathname);
+      if (asset) {
+        const file = path.join(ROOT, 'src', asset[1] === 'vendor' ? 'vendor' : 'dashboard', asset[2]);
+        if (!fs.existsSync(file)) return send(404, { error: 'Not found' });
+        return send(200, fs.readFileSync(file, 'utf8'), 'text/javascript; charset=utf-8');
+      }
       if (!authed) return send(401, { error: 'Missing dashboard key. Open the dashboard from the link the command printed.' });
 
       if (req.method === 'GET' && url.pathname === '/api/stream') {

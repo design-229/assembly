@@ -143,3 +143,17 @@ npm test   # unit tests (Node's built-in test runner)
 ## License
 
 MIT
+
+## The dashboard's 3D factory floor
+
+The Floor view is a real-time 3D scene (WebGL) of the whole organisation: one building per department, a desk and
+a seated person for every role, lanes between the departments, and a floating UI around it (workflow pill, search,
+notifications, a side panel for a department, agent or task, and a command dock). Only agents that run in the
+chosen profile (`--org lean|standard|enterprise`) can be active; every other role is shown seated and marked as
+not staffed. Motion follows real activity: when a stage passes from one seat to the next, that person walks the
+document over; a finished stage shows a tick; blocked work shows red.
+
+The scene is `src/dashboard/floor3d.js`. It uses a small bundle of [three.js](https://threejs.org/) (MIT) kept in
+`src/vendor/` so the dashboard works offline and the project keeps no npm dependency for it (see
+`src/vendor/README.md`). If the browser has no WebGL, the page says so and the Organisation view still lists
+every agent.

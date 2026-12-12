@@ -278,3 +278,25 @@ test('dashboard: says why a run stopped', async () => {
   assert.equal(stopCause('--- started a ---\nWARN Stopped: the terminal it ran in was closed.').kind, 'terminal');
   assert.equal(stopCause('--- started a ---\nINFO DONE: 2 job(s) shipped'), null);
 });
+
+test('dashboard: serves the 3D floor scripts by plain name only, and the page references real files', async () => {
+  const projects = tmp();
+  const dash = await serveDashboard({ port: 0, projectsDir: projects, log: () => {} });
+  const port = dash.server.address().port;
+  try {
+    const three = await req(port, '/vendor/three.min.js');
+    assert.equal(three.status, 200);
+    assert.match(three.body, /WebGLRenderer/);
+    const floor = await req(port, '/assets/floor3d.js');
+    assert.equal(floor.status, 200);
+    assert.match(floor.body, /export class Floor/);
+    assert.match(floor.body, /from '\/vendor\/three\.min\.js'/);
+    for (const bad of ['/assets/../dashboard.mjs', '/assets/%2e%2e/dashboard.mjs', '/vendor/nothing.js', '/assets/floor3d.mjs', '/assets/sub/floor3d.js']) {
+      const r = await req(port, bad);
+      assert.notEqual(r.status, 200, bad);
+      assert.doesNotMatch(r.body, /export class Floor|serveDashboard/, bad);
+    }
+    const page = await req(port, '/');
+    assert.match(page.body, /import\('\/assets\/floor3d\.js'\)/);
+  } finally { dash.server.close(); }
+});

@@ -133,33 +133,58 @@
   .core-ring { fill: none; stroke: var(--gold); stroke-width: 2; opacity: .5; }
   .running .core-ring { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); animation: pulse 2s infinite; }
   .grid2m { display: block; } .grid2m > .col { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 14px; align-items: start; }
-  #floorPanel { position: relative; padding: 0; overflow: hidden; border-radius: 14px; height: calc(100vh - var(--toph, 60px) - 30px); min-height: 560px; background: radial-gradient(ellipse at 50% 38%, #0f1d3a 0%, #070b16 72%); }
-  [data-theme="light"] #floorPanel { background: var(--floor); }
-  #floorPanel:fullscreen, #floorPanel.fs { height: 100vh; border-radius: 0; border: 0; } #floorPanel.fs { position: fixed; inset: 0; z-index: 50; }
-  #floor { position: absolute; inset: 0; }
-  .hud { position: absolute; z-index: 4; background: color-mix(in srgb, var(--panel) 80%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid color-mix(in srgb, var(--blue) 38%, var(--line2)); border-radius: 12px; padding: 10px 12px; box-shadow: 0 0 20px color-mix(in srgb, var(--blue) 12%, transparent); }
-  .hud h3 { margin: 0 0 7px; font-size: 10.5px; letter-spacing: .15em; color: var(--blue); font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 600; }
-  .hud-title { top: 12px; left: 12px; width: 250px; } .hud-brand { font-size: 21px; font-weight: 800; letter-spacing: .12em; line-height: 1.1; }
-  .hud-pipe { top: 12px; left: 274px; right: 246px; display: flex; flex-direction: column; } .hud-pipe .stages { display: flex; align-items: stretch; gap: 3px; overflow-x: auto; padding-bottom: 2px; }
-  .pst { flex: 1 1 0; min-width: 52px; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 9px; border: 1px solid var(--line2); text-align: center; font-size: 11px; line-height: 1.2; color: var(--faint); background: color-mix(in srgb, var(--bg2) 60%, transparent); }
-  .pst b { font-size: 11.5px; color: var(--muted); font-weight: 600; } .pst i { font-style: normal; font-size: 10px; }
-  .pst.done { border-color: color-mix(in srgb, var(--green) 55%, transparent); } .pst.done b { color: var(--text); } .pst.done i { color: var(--green); }
-  .pst.on { border-color: var(--gold); box-shadow: 0 0 12px var(--glow); animation: pulse 2s infinite; } .pst.on b { color: var(--gold2); } .pst.on i { color: var(--gold2); }
-  .pst.fail { border-color: var(--red); } .pst.fail i { color: var(--red); } .pst.skip { opacity: .55; }
-  .pst-arrow { align-self: center; color: var(--faint); font-size: 14px; }
-  .hud-metrics { top: 12px; right: 12px; width: 222px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; } .hud-metrics h3 { grid-column: 1 / -1; margin: 0; }
-  .hud-metrics .k { font-size: 10px; color: var(--muted); letter-spacing: .04em; } .hud-metrics .v { font-size: 16px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; }
-  .hud-agents { top: 150px; left: 12px; width: 224px; max-height: calc(100% - 240px); overflow-y: auto; padding-bottom: 6px; }
-  .hud-agents .ar { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 8px; cursor: pointer; } .hud-agents .ar:hover { background: var(--panel2); }
-  .hud-agents .ar b { font-size: 12.5px; font-weight: 600; display: block; } .hud-agents .ar small { font-size: 10.5px; color: var(--faint); } .hud-agents .ar em { font-style: normal; font-size: 10.5px; color: var(--faint); }
-  .hud-agents .ar.on em { color: var(--gold2); }
-  .hud-depts { bottom: 12px; left: 12px; right: 430px; } .hud-depts .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .dchip { border: 1px solid var(--line2); border-radius: 99px; padding: 3px 10px; font-size: 11px; background: color-mix(in srgb, var(--bg2) 65%, transparent); cursor: pointer; white-space: nowrap; } .dchip:hover { border-color: var(--gold); } .dchip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; } .dchip b { color: var(--muted); font-weight: 600; margin-left: 5px; }
-  .hud-out { bottom: 12px; right: 12px; width: 404px; } .hud-out .kv2 { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12px; } .hud-out .row { margin-top: 8px; }
-  .hud-ctl { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; gap: 5px; }
-  .hud-ctl button { width: 34px; padding: 6px 0; text-align: center; background: color-mix(in srgb, var(--panel) 80%, transparent); backdrop-filter: blur(8px); }
-  @media (max-width: 1180px) { .hud-pipe { left: 12px; right: 12px; top: 112px; } .hud-title { width: auto; right: 246px; } .hud-agents { top: 190px; max-height: calc(100% - 290px); width: 190px; } .hud-depts { right: 12px; bottom: 150px; } .hud-out { width: auto; left: 12px; } }
-  @media (max-width: 760px) { .hud-metrics, .hud-agents, .hud-depts { display: none; } .hud-title { right: 12px; } .hud-pipe { top: 78px; } }
+  /* ---- the 3D stage and everything floating on it ---- */
+  .stage3d { position: relative; height: calc(100vh - var(--toph, 60px) - 24px); min-height: 560px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: #eef1f6; }
+  [data-theme="dark"] .stage3d { background: #0d1320; }
+  .stage3d:fullscreen, .stage3d.fs { height: 100vh; border-radius: 0; border: 0; } .stage3d.fs { position: fixed; inset: 0; z-index: 50; }
+  #floor { position: absolute; inset: 0; } #floor canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none; }
+  .fl-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .fl-dept { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px; border-radius: 99px; font-size: 11.5px; white-space: nowrap; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line2); box-shadow: 0 2px 10px rgba(20, 30, 50, .12); backdrop-filter: blur(6px); transition: opacity .3s; }
+  .fl-dept b { font-weight: 650; letter-spacing: .01em; } .fl-dept span { color: var(--muted); } .fl-dept i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .fl-dept.s-active i { background: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 25%, transparent); } .fl-dept.s-blocked i { background: var(--red); } .fl-dept.s-done i { background: var(--green); }
+  .fl-seat { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 2px 8px rgba(20, 30, 50, .15); white-space: nowrap; }
+  .fl-seat.s-working { border-color: var(--blue); color: var(--blue); } .fl-seat.s-blocked { border-color: var(--red); color: var(--red); }
+  .fmsg { position: absolute; inset: 0; display: none; place-items: center; text-align: center; z-index: 6; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(3px); } .fmsg.on { display: grid; }
+  .fmsg > div { max-width: 420px; padding: 22px 26px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line2); box-shadow: var(--shadow); } .fmsg h3 { margin: 0 0 6px; font-size: 16px; } .fmsg p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--line2); border-top-color: var(--blue); animation: spin 0.9s linear infinite; margin: 0 auto 10px; } @keyframes spin { to { transform: rotate(360deg); } }
+  .fglass { background: color-mix(in srgb, var(--panel) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line2); box-shadow: 0 6px 24px rgba(20, 30, 50, .14); }
+  .wfpill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; border-radius: 99px; padding: 6px 8px 6px 14px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; cursor: pointer; max-width: calc(100% - 24px); }
+  .wfpill .dots { display: flex; gap: 4px; } .wfpill .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line2); } .wfpill .dots i.done { background: var(--green); } .wfpill .dots i.on { background: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 25%, transparent); } .wfpill .dots i.fail { background: var(--red); } .wfpill .dots i.skip { background: var(--faint); opacity: .5; }
+  .wfpill .caret { color: var(--faint); font-size: 11px; padding-right: 6px; }
+  .wflist { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); z-index: 5; border-radius: 14px; padding: 6px; width: 300px; max-width: calc(100% - 24px); display: none; } .wflist.open { display: block; }
+  .wflist .it { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 7px 9px; border-radius: 9px; cursor: pointer; font-size: 12.5px; } .wflist .it:hover { background: var(--panel2); } .wflist .it small { color: var(--faint); }
+  .fctl { position: absolute; right: 12px; top: 64px; z-index: 5; display: flex; flex-direction: column; gap: 6px; transition: right .35s cubic-bezier(.2, .8, .2, 1); } .stage3d.sideopen .fctl { right: 384px; }
+  .fctl button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 11px; font-size: 14px; } .fctl button.on { border-color: var(--blue); color: var(--blue); } .fctl .sep { height: 2px; }
+  .fpop { position: absolute; right: 54px; top: 0; border-radius: 13px; padding: 8px; min-width: 200px; display: none; z-index: 6; } .fpop.open { display: block; }
+  .fpop label { display: flex; gap: 8px; align-items: center; padding: 5px 6px; font-size: 12.5px; cursor: pointer; } .fpop input { width: auto; }
+  .fpop .it { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 12.5px; white-space: nowrap; } .fpop .it:hover { background: var(--panel2); } .fpop .it small { color: var(--faint); }
+  .ftip { position: absolute; z-index: 7; pointer-events: none; display: none; padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.4; max-width: 250px; } .ftip b { display: block; }
+  .sidep { position: absolute; top: 12px; right: 12px; bottom: 76px; width: 360px; z-index: 6; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; transition: transform .38s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+  .sidep.open { transform: none; opacity: 1; pointer-events: auto; }
+  .sidep .sh { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; } .sidep .sh h3 { margin: 0; font-size: 17px; line-height: 1.25; } .sidep .sh .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; } .sidep .sh .x { margin-left: auto; width: 30px; height: 30px; padding: 0; border-radius: 9px; }
+  .sidep .sb { padding: 12px 16px 16px; overflow-y: auto; flex: 1; display: grid; gap: 14px; align-content: start; }
+  .sidep h4 { margin: 0 0 6px; font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--faint); font-weight: 650; }
+  .sidep .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .sidep .stat { background: var(--bg2); border-radius: 11px; padding: 8px 6px; text-align: center; } .sidep .stat b { display: block; font-size: 17px; } .sidep .stat span { font-size: 10px; color: var(--muted); }
+  .sidep .lrow { display: grid; grid-template-columns: 10px 1fr auto; gap: 9px; align-items: center; padding: 7px 8px; border-radius: 10px; cursor: pointer; } .sidep .lrow:hover { background: var(--panel2); } .sidep .lrow b { font-size: 12.8px; font-weight: 600; display: block; } .sidep .lrow small { color: var(--faint); font-size: 11px; }
+  .sidep .lvl { font-size: 10px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }
+  .sidep .bar { height: 7px; border-radius: 99px; background: var(--bg2); overflow: hidden; } .sidep .bar i { display: block; height: 100%; background: var(--blue); border-radius: 99px; transition: width .5s; }
+  .sidep .kvs { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 12.5px; } .sidep .kvs span:nth-child(odd) { color: var(--muted); }
+  .sidep .tk { padding: 7px 9px; border-radius: 10px; background: var(--bg2); font-size: 12.5px; cursor: pointer; display: grid; gap: 2px; } .sidep .tk:hover { outline: 1px solid var(--line2); } .sidep .tk small { color: var(--faint); }
+  .sidep details { border: 1px solid var(--line); border-radius: 11px; padding: 4px 8px; } .sidep summary { cursor: pointer; font-size: 12.5px; font-weight: 600; padding: 4px 0; } .sidep .filt { display: flex; gap: 6px; flex-wrap: wrap; } .sidep .filt select, .sidep .filt input[type=text] { font-size: 12px; padding: 5px 8px; width: auto; flex: 1; min-width: 90px; }
+  .sidep .acts { display: flex; gap: 6px; flex-wrap: wrap; } .sidep .pre { white-space: pre-wrap; font-size: 12.5px; color: var(--text); background: var(--bg2); border-radius: 10px; padding: 9px 10px; max-height: 160px; overflow: auto; }
+  .tl3 { position: absolute; left: 12px; bottom: 76px; width: 330px; max-height: 46%; z-index: 5; border-radius: 16px; padding: 10px 12px; display: none; flex-direction: column; } .tl3.open { display: flex; } .tl3 .list { overflow: auto; display: grid; gap: 7px; margin-top: 6px; } .tl3 .ev { display: grid; grid-template-columns: 52px 1fr; gap: 8px; font-size: 12px; } .tl3 .ev time { color: var(--faint); font-variant-numeric: tabular-nums; }
+  .dock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; display: grid; gap: 8px; justify-items: center; width: min(760px, calc(100% - 24px)); transition: transform .3s; }
+  .dock-bar { display: flex; gap: 4px; padding: 5px; border-radius: 99px; align-items: center; flex-wrap: wrap; justify-content: center; } .dock-bar button { border-radius: 99px; border-color: transparent; background: transparent; padding: 7px 13px; font-size: 12.5px; } .dock-bar button:hover, .dock-bar button.on { background: var(--panel2); border-color: var(--line2); } .dock-bar .sep { width: 1px; height: 20px; background: var(--line2); margin: 0 4px; }
+  .dock-compose { width: 100%; border-radius: 18px; padding: 0; display: none; } .dock-compose.open { display: block; } .dock-compose .composer { border: 0; background: transparent; padding: 12px 14px 12px; } .dock-compose .modes { display: none; } .dock-compose .cmd-hint { display: none; }
+  .dock-x { position: absolute; right: 8px; top: 6px; z-index: 2; width: 26px; height: 26px; padding: 0; border-radius: 8px; }
+  .top .gs { position: relative; } .top .gs input { width: 230px; border-radius: 99px; padding: 6px 12px 6px 30px; font-size: 12.5px; } .top .gs::before { content: '⌕'; position: absolute; left: 11px; top: 50%; transform: translateY(-52%); color: var(--faint); font-size: 14px; }
+  .gsres { position: absolute; top: 40px; left: 0; width: 320px; max-height: 380px; overflow: auto; border-radius: 13px; padding: 6px; z-index: 40; display: none; } .gsres.open { display: block; } .gsres .grp { font-size: 10px; letter-spacing: .12em; color: var(--faint); padding: 6px 8px 3px; } .gsres .it { padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 12.5px; display: grid; } .gsres .it:hover { background: var(--panel2); } .gsres .it small { color: var(--faint); }
+  .bellw { position: relative; } #bell { position: relative; } #bell .cnt { position: absolute; top: -4px; right: -4px; background: var(--red); color: #fff; font-size: 10px; min-width: 16px; height: 16px; border-radius: 99px; display: none; place-items: center; padding: 0 4px; } #bell .cnt.on { display: grid; }
+  .popw { position: absolute; top: 44px; right: 0; width: 340px; border-radius: 14px; padding: 10px; z-index: 40; display: none; max-height: 70vh; overflow: auto; } .popw.open { display: block; } .popw .it { padding: 7px 8px; border-radius: 9px; cursor: pointer; font-size: 12.5px; display: grid; gap: 1px; } .popw .it:hover { background: var(--panel2); } .popw .it small { color: var(--faint); } .popw h4 { margin: 4px 6px 6px; font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--faint); }
+  .popw .stats2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 8px 0; } .popw .stat { background: var(--bg2); border-radius: 10px; padding: 7px; } .popw .stat b { display: block; font-size: 14px; } .popw .stat span { font-size: 10px; color: var(--muted); }
+  .stpill { cursor: pointer; } .statw { position: relative; }
+  @media (max-width: 860px) { .sidep { top: auto; left: 8px; right: 8px; bottom: 70px; width: auto; height: 58%; transform: translateY(110%); } .sidep.open { transform: none; } .stage3d.sideopen .fctl { right: 12px; } .top .gs input { width: 130px; } .dock-bar button { padding: 7px 9px; font-size: 12px; } .tl3 { width: calc(100% - 24px); } .wfpill .dots { display: none; } }
+
   .tl { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 4px 4px 0; }
   .tl::before { content: ''; position: absolute; left: 4%; right: 4%; top: 37px; height: 1px; background: var(--line2); }
   .tl .ev { text-align: center; min-width: 0; }
@@ -217,9 +242,6 @@
   .chip2.seat { border-color: var(--gold); color: var(--text); background: color-mix(in srgb, var(--gold) 16%, transparent); }
   .chip2.on { background: var(--gold); color: #1a1405; border-color: var(--gold); animation: pulse 1.2s infinite; }
   .chip2:hover { border-color: var(--text); }
-  .f3wrap { position: absolute; inset: 0; } .f3wrap canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
-  .f3tip { position: absolute; display: none; pointer-events: none; background: color-mix(in srgb, var(--bg) 92%, transparent); border: 1px solid var(--gold); border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.45; max-width: 240px; z-index: 3; }
-  .f3ctl { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 5px; z-index: 4; } .f3ctl button { width: 34px; padding: 6px 0; text-align: center; background: color-mix(in srgb, var(--panel) 80%, transparent); } .f3help { display: none; }
   .orgd summary { cursor: pointer; padding: 6px 0; font-weight: 600; } .orgd .seat { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 4px; padding: 0 4px; } .orgd li { font-size: 12.5px; margin: 2px 0; }
   .task.failed { border-color: color-mix(in srgb, var(--red) 50%, transparent); } .task.cancelled { opacity: .55; text-decoration: line-through; }
   .tag { padding: 0 6px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); }
@@ -264,6 +286,10 @@
   @media (max-width: 1250px) { .grid2m { grid-template-columns: 1fr; } }
   @media (max-width: 1500px) { .grid3 { grid-template-columns: 1fr 1fr; } .grid3 > .col:nth-child(2) { grid-column: 1 / -1; order: -1; } }
   @media (max-width: 800px) { .grid3, .grid2, .files { grid-template-columns: 1fr; } .kanban { grid-template-columns: 1fr 1fr; } .search { width: 100%; } }
+  .top .search { display: none; } body[data-view="files"] .top .search { display: block; } body[data-view="files"] .top .gs { display: none; }
+  .shell { grid-template-columns: minmax(0, 1fr) !important; }
+  .shell .chatside { position: fixed; top: calc(var(--toph, 60px) + 12px); right: 12px; bottom: 12px; width: 380px; max-width: calc(100vw - 24px); height: auto; z-index: 45; display: flex; transition: transform .38s cubic-bezier(.2, .8, .2, 1), opacity .25s; box-shadow: 0 12px 40px rgba(10, 20, 40, .28); }
+  .shell.nochat .chatside { display: flex; transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -275,8 +301,10 @@
   <span class="grow"></span>
   <span class="chip mono" id="modelChip" title="Model the factory uses">–</span>
   <span id="eventBadge"></span>
+  <div class="gs" id="gsWrap"><input id="gSearch" placeholder="Search agents, tasks, departments…" autocomplete="off"><div class="gsres fglass" id="gsRes"></div></div>
   <input class="search" id="fileSearch" placeholder="Search workspace files…">
-  <button id="chatShow" class="ghost" title="Show the team chat">💬 Chat</button>
+  <span class="statw"><button class="chip stpill" id="stPill" title="Factory status"></button><div class="popw fglass" id="stPop"></div></span>
+  <span class="bellw"><button id="bell" class="ghost" title="Notifications">🔔<span class="cnt" id="bellCnt"></span></button><div class="popw fglass" id="bellPop"></div></span>
   <button id="themeBtn" class="ghost" title="Switch light / dark">☾</button>
   <button id="newRunBtn">+ New run</button>
   <button id="stopAllBtn" class="danger">■ Stop all</button>
@@ -287,15 +315,25 @@
 
   <section data-tab="floor">
     <div class="grid2m">
-      <div class="panel" id="floorPanel">
+      <div class="stage3d" id="floorPanel">
         <div id="floor"></div>
-        <div class="hud hud-title" id="hudTitle"></div>
-        <div class="hud hud-pipe" id="hudPipe"></div>
-        <div class="hud hud-metrics" id="hudMetrics"></div>
-        <div class="hud hud-agents" id="hudAgents"></div>
-        <div class="hud hud-depts" id="hudDepts"></div>
-        <div class="hud hud-out" id="hudOut"></div>
-        <button class="small" id="fsBtn" title="Full screen (Esc to leave)">⛶</button>
+        <div class="fmsg on" id="floorMsg"><div><div class="spin"></div><p>Loading the factory floor…</p></div></div>
+        <div class="wfpill fglass" id="wfPill" title="The workflow: click for every step"></div>
+        <div class="wflist fglass" id="wfList"></div>
+        <div class="fctl">
+          <button class="fglass" id="fsBtn"></button><button class="fglass" id="cZoomIn">+</button><button class="fglass" id="cZoomOut">−</button>
+          <button class="fglass" id="cRotL">↺</button><button class="fglass" id="cRotR">↻</button><button class="fglass" id="cPan">✥</button>
+          <button class="fglass" id="cBird">▦</button><button class="fglass" id="cReset">⟲</button><span class="sep"></span>
+          <button class="fglass" id="cDepts">☰</button><button class="fglass" id="cLayers">◫</button>
+          <div class="fpop fglass" id="popDepts"></div><div class="fpop fglass" id="popLayers"></div>
+        </div>
+        <div class="ftip fglass" id="ftip"></div>
+        <aside class="sidep fglass" id="sideP"></aside>
+        <div class="tl3 fglass" id="tl3"></div>
+        <div class="dock">
+          <div class="dock-compose fglass" id="dockCompose"><button class="dock-x ghost" id="dockX" title="Close">✕</button></div>
+          <div class="dock-bar fglass"><button data-dock="ask">⚡ Ask an agent</button><button data-dock="agent">◆ Instruct</button><button data-dock="task">＋ Create a task</button><button data-dock="team">◈ Assign to team</button><span class="sep"></span><button id="dockChat">💬 Conversations</button><button id="dockTime">◷ Timeline</button></div>
+        </div>
       </div>
       <div class="col">
         <div class="panel"><div class="ph"><h2>Run</h2><span class="meta" id="runMeta"></span></div><div class="pb" id="runCtl"></div></div>
@@ -482,8 +520,9 @@ const locked = (p) => Boolean(DATA?.config.eventMode || p?.live?.eventMode);
 function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem('assembly.theme', t); $('themeBtn').textContent = t === 'dark' ? '☀' : '☾'; $('themeBtn').title = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'; }
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 setTheme(document.documentElement.dataset.theme);
-function setView(v) { VIEW = v; $('viewSel').value = v; document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== v; }); painted.clear(); if (v === 'files' && !FILES) loadFiles(); if (v === 'org') loadOrgTab(); render(); }
+function setView(v) { VIEW = v; document.body.dataset.view = v; for (const x of ['stPop', 'bellPop', 'gsRes']) $(x)?.classList.remove('open'); $('viewSel').value = v; document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== v; }); painted.clear(); if (v === 'files' && !FILES) loadFiles(); if (v === 'org') loadOrgTab(); render(); }
 $('viewSel').onchange = (e) => setView(e.target.value);
+document.body.dataset.view = 'floor';
 $('projSel').onchange = (e) => { SEL = e.target.value; localStorage.setItem('assembly.sel', SEL); painted.clear(); FILES = null; OPEN = null; if (VIEW === 'files') loadFiles(); render(); };
 $('fileSearch').oninput = (e) => { $('fileFilter').value = e.target.value; if (VIEW !== 'files') setView('files'); else renderFiles(); };
 
@@ -651,325 +690,258 @@ const FLOW = {
   standard: ['analyst', 'product-owner', 'architect', 'designer', 'tech-lead', 'engineer', 'qa', 'accessibility', 'architect', 'security', 'release'],
   enterprise: ['analyst', 'product-manager', 'product-owner', 'ux-researcher', 'architect', 'data-ai', 'designer', 'tech-lead', 'project-manager', 'engineer', 'qa', 'accessibility', 'architect', 'security', 'devops', 'release', 'content', 'retrospective'],
 };
-// ---------------------------------------------------------------- the 3D floor
-// An office seating plan you can turn and zoom: one zone per department, a desk with a person at it for every
-// agent, grouped by team. Gold chairs run as agents in this project's profile; the ones working now glow.
-// The pipeline is drawn through the people who handle each stage. Drag to rotate, scroll to zoom, right-drag to move.
-const DCOLOR = { executive: '#e8b04b', business: '#5aa9ff', product: '#7c8cff', ux: '#e07ab8', engineering: '#f0a33a', qa: '#b48cff', devops: '#4cc3c3', 'data-ai': '#3fb6a8', security: '#e5675c', delivery: '#b59a5a', documentation: '#9bb0c8', marketing: '#f07f6a' };
-const F3 = { el: null, cv: null, ctx: null, cam: null, scene: null, key: '', data: null, hover: null, dirty: true, last: 0, drag: null, sizeKey: '', theme: null, themeAt: 0 };
-const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-const rgb = (c, k = 1, a = 1) => `rgba(${Math.min(255, Math.round(c[0] * k))},${Math.min(255, Math.round(c[1] * k))},${Math.min(255, Math.round(c[2] * k))},${a})`;
-
-function f3Build(campus) {
-  const CX = 1.15, CY = 1.55, GAP = 2.6, COLS = 4;
-  const zones = campus.departments.filter((d) => d.id !== 'executive').map((d) => {
-    const roles = d.teams.flatMap((t) => t.roles.map((r) => ({ ...r, team: t.name })));
-    const cols = Math.max(3, Math.ceil(Math.sqrt(roles.length * 1.7)));
-    const rows = Math.ceil(roles.length / cols);
-    return { d, roles, cols, rows, w: cols * CX + 1.2, h: rows * CY + 1.6 };
-  });
-  const exec = campus.departments.find((d) => d.id === 'executive');
-  const colW = [], rowH = [];
-  zones.forEach((z, i) => { const c = i % COLS, r = Math.floor(i / COLS); colW[c] = Math.max(colW[c] || 0, z.w); rowH[r] = Math.max(rowH[r] || 0, z.h); });
-  const sum = (a, n) => a.slice(0, n).reduce((x, y) => x + y, 0);
-  const X = sum(colW, colW.length) + GAP * (colW.length - 1), Y = sum(rowH, rowH.length) + GAP * (rowH.length - 1) + 5;
-  zones.forEach((z, i) => { const c = i % COLS, r = Math.floor(i / COLS); z.x = sum(colW, c) + GAP * c - X / 2; z.y = sum(rowH, r) + GAP * r - Y / 2 + 5; });
-  const boxes = [], heads = [], seatPos = {}, agents = [], carpets = [], tags = [];
-  const box = (x, y, z, w, d, h, col, extra = {}) => boxes.push({ x, y, z, w, d, h, c: col, ...extra });
-  if (exec) {
-    const zx = -1.2, zy = -Y / 2 - 0.2;
-    carpets.push({ x: zx - 1.4, y: zy - 0.8, w: 5, h: 3.2, c: hex(DCOLOR.executive), name: 'EXECUTIVE · 1', id: 'executive' });
-    exec.teams[0].roles.forEach((r) => addAgent(r, zx + 0.4, zy + 0.2, 'executive', 1));
-  }
-  function addAgent(r, gx, gy, did, scale = 1) {
-    const col = hex(DCOLOR[did] || '#9bb0c8'), lead = r.level >= 5, seat = r.seat;
-    const idx = agents.length;
-    const ag = { r, did, seat, x: gx + 0.45, y: gy + 0.95, z: 0.8 };
-    agents.push(ag);
-    box(gx, gy, 0, 0.9, 0.5, 0.36, seat ? [150, 120, 60] : [88, 96, 110], { ag: idx });       // desk
-    box(gx + 0.25, gy + 0.06, 0.36, 0.4, 0.04, 0.26, [30, 36, 44]);                          // monitor
-    const chair = seat ? [232, 176, 75] : [60, 68, 80];
-    box(gx + 0.28, gy + 0.72, 0, 0.34, 0.34, 0.2, chair, { ag: idx });                        // chair seat
-    box(gx + 0.28, gy + 1.0, 0.2, 0.34, 0.06, 0.34, chair);                                   // chair back
-    const th = lead ? 0.5 : 0.42;
-    box(gx + 0.3, gy + 0.78, 0.2, 0.3, 0.22, th, lead ? [Math.round(col[0] * 0.5), Math.round(col[1] * 0.5), Math.round(col[2] * 0.5)] : col, { ag: idx }); // torso
-    if (lead) box(gx + 0.42, gy + 0.76, 0.3, 0.06, 0.03, 0.3, [235, 235, 240]);               // tie
-    const hz = 0.2 + th + 0.13;
-    heads.push({ x: gx + 0.45, y: gy + 0.89, z: hz, r: 0.13, ag: idx, seat });
-    ag.hx = gx + 0.45; ag.hy = gy + 0.89; ag.hz = hz + 0.15;
-    if (seat) seatPos[seat] = [ag.hx, ag.hy, ag.hz];
-  }
-  zones.forEach((z) => {
-    carpets.push({ x: z.x - 0.5, y: z.y - 0.9, w: z.w, h: z.h + 0.2, c: hex(DCOLOR[z.d.id] || '#9bb0c8'), name: `${DSHORT[z.d.id] || z.d.name.toUpperCase()} · ${z.roles.length}`, id: z.d.id });
-    z.roles.forEach((r, i) => addAgent(r, z.x + (i % z.cols) * CX, z.y + Math.floor(i / z.cols) * CY, z.d.id));
-  });
-  return { boxes, heads, seatPos, agents, carpets, X, Y };
-}
-
-function f3Project(w, h) {
-  const c = F3.cam, sy = Math.sin(c.yaw), cyw = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch);
-  const f = Math.min(w * 1.1, h * 1.5);
-  // camera position in the world: back along the view direction
-  const y1 = -c.dist * cp, camPos = [c.tx + y1 * sy, c.ty + y1 * cyw, c.dist * sp];
-  const pr = (x, y, z) => {
-    const dx = x - c.tx, dy = y - c.ty;
-    const x1 = dx * cyw - dy * sy, y1b = dx * sy + dy * cyw;
-    const y2 = y1b * cp - z * sp, z2 = y1b * sp + z * cp;
-    const dep = c.dist + y2;
-    return dep < 0.3 ? null : [w / 2 + (w > 900 ? 110 : 0) + (f * x1) / dep, h / 2 - 26 - (f * z2) / dep, dep];
-  };
-  return { pr, camPos, f };
-}
-
-function f3Draw() {
-  const cv = F3.cv, ctx = F3.ctx, sc = F3.scene, D = F3.data;
-  if (!sc || !D) return;
-  const dpr = window.devicePixelRatio || 1, w = cv.width / dpr, h = cv.height / dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  if (Date.now() - F3.themeAt > 1000) { const st = getComputedStyle(document.documentElement); F3.theme = { text: st.getPropertyValue('--text').trim() || '#e6e9ee', floor: st.getPropertyValue('--floor').trim() || '#0f141b', gold: st.getPropertyValue('--gold').trim() || '#e8b04b', gold2: st.getPropertyValue('--gold2').trim() || '#f6cf7a', light: document.documentElement.dataset.theme === 'light' }; F3.themeAt = Date.now(); }
-  const T = F3.theme, { pr, camPos, f: FOC } = f3Project(w, h), now = Date.now() / 1000;
-  F3.f = FOC;
-  const k = T.light ? 1.12 : 1;
-  // ground
-  const g = [[-sc.X / 2 - 4, -sc.Y / 2 - 4], [sc.X / 2 + 4, -sc.Y / 2 - 4], [sc.X / 2 + 4, sc.Y / 2 + 4], [-sc.X / 2 - 4, sc.Y / 2 + 4]].map(([x, y]) => pr(x, y, 0));
-  if (g.every(Boolean)) { ctx.beginPath(); g.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = T.light ? T.floor : 'rgba(10,18,38,.85)'; ctx.fill(); }
-  ctx.lineWidth = 1; ctx.strokeStyle = T.light ? 'rgba(120,100,60,.12)' : 'rgba(90,140,255,.13)';
-  for (let gx = Math.ceil((-sc.X / 2 - 4) / 2) * 2; gx <= sc.X / 2 + 4; gx += 2) { const a = pr(gx, -sc.Y / 2 - 4, 0), b = pr(gx, sc.Y / 2 + 4, 0); if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
-  for (let gy = Math.ceil((-sc.Y / 2 - 4) / 2) * 2; gy <= sc.Y / 2 + 4; gy += 2) { const a = pr(-sc.X / 2 - 4, gy, 0), b = pr(sc.X / 2 + 4, gy, 0); if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
-  // carpets
-  for (const cp of sc.carpets) {
-    const live = sc.agents.some((a) => a.did === cp.id && a.seat && D.act.has(a.seat));
-    const pts = [[cp.x, cp.y], [cp.x + cp.w, cp.y], [cp.x + cp.w, cp.y + cp.h], [cp.x, cp.y + cp.h]].map(([x, y]) => pr(x, y, 0.005));
-    if (!pts.every(Boolean)) continue;
-    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
-    ctx.fillStyle = rgb(cp.c, 1, T.light ? 0.2 : 0.16); ctx.fill();
-    ctx.lineWidth = live ? 2.4 : 1.4; ctx.strokeStyle = live ? T.gold : rgb(cp.c, 1.2, 0.8); if (!T.light) { ctx.shadowColor = live ? T.gold : rgb(cp.c, 1, 1); ctx.shadowBlur = live ? 16 : 9; } ctx.stroke(); ctx.shadowBlur = 0;
-  }
-  // halos under working seats
-  for (const a of sc.agents) {
-    if (!a.seat || !D.act.has(a.seat)) continue;
-    const pulse = 0.6 + 0.4 * Math.sin(now * 4);
-    const ring = []; for (let i = 0; i < 24; i++) { const t = (i / 24) * Math.PI * 2; ring.push(pr(a.x + Math.cos(t) * 0.8, a.y + Math.sin(t) * 0.8, 0.02)); }
-    if (ring.every(Boolean)) { ctx.beginPath(); ring.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = `rgba(246,207,122,${0.28 * pulse})`; ctx.fill(); ctx.strokeStyle = T.gold2; ctx.lineWidth = 1.5; ctx.stroke(); }
-  }
-  // boxes and heads, far to near
-  const items = [];
-  for (const b of sc.boxes) { const cx = b.x + b.w / 2, cy = b.y + b.d / 2, cz = b.z + b.h / 2; items.push({ t: 0, b, d: (cx - camPos[0]) ** 2 + (cy - camPos[1]) ** 2 + (cz - camPos[2]) ** 2 }); }
-  for (const hd of sc.heads) items.push({ t: 1, hd, d: (hd.x - camPos[0]) ** 2 + (hd.y - camPos[1]) ** 2 + (hd.z - camPos[2]) ** 2 - 0.2 });
-  items.sort((a, b) => b.d - a.d);
-  const hov = F3.hover;
-  const heads2d = [];
-  for (const it of items) {
-    if (it.t === 1) {
-      const hd = it.hd, p = pr(hd.x, hd.y, hd.z); if (!p) continue;
-      const r = Math.max(1.2, (F3.f * hd.r) / p[2]); heads2d.push({ x: p[0], y: p[1], r, ag: hd.ag });
-      ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fillStyle = hd.seat && D.act.has(hd.seat) ? T.gold2 : T.light ? '#d9b996' : '#e8dcc8'; ctx.fill();
-      if (hov === hd.ag) { ctx.lineWidth = 2; ctx.strokeStyle = T.gold; ctx.stroke(); }
-      continue;
-    }
-    const b = it.b, c = b.c;
-    const V = [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((l) => pr(b.x + i * b.w, b.y + j * b.d, b.z + l * b.h))));
-    if (V.some((v) => !v)) continue;
-    const at = (i, j, l) => V[i * 4 + j * 2 + l];
-    const lit = b.ag !== undefined && hov === b.ag ? 1.35 : 1, act = b.ag !== undefined && sc.agents[b.ag].seat && D.act.has(sc.agents[b.ag].seat);
-    const faces = [];
-    if (camPos[2] > b.z + b.h) faces.push([[at(0, 0, 1), at(1, 0, 1), at(1, 1, 1), at(0, 1, 1)], 1.0]);
-    if (camPos[0] > b.x + b.w) faces.push([[at(1, 0, 0), at(1, 1, 0), at(1, 1, 1), at(1, 0, 1)], 0.8]);
-    if (camPos[0] < b.x) faces.push([[at(0, 0, 0), at(0, 1, 0), at(0, 1, 1), at(0, 0, 1)], 0.6]);
-    if (camPos[1] > b.y + b.d) faces.push([[at(0, 1, 0), at(1, 1, 0), at(1, 1, 1), at(0, 1, 1)], 0.74]);
-    if (camPos[1] < b.y) faces.push([[at(0, 0, 0), at(1, 0, 0), at(1, 0, 1), at(0, 0, 1)], 0.5]);
-    for (const [pts, sh] of faces) {
-      ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
-      ctx.fillStyle = act && c[0] > 200 ? `rgb(${Math.min(255, 250 * sh)},${Math.min(255, 207 * sh)},${Math.min(255, 122 * sh)})` : rgb(c, sh * k * lit); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 0.5; ctx.stroke();
-    }
-  }
-  F3.heads2d = heads2d;
-  // the pipeline, through the people who handle each stage
-  const flow = (FLOW[D.profile] || FLOW.lean).filter((r) => sc.seatPos[r]);
-  const arc = (a, b, t) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(a[2], b[2]) + 1.2 + Math.hypot(a[0] - b[0], a[1] - b[1]) * 0.18]; const u = 1 - t; return [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1], u * u * a[2] + 2 * u * t * m[2] + t * t * b[2]]; };
-  const segs = [];
-  for (let i = 0; i < flow.length - 1; i++) if (flow[i] !== flow[i + 1]) segs.push([flow[i], flow[i + 1]]);
-  const poly = (a, b) => { const out = []; for (let i = 0; i <= 28; i++) { const p = pr(...arc(a, b, i / 28)); if (p) out.push(p); } return out; };
-  const path = [];
-  for (const [s1, s2] of segs) {
-    const pts = poly(sc.seatPos[s1], sc.seatPos[s2]); if (pts.length < 2) continue;
-    const hot = D.act.has(s1) || D.act.has(s2);
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = hot ? 'rgba(246,207,122,.35)' : T.light ? 'rgba(150,160,175,.22)' : 'rgba(90,170,255,.2)'; ctx.lineWidth = hot ? 7 : 4; ctx.stroke();
-    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = hot ? T.gold2 : T.light ? 'rgba(90,100,115,.7)' : 'rgba(110,190,255,.8)'; ctx.lineWidth = 1.8;
-    if (hot) { ctx.setLineDash([7, 6]); ctx.lineDashOffset = -now * 30; } ctx.stroke(); ctx.setLineDash([]);
-    path.push([sc.seatPos[s1], sc.seatPos[s2]]);
-  }
-  if (D.working && path.length) {
-    for (let i = 0; i < 5; i++) {
-      const u = ((now / (path.length * 2.2) + i / 5) % 1) * path.length, si = Math.min(path.length - 1, Math.floor(u)), p = pr(...arc(path[si][0], path[si][1], u - si));
-      if (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 3.6, 0, 7); ctx.fillStyle = T.gold2; ctx.shadowColor = T.gold; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0; }
-    }
-  }
-  // chat between agents
-  for (const m of D.talk) {
-    const a = sc.seatPos[m.fromRole], b = sc.seatPos[m.to === 'all' ? 'lead' : m.to] || sc.seatPos.lead;
-    if (!a || !b || a === b) continue;
-    const pts = poly(a, b); if (pts.length < 2) continue;
-    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.strokeStyle = '#5aa9ff'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 5]); ctx.lineDashOffset = -now * 20; ctx.stroke(); ctx.setLineDash([]);
-  }
-  // labels: department names, the people on the pipeline with their step, working markers
-  ctx.textAlign = 'center';
-  const chip = (txt, x, y, fg, bg, size = 10) => { ctx.font = `600 ${size}px ui-monospace, SFMono-Regular, monospace`; const tw = ctx.measureText(txt).width + 8; ctx.fillStyle = bg; ctx.fillRect(x - tw / 2, y - size, tw, size + 5); ctx.fillStyle = fg; ctx.fillText(txt, x, y); };
-  const bgc = T.light ? 'rgba(255,255,255,.78)' : 'rgba(12,16,22,.78)';
-  for (const cp of sc.carpets) { const p = pr(cp.x + cp.w / 2, cp.y + cp.h + 0.15, 0.02); if (p) chip(cp.name, p[0], p[1] + 12, sc.agents.some((a) => a.did === cp.id && a.seat && D.act.has(a.seat)) ? T.gold2 : T.text, bgc, Math.max(8, Math.min(12, F3.f * 0.0105 / (p[2] / F3.cam.dist) * 1.0))); }
-  const steps = {};
-  flow.forEach((r, i) => { (steps[r] ||= []).push(i + 1); });
-  for (const a of sc.agents) {
-    if (!a.seat) continue;
-    const p = pr(a.hx, a.hy, a.hz + 0.35); if (!p) continue;
-    const on = D.act.has(a.seat), st = steps[a.seat];
-    chip(`${st ? st[0] + ' · ' : ''}${roleTitle(a.seat === 'lead' ? 'lead' : a.seat)}${on ? ' ●' : ''}`, p[0], p[1], on ? '#1a1405' : T.text, on ? T.gold2 : bgc, 10);
-  }
-  // hover card
-  const tip = F3.tip;
-  if (hov != null && sc.agents[hov] && F3.mouse) {
-    const a = sc.agents[hov], r = a.r;
-    tip.innerHTML = '';
-    const b = document.createElement('b'); b.textContent = r.title; tip.append(b, document.createElement('br'));
-    tip.append(`${DSHORT[a.did] || a.did} · ${r.team || ''}`, document.createElement('br'), `Level ${r.level}${r.reportsTo ? ' · reports to ' + r.reportsTo : ''}`, document.createElement('br'));
-    tip.append(a.seat ? `Runs as “${roleTitle(a.seat)}”: ${D.act.has(a.seat) ? 'working now' : (D.books[a.seat]?.runs ? D.books[a.seat].runs + ' runs' : 'idle')} · click to instruct` : 'Click for its full profile');
-    tip.style.display = 'block'; tip.style.left = Math.min(F3.mouse[0] + 14, w - 250) + 'px'; tip.style.top = Math.max(4, F3.mouse[1] - 10) + 'px';
-  } else tip.style.display = 'none';
-}
-
-function f3Fit() {
-  const sc = F3.scene, w = F3.cv.clientWidth, h = F3.cv.clientHeight; if (!sc || !w) return;
-  const f = Math.min(w * 1.1, h * 1.5);
-  F3.cam = { yaw: -0.55, pitch: 0.95, tx: 0, ty: 1, dist: Math.max(f * sc.X * 1.25 / w, f * sc.Y * 1.55 / h), fit: 0 };
-  F3.cam.fit = F3.cam.dist;
-}
-
-function f3Mount() {
-  if (F3.el) return;
-  const el = h('div', { class: 'f3wrap' });
-  const cv = document.createElement('canvas');
-  const tip = h('div', { class: 'f3tip' });
-  const ctl = h('div', { class: 'f3ctl' }, h('button', { class: 'small', title: 'Zoom in', onclick: () => f3Zoom(0.8) }, '+'), h('button', { class: 'small', title: 'Zoom out', onclick: () => f3Zoom(1.25) }, '−'), h('button', { class: 'small', title: 'Look straight down', onclick: () => { F3.cam.pitch = 1.45; F3.cam.yaw = 0; F3.dirty = true; } }, 'Top'), h('button', { class: 'small', title: 'Reset the view', onclick: () => { f3Fit(); F3.dirty = true; } }, 'Reset'));
-  ctl.append($('fsBtn'));
-  el.append(cv, tip, ctl);
-  Object.assign(F3, { el, cv, tip, ctx: cv.getContext('2d') });
-  $('floor').replaceChildren(el);
-  const size = () => { const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, hh = cv.clientHeight; if (!w) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); if (!F3.cam) f3Fit(); F3.dirty = true; } };
-  new ResizeObserver(size).observe(el); size();
-  const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const pick = (m) => { let best = null, bd = 1e9; for (const p of F3.heads2d || []) { const d = Math.hypot(p.x - m[0], p.y - (m[1] + 0)) - p.r; const d2 = Math.hypot(p.x - m[0], p.y + p.r * 3 - m[1]); const dd = Math.min(d, d2 - p.r * 2.4); if (dd < 4 && dd < bd) { bd = dd; best = p.ag; } } return best; };
-  cv.addEventListener('contextmenu', (e) => e.preventDefault());
-  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); F3.drag = { m: pos(e), moved: 0, pan: e.button === 2 || e.shiftKey, cam: { ...F3.cam } }; });
-  cv.addEventListener('pointermove', (e) => {
-    const m = pos(e); F3.mouse = m;
-    const d = F3.drag;
-    if (d) {
-      const dx = m[0] - d.m[0], dy = m[1] - d.m[1]; d.moved = Math.max(d.moved, Math.hypot(dx, dy));
-      if (d.pan) { const k = F3.cam.dist / 520, c = d.cam; F3.cam.tx = c.tx - (dx * Math.cos(c.yaw) + dy * Math.sin(c.yaw)) * k; F3.cam.ty = c.ty + (dx * Math.sin(c.yaw) - dy * Math.cos(c.yaw)) * k; }
-      else { F3.cam.yaw = d.cam.yaw - dx * 0.006; F3.cam.pitch = Math.max(0.25, Math.min(1.45, d.cam.pitch + dy * 0.005)); }
-    } else F3.hover = pick(m);
-    cv.style.cursor = F3.hover != null && !d ? 'pointer' : d ? 'grabbing' : 'grab';
-    F3.dirty = true;
-  });
-  cv.addEventListener('pointerup', (e) => {
-    const d = F3.drag; F3.drag = null;
-    if (d && d.moved < 5) { const ag = pick(pos(e)); if (ag != null) f3Click(F3.scene.agents[ag]); }
-  });
-  cv.addEventListener('pointerleave', () => { F3.hover = null; F3.mouse = null; F3.dirty = true; });
-  cv.addEventListener('wheel', (e) => { e.preventDefault(); f3Zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
-  cv.addEventListener('dblclick', () => { f3Fit(); F3.dirty = true; });
-  const loop = (t) => {
-    requestAnimationFrame(loop);
-    if (!cv.offsetParent || document.hidden) return;
-    if (!F3.dirty && !(F3.data && (F3.data.working || F3.data.talk.length)) && !(F3.data && F3.data.act.size)) return;
-    if (t - F3.last < 33) return;
-    F3.last = t; F3.dirty = false; size();
-    try { f3Draw(); } catch (err) { console.error('floor', err); }
-  };
-  requestAnimationFrame(loop);
-}
-function f3Focus(did) {
-  const c = F3.scene?.carpets.find((x) => x.id === did); if (!c || !F3.cam) return;
-  F3.cam.tx = c.x + c.w / 2; F3.cam.ty = c.y + c.h / 2; F3.cam.dist = Math.max(4, F3.cam.fit * 0.42); F3.dirty = true;
-}
-function f3Zoom(k) { if (!F3.cam) return; F3.cam.dist = Math.max(4, Math.min(F3.cam.fit * 2.2, F3.cam.dist * k)); F3.dirty = true; }
-function f3Click(a) {
-  if (!a) return;
-  if (a.seat) { if (locked(cur())) { setMode('ask'); } else setMode(MODE === 'task' ? 'task' : 'agent', a.seat === 'lead' ? 'all' : a.seat); if ($('shell').classList.contains('nochat')) setChat(true); $('cmdText').focus(); }
-  else { setView('org'); openRole(a.r.id); }
-}
-
+// ---------------------------------------------------------------- the 3D floor (page side)
+// The scene lives in /assets/floor3d.js. This code gives it the organisation and the live state of the run, and
+// draws everything that floats over it: workflow pill, side panel, search, notifications, command dock.
+const DCOLOR = { executive: '#c79a3b', business: '#4d8dff', product: '#6c7bff', ux: '#e0679f', engineering: '#e8913a', qa: '#9a73f0', devops: '#2fb5b5', 'data-ai': '#2eac96', security: '#e0584c', delivery: '#b09248', documentation: '#7d93b0', marketing: '#ee7a62' };
 const STAGESHORT = { analyse: 'Requirements', prd: 'PRD', acceptance: 'Acceptance', research: 'Research', architecture: 'Architecture', 'data-ai': 'Data & AI', ux: 'Design', plan: 'Planning', delivery: 'Delivery plan', verify: 'Build & checks', qa: 'Testing', accessibility: 'Accessibility', review: 'Review', security: 'Security', 'deploy-plan': 'Deploy plan', release: 'Release', launch: 'Launch', retro: 'Retro' };
-function renderHud(p, act, campus) {
-  const st = statusOf(p), profile = p.orgProfile || 'lean';
-  const finished = p.doneAt && (!p.running || p.live.status === 'done');
-  const endAt = finished ? p.doneAt : !p.running ? (p.live.updatedAt || p.startedAt) : null;
-  const tests = p.live.tests || p.jobs.at(-1)?.finalTests || p.baseline?.tests;
-  const stageName = `${STAGE_LABEL[p.live.stage] || 'Not started'}`;
-  paint('hudTitle', [p.id, st, stageName, profile], () => [
-    h('div', { class: 'hud-brand' }, 'ASSEMBLY'),
-    h('div', { class: 'muted', style: 'font-size:12px;margin-top:2px' }, `Software factory · ${profile} organisation`),
-    h('div', { class: 'row', style: 'margin-top:8px;gap:8px' }, badge(st), h('span', { class: 'muted mono', style: 'font-size:11.5px' }, stageName))]);
-  // the pipeline: this run's stage tasks, in order; before a run starts, the profile's roles
-  const stages = p.board.filter((t) => /\/stage-/.test(t.id));
-  const lastJob = stages.length ? stages[stages.length - 1].id.split('/')[0] : null;
-  const mine = stages.filter((t) => t.id.startsWith(lastJob + '/'));
-  const items = mine.length ? mine.map((t) => ({ label: STAGESHORT[t.id.split('/stage-')[1]] || t.title, status: t.status, skipped: /^Not needed|^Skipped/.test(t.summary || '') })) : (FLOW[profile] || FLOW.lean).map((r) => ({ label: roleTitle(r), status: 'todo' }));
-  paint('hudPipe', [p.id, items.map((i) => i.label + i.status)], () => [
-    h('h3', {}, `SOFTWARE DEVELOPMENT PIPELINE · ${items.length} STEPS`),
-    h('div', { class: 'stages' }, items.flatMap((it, i) => {
-      const cls = ['done', 'approved'].includes(it.status) ? 'done' : ['in_progress', 'under_review', 'assigned'].includes(it.status) ? 'on' : ['failed', 'blocked'].includes(it.status) ? 'fail' : '';
-      const txt = it.skipped ? 'skipped' : cls === 'done' ? 'done' : cls === 'on' ? 'working' : cls === 'fail' ? 'stuck' : 'waiting';
-      const node = h('div', { class: `pst ${cls}${it.skipped ? ' skip' : ''}`, title: it.label }, h('span', { class: 'mono', style: 'font-size:10px;opacity:.7' }, String(i + 1)), h('b', {}, it.label), h('i', {}, txt));
-      return i ? [h('span', { class: 'pst-arrow' }, '›'), node] : [node];
-    }))]);
-  const tok = (p.usage?.by_model || []).reduce((a, m) => a + (m.input_tokens || 0) + (m.output_tokens || 0), 0);
-  const tile = (k, v) => [h('div', {}, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v))];
-  paint('hudMetrics', [p.id, tests, act.size, p.team.length, tok, p.usage?.llm_calls, p.interventions, Math.floor(Date.now() / 15000)], () => [
-    h('h3', {}, 'FACTORY METRICS'),
-    ...tile('TESTS', tests ? `${tests.passed}/${tests.passed + tests.failed}` : '–'), ...tile('AGENTS ACTIVE', `${act.size}/${p.team.length}`),
-    ...tile('MODEL TOKENS', fmt(tok)), ...tile('MODEL CALLS', String(p.usage?.llm_calls || 0)),
-    ...tile('ELAPSED', elapsed(p.startedAt, endAt)), ...tile('INTERVENTIONS', String(p.interventions))]);
-  const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
-  paint('hudAgents', [p.id, p.team.map((r) => r.key + r.runs), [...act], sel], () => [
-    h('h3', {}, 'AGENT ECOSYSTEM'),
-    ...p.team.map((r) => h('div', { class: 'ar' + (act.has(r.key) ? ' on' : ''), title: r.does, style: sel === r.key ? 'background:var(--panel2)' : '', onclick: () => { if (locked(cur())) return; setMode(MODE === 'task' ? 'task' : 'agent', r.key === 'lead' ? 'all' : r.key); if ($('shell').classList.contains('nochat')) setChat(true); $('cmdText').focus(); } },
-      h('span', { class: 'dot ' + (act.has(r.key) ? 'gold pulse' : r.runs ? 'green' : '') }), h('div', { style: 'min-width:0' }, h('b', {}, r.title), h('small', {}, act.has(r.key) ? 'working now' : r.runs ? `${r.runs} run${r.runs === 1 ? '' : 's'}` : 'idle')), h('em', {}, act.has(r.key) ? 'Active' : r.runs ? 'Ready' : '')))]);
-  if (campus) paint('hudDepts', [p.id, profile, campus.roles], () => [
-    h('h3', {}, `DEPARTMENTS · ${campus.roles} ROLES · CLICK TO FLY TO ONE`),
-    h('div', { class: 'chips' }, campus.departments.filter((d) => d.id !== 'executive').map((d) => h('span', { class: 'dchip', onclick: () => f3Focus(d.id) }, h('i', { style: `background:${DCOLOR[d.id] || '#9bb0c8'}` }), DSHORT[d.id] || d.name, h('b', {}, String(d.teams.reduce((n, t) => n + t.roles.length, 0))))))]);
-  const done = Object.values(p.jobs || []).filter((j) => j.status === 'done').length;
-  paint('hudOut', [p.id, st, tests, done, p.canDemo, p.demo?.url, DEMOBUSY.has(p.id), p.live.repo], () => [
-    h('h3', {}, 'OUTPUT & DEPLOYMENT'),
-    h('div', { class: 'kv2' }, h('span', { class: 'muted' }, 'Jobs shipped'), h('b', {}, `${done} of ${p.jobs.length}`), h('span', { class: 'muted' }, 'Tests'), h('b', {}, tests ? `${tests.passed}/${tests.passed + tests.failed} passing` : '–'),
-      h('span', { class: 'muted' }, 'Repository'), h('b', { class: 'mono', style: 'font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: p.live.repo || '' }, (p.live.repo || '–').split('/').slice(-2).join('/'))),
-    h('div', { class: 'row' },
-      p.canDemo ? h('button', { class: 'small gold', disabled: DEMOBUSY.has(p.id), onclick: () => openDemo(p) }, DEMOBUSY.has(p.id) ? 'Starting the app…' : p.demo ? '▶ Open demo' : '▶ Run the demo') : h('span', { class: 'muted', style: 'font-size:12px' }, 'The demo is ready once a job has shipped.'),
-      p.demo ? h('button', { class: 'small', onclick: () => stopDemo(p) }, '■ Stop demo') : null,
-      /^https?:\/\//.test(p.live.repo || '') ? h('a', { class: 'small', href: p.live.repo.replace(/\.git$/, ''), target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, 'Open repository ↗') : null)]);
+const STATE_TEXT = { working: 'Working', blocked: 'Blocked', done: 'Completed', idle: 'Available' };
+const levelName = (r) => (r.level >= 5 && /director|head of|chief/i.test(r.title) ? 'Director' : ({ 1: 'Junior', 2: 'Mid-level', 3: 'Senior', 4: 'Team lead', 5: 'Manager', 6: 'Executive' })[r.level] || '');
+const BLOCKED = ['blocked', 'failed', 'changes_requested', 'pending_info'], FINISHED = ['done', 'approved'];
+let FLOOR = null, FLOORERR = '', FLOORKEY = '', FLOORBOOT = false, SIDE = null, PS = { q: '', lvl: '', staffed: false };
+const ROLEDOC = new Map();
+
+// who does what: agent and task names map to the seat that runs them
+function roleOfName(n = '') {
+  const m = [[/^(signoff-prd|prd)-/, 'product-manager'], [/^accept-/, 'product-owner'], [/^research-/, 'ux-researcher'], [/^data-ai-/, 'data-ai'], [/^delivery-|^signoff-(delivery|retro)|^retro-/, 'project-manager'], [/^a11y-/, 'accessibility'], [/^security-/, 'security'], [/^(writer|docs)-/, 'release'], [/^triage-/, 'analyst'], [/^architect-|^review-/, 'architect'], [/^design-/, 'designer'], [/^plan-/, 'tech-lead'], [/^qa-|^browser-/, 'qa'], [/^(implement|fix)-/, 'engineer'], [/^release-/, 'release']].find(([re]) => re.test(n));
+  return m ? m[1] : '';
 }
+const taskSeat = (t) => t.role || roleOfName(t.assignee || '') || 'engineer';
+const campusOf = (p) => ORGFLOOR[p?.orgProfile || 'lean'] || null;
+const flatRoles = (c) => c.departments.flatMap((d) => d.teams.flatMap((t) => t.roles.map((r) => ({ ...r, dept: d.id, deptName: d.name, team: t.name }))));
+const seatDept = (c, seat) => flatRoles(c).find((r) => r.seat === seat)?.dept || '';
+const actSet = (p) => { const a = new Set(p.activeAgents.map((x) => x.role)); const working = p.running && !p.live.paused && !['done', 'blocked'].includes(p.live.status); if (working && !a.size && STAGE_ROLE[p.live.stage]) a.add(STAGE_ROLE[p.live.stage]); return a; };
+
+function floorState(p, c) {
+  const act = actSet(p), seats = {}, names = {}, deptSeat = {};
+  for (const r of flatRoles(c)) if (r.seat) (deptSeat[r.dept] ||= []).push(r.seat);
+  for (const r of p.team) {
+    const mine = p.board.filter((t) => taskSeat(t) === r.key);
+    const state = act.has(r.key) ? 'working' : (p.running || !p.doneAt) && mine.some((t) => BLOCKED.includes(t.status)) ? 'blocked' : mine.length && (mine.every((t) => FINISHED.includes(t.status) || t.status === 'cancelled') || (!p.running && p.doneAt)) ? 'done' : 'idle';
+    seats[r.key] = { state }; names[r.key] = r.title;
+  }
+  const deptState = {}, deptLoad = {};
+  for (const [d, list] of Object.entries(deptSeat)) {
+    const st = list.map((s) => seats[s]?.state || 'idle'), working = st.filter((x) => x === 'working').length;
+    deptState[d] = st.includes('blocked') ? 'blocked' : working ? 'active' : st.length && st.every((x) => x === 'done') ? 'done' : 'idle';
+    deptLoad[d] = working ? working / list.length : st.filter((x) => x === 'done').length / list.length * 0.0;
+  }
+  const talk = (p.chat || []).filter((m) => m.kind !== 'status' && Date.now() - Date.parse(m.at) < 60000).slice(-4).map((m) => ({ from: m.fromRole, to: m.to }));
+  return { seats, names, deptState, deptLoad, flow: FLOW[p.orgProfile || 'lean'] || FLOW.lean, talk };
+}
+
+async function bootFloor() {
+  if (FLOORBOOT) return; FLOORBOOT = true;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+    if (!gl) throw new Error('This browser or device has no WebGL, which the 3D floor needs.');
+    const mod = await import('/assets/floor3d.js');
+    FLOOR = new mod.Floor($('floor'), { onSelect: onFloorSelect, onHover: onFloorHover });
+  } catch (e) { FLOORERR = e.message || String(e); }
+  render();
+}
+function floorMessage(html) { const m = $('floorMsg'); m.classList.toggle('on', Boolean(html)); if (html) m.replaceChildren(h('div', {}, ...html)); else m.replaceChildren(); }
 
 function renderFloor(p) {
   const profile = p.orgProfile || 'lean';
-  if (ORGFLOOR[profile] === undefined) {
-    ORGFLOOR[profile] = null;
-    apiGet('/api/org?profile=' + profile).then((o) => { ORGFLOOR[profile] = o; renderFloor(cur() || p); }).catch(() => { ORGFLOOR[profile] = false; });
-  }
-  f3Mount();
+  if (ORGFLOOR[profile] === undefined) { ORGFLOOR[profile] = null; apiGet('/api/org?profile=' + profile).then((o) => { ORGFLOOR[profile] = o; render(); }).catch(() => { ORGFLOOR[profile] = false; render(); }); }
+  bootFloor();
   const campus = ORGFLOOR[profile];
-  const act = new Set(p.activeAgents.map((a) => a.role));
-  renderHud(p, act, campus);
-  if (!campus) return;
-  const working = p.running && !p.live.paused && !['done', 'blocked'].includes(p.live.status);
-  if (working && !act.size && STAGE_ROLE[p.live.stage]) act.add(STAGE_ROLE[p.live.stage]);
-  const books = Object.fromEntries(p.team.map((r) => [r.key, r]));
-  const talk = (p.chat || []).filter((m) => m.kind !== 'status' && Date.now() - Date.parse(m.at) < 60000).slice(-4);
-  if (F3.key !== p.id + '|' + profile) { F3.key = p.id + '|' + profile; F3.scene = f3Build(campus); f3Fit(); }
-  F3.data = { profile, act, working, talk, books };
-  F3.dirty = true;
+  const retry = h('button', { class: 'small gold', onclick: () => { ORGFLOOR[profile] = undefined; FLOORERR = ''; FLOORBOOT = false; render(); } }, 'Try again');
+  if (FLOORERR) floorMessage([h('h3', {}, '3D floor unavailable'), h('p', {}, FLOORERR), h('div', { class: 'acts' }, h('button', { class: 'small', onclick: () => setView('org') }, 'Open the organisation list'), retry)]);
+  else if (campus === false) floorMessage([h('h3', {}, 'Could not load the organisation'), h('p', {}, 'The catalogue did not load from the dashboard. Check that the dashboard is still running.'), retry]);
+  else if (!campus || !FLOOR) floorMessage([h('div', { class: 'spin' }), h('p', {}, 'Loading the factory floor…')]);
+  else floorMessage(null);
+  renderStatus(p); renderWf(p); renderBell(p); renderTimeline(p);
+  if (!FLOOR || !campus) return;
+  if (FLOORKEY !== p.id + '|' + profile) { FLOORKEY = p.id + '|' + profile; SIDE = null; FLOOR.load(campus); closeSide(true); }
+  FLOOR.setTheme(document.documentElement.dataset.theme || 'dark');
+  FLOOR.update(floorState(p, campus));
+  renderSide(p);
+}
+
+// ---------------------------------------------------------------- hover, selection and the side panel
+function onFloorHover(hv) {
+  const t = $('ftip'), p = cur(), c = campusOf(p);
+  if (!hv || !c) { t.style.display = 'none'; return; }
+  let a, b = '';
+  if (hv.type === 'dept') { const d = c.departments.find((x) => x.id === hv.id); if (!d) return; a = d.name; b = `${d.teams.reduce((n, x) => n + x.roles.length, 0)} agents · click to open`; }
+  else { const r = flatRoles(c).find((x) => x.id === hv.id); if (!r) return; a = r.title; const st = r.seat ? STATE_TEXT[floorState(p, c).seats[r.seat]?.state || 'idle'] : 'Not staffed in this profile'; b = `${levelName(r)} · ${r.deptName} · ${st}`; }
+  t.replaceChildren(h('b', {}, a), b); t.style.display = 'block'; t.style.left = Math.min(hv.x + 16, $('floor').clientWidth - 260) + 'px'; t.style.top = Math.max(8, hv.y - 12) + 'px';
+}
+function onFloorSelect(s) { if (!s) return closeSide(); SIDE = s; openSide(); render(); }
+function openSide() { $('sideP').classList.add('open'); $('floorPanel').classList.add('sideopen'); }
+function closeSide(quiet) { SIDE = null; $('sideP').classList.remove('open'); $('floorPanel').classList.remove('sideopen'); paint('sideP', 'closed', () => []); if (!quiet && FLOOR) FLOOR.overview(); }
+const goDept = (id) => { if (!FLOOR) return; SIDE = { type: 'dept', id }; FLOOR.flyToDept(id); openSide(); render(); };
+const goAgent = (id) => { if (!FLOOR) return; SIDE = { type: 'agent', id }; FLOOR.flyToAgent(id); openSide(); render(); };
+const goTask = (id) => { SIDE = { type: 'task', id }; const p = cur(), c = campusOf(p), t = p?.board.find((x) => x.id === id); const r = c && t ? flatRoles(c).find((x) => x.seat === taskSeat(t)) : null; if (FLOOR && r) FLOOR.flyToAgent(r.id); SIDE = { type: 'task', id }; openSide(); render(); };
+
+const dot = (state) => h('span', { class: 'dot ' + ({ working: 'blue pulse', blocked: 'red', done: 'green' }[state] || '') });
+const stBadge = (s) => h('span', { class: 'badge b-' + (({ done: 'done', approved: 'done', in_progress: 'working', assigned: 'working', under_review: 'waiting_on_human', changes_requested: 'blocked', blocked: 'blocked', failed: 'blocked', pending_info: 'waiting_on_human' })[s] || 'stopped') }, (s || '').replace(/_/g, ' '));
+
+function renderSide(p) {
+  const c = campusOf(p); if (!SIDE || !c) return;
+  const fs = floorState(p, c);
+  const key = JSON.stringify([SIDE, PS, p.board.map((t) => t.id + t.status), Object.entries(fs.seats).map(([k, v]) => k + v.state), p.chat?.length, p.events.length, ROLEDOC.size]);
+  paint('sideP', key, () => {
+    let head, body;
+    if (SIDE.type === 'dept') [head, body] = deptPanel(p, c, fs); else if (SIDE.type === 'agent') [head, body] = agentPanel(p, c, fs); else [head, body] = taskPanel(p, c, fs);
+    return [h('div', { class: 'sh' }, head, h('button', { class: 'x ghost', title: 'Close (Esc)', onclick: () => closeSide() }, '✕')), h('div', { class: 'sb' }, body)];
+  });
+}
+function deptPanel(p, c, fs) {
+  const d = c.departments.find((x) => x.id === SIDE.id); if (!d) return [h('div', {}, 'Unknown department'), []];
+  const roles = flatRoles(c).filter((r) => r.dept === d.id), staffed = roles.filter((r) => r.seat);
+  const ds = fs.deptState[d.id] || 'idle', working = staffed.filter((r) => fs.seats[r.seat]?.state === 'working').length;
+  const tasks = p.board.filter((t) => seatDept(c, taskSeat(t)) === d.id), open = tasks.filter((t) => !FINISHED.includes(t.status) && t.status !== 'cancelled'), doneT = tasks.filter((t) => FINISHED.includes(t.status));
+  // collaboration: messages between this department's seats and other departments
+  const collab = {}; for (const m of p.chat || []) { const a = seatDept(c, m.fromRole), b = m.to === 'all' ? '' : seatDept(c, m.to); if (a && b && a !== b && (a === d.id || b === d.id)) { const o = a === d.id ? b : a; collab[o] = (collab[o] || 0) + 1; } }
+  const q = PS.q.toLowerCase();
+  const shown = roles.filter((r) => (!q || (r.title + ' ' + r.team).toLowerCase().includes(q)) && (!PS.lvl || String(r.level) === PS.lvl) && (!PS.staffed || r.seat));
+  const rowOf = (r) => { const st = r.seat ? fs.seats[r.seat]?.state || 'idle' : null; const doing = st === 'working' ? p.activeAgents.find((a) => a.role === r.seat)?.doing : ''; return h('div', { class: 'lrow', onclick: () => goAgent(r.id) }, st ? dot(st) : h('span', { class: 'dot' }), h('div', { style: 'min-width:0' }, h('b', {}, r.title), h('small', {}, st ? (doing ? `Working: ${doing}` : STATE_TEXT[st]) : 'Not staffed in this profile')), h('span', { class: 'lvl' }, levelName(r))); };
+  const teams = d.teams.map((t) => ({ name: t.name, rs: shown.filter((r) => r.team === t.name) })).filter((t) => t.rs.length);
+  return [
+    h('div', { style: 'min-width:0' }, h('h3', {}, d.name), h('div', { class: 'sub' }, h('span', { class: 'dot ' + ({ active: 'blue pulse', blocked: 'red', done: 'green' }[ds] || '') }), ' ', ({ active: 'Active', blocked: 'Blocked', done: 'Completed', idle: 'Idle' })[ds], d.head ? ` · led by ${d.head}` : '')),
+    [h('div', { class: 'stats' }, [['Agents', roles.length], ['Staffed', staffed.length], ['Working', working], ['Open tasks', open.length]].map(([k, v]) => h('div', { class: 'stat' }, h('b', {}, String(v)), h('span', {}, k)))),
+      staffed.length ? h('div', {}, h('h4', {}, 'Workload'), h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(working / staffed.length * 100)}%` }))) : h('div', { class: 'muted', style: 'font-size:12.5px' }, 'No agent in this department runs in the current profile. Switch the organisation profile to staff it.'),
+      h('div', { class: 'acts' }, h('button', { class: 'small gold', disabled: !staffed.length || locked(p), onclick: () => dockFor('agent', 'dept:' + d.id) }, '◆ Instruct the department'), h('button', { class: 'small', onclick: () => setView('org') }, 'Open the organisation')),
+      Object.keys(collab).length ? h('div', {}, h('h4', {}, 'Collaborating with'), h('div', { class: 'acts' }, Object.entries(collab).map(([o, n]) => h('span', { class: 'lvl', style: 'cursor:pointer', onclick: () => goDept(o) }, `${(c.departments.find((x) => x.id === o) || {}).name || o} · ${n}`)))) : null,
+      open.length ? h('div', {}, h('h4', {}, `Active tasks (${open.length})`), h('div', { style: 'display:grid;gap:6px' }, open.slice(0, 6).map((t) => taskRow(t)))) : null,
+      doneT.length ? h('div', {}, h('h4', {}, `Completed (${doneT.length})`), h('div', { style: 'display:grid;gap:6px' }, doneT.slice(-4).reverse().map((t) => taskRow(t)))) : null,
+      h('div', {}, h('h4', {}, `Agents (${shown.length} of ${roles.length})`),
+        h('div', { class: 'filt' }, h('input', { type: 'text', placeholder: 'Search agents', value: PS.q, oninput: (e) => { PS.q = e.target.value; render(); setTimeout(() => { const i = $('sideP').querySelector('input[type=text]'); i?.focus(); i?.setSelectionRange(99, 99); }, 0); } }),
+          h('select', { onchange: (e) => { PS.lvl = e.target.value; render(); } }, h('option', { value: '' }, 'All levels'), [1, 2, 3, 4, 5].map((l) => h('option', { value: String(l), selected: PS.lvl === String(l) }, ({ 1: 'Junior', 2: 'Mid-level', 3: 'Senior', 4: 'Team lead', 5: 'Manager / director' })[l])), ),
+          h('label', { style: 'font-size:12px;display:flex;gap:5px;align-items:center' }, h('input', { type: 'checkbox', style: 'width:auto', checked: PS.staffed, onchange: (e) => { PS.staffed = e.target.checked; render(); } }), 'Staffed only')),
+        h('div', { style: 'margin-top:6px;display:grid;gap:6px' }, teams.map((t, i) => h('details', { open: Boolean(q) || PS.staffed || teams.length <= 2 || t.rs.some((r) => r.seat) }, h('summary', {}, `${t.name} · ${t.rs.length}`), t.rs.map(rowOf)))))],
+  ];
+}
+function taskRow(t) { return h('div', { class: 'tk', onclick: () => goTask(t.id) }, h('b', {}, t.title), h('small', {}, `${t.status.replace(/_/g, ' ')}${t.assignee ? ' · ' + t.assignee : ''}`)); }
+function agentPanel(p, c, fs) {
+  const r = flatRoles(c).find((x) => x.id === SIDE.id); if (!r) return [h('div', {}, 'Unknown agent'), []];
+  if (!ROLEDOC.has(r.id)) { ROLEDOC.set(r.id, null); apiGet('/api/org-role?id=' + r.id).then((j) => { ROLEDOC.set(r.id, j.markdown || ''); render(); }).catch(() => ROLEDOC.set(r.id, '')); }
+  const md = ROLEDOC.get(r.id) || '', exp = (/\*\*Experience:\*\* ([^\n·]+)/.exec(md) || [])[1] || '';
+  const sec = (name) => { const m = new RegExp('## \\d+\\. [^\\n]*' + name + '[^\\n]*\\n([\\s\\S]*?)(?=\\n## |$)', 'i').exec(md); return m ? m[1].split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2)).slice(0, 4) : []; };
+  const st = r.seat ? fs.seats[r.seat]?.state || 'idle' : null, boss = flatRoles(c).find((x) => x.id === r.reportsTo);
+  const mine = r.seat ? p.board.filter((t) => taskSeat(t) === r.seat) : [];
+  const now = r.seat ? p.activeAgents.find((a) => a.role === r.seat) : null;
+  const acts = r.seat ? p.events.filter((e) => roleOfName(e.agent) === r.seat && ['agent_start', 'agent_finish', 'push', 'checks', 'stuck', 'decision'].includes(e.kind)).slice(-6).reverse() : [];
+  const talk = r.seat ? (p.chat || []).filter((m) => m.fromRole === r.seat || m.to === r.seat).slice(-4).reverse() : [];
+  return [
+    h('div', { style: 'min-width:0' }, h('h3', {}, r.title), h('div', { class: 'sub' }, `${levelName(r)} · ${r.deptName}`)),
+    [h('div', { class: 'kvs' }, h('span', {}, 'Status'), h('span', {}, st ? [dot(st), ' ', STATE_TEXT[st]] : 'Not staffed in this profile'), h('span', {}, 'Reports to'), h('span', {}, boss ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); goAgent(boss.id); } }, boss.title) : 'Chief Executive'), h('span', {}, 'Team'), h('span', {}, r.team), exp ? [h('span', {}, 'Experience'), h('span', {}, exp)] : null),
+      now ? h('div', {}, h('h4', {}, 'Current task'), h('div', { class: 'tk' }, h('b', {}, now.name), h('small', {}, now.doing || 'working'))) : null,
+      !r.seat ? h('div', { class: 'muted', style: 'font-size:12.5px' }, 'This role is in the catalogue but does not run in the current profile, so it has no live tasks. Choose the standard or enterprise organisation to staff more roles.') : null,
+      h('div', { class: 'acts' }, h('button', { class: 'small gold', disabled: !r.seat || locked(p), title: r.seat ? '' : 'Only staffed agents can take instructions', onclick: () => dockFor('agent', r.seat === 'lead' ? 'all' : r.seat) }, '◆ Instruct'), h('button', { class: 'small', disabled: !r.seat || locked(p), onclick: () => dockFor('task', ['engineer', 'designer', 'architect', 'qa', 'release'].includes(r.seat) ? r.seat : 'engineer') }, '＋ Assign a task'), h('button', { class: 'small', onclick: () => { setView('org'); openRole(r.id); } }, 'Full profile')),
+      sec('esponsib').length ? h('div', {}, h('h4', {}, 'Responsibilities'), h('div', { style: 'font-size:12.5px;display:grid;gap:4px' }, sec('esponsib').map((x) => h('div', {}, '· ' + x)))) : null,
+      mine.length ? h('div', {}, h('h4', {}, `Task history (${mine.length})`), h('div', { style: 'display:grid;gap:6px' }, mine.slice(-6).reverse().map((t) => taskRow(t)))) : null,
+      acts.length ? h('div', {}, h('h4', {}, 'Recent activity'), h('div', { style: 'display:grid;gap:5px;font-size:12px' }, acts.map((e) => h('div', {}, h('span', { class: 'muted' }, new Date(e.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' '), `${e.kind.replace('agent_', '')} ${e.agent}${e.text ? ': ' + e.text : ''}`.slice(0, 120))))) : null,
+      talk.length ? h('div', {}, h('h4', {}, 'Messages'), h('div', { style: 'display:grid;gap:6px' }, talk.map((m) => h('div', { class: 'tk', style: 'cursor:default' }, h('small', {}, `${TITLE[m.fromRole] || SEAT_TITLE[m.fromRole] || m.fromRole} → ${m.to === 'all' ? 'everyone' : TITLE[m.to] || SEAT_TITLE[m.to] || m.to}`), m.text.slice(0, 180))))) : null],
+  ];
+}
+function taskPanel(p, c, fs) {
+  const t = p.board.find((x) => x.id === SIDE.id); if (!t) return [h('div', {}, 'This task is no longer on the board.'), []];
+  const seat = taskSeat(t), role = flatRoles(c).find((x) => x.seat === seat), deps = (t.dependsOn || []).map((id) => p.board.find((x) => x.id === id)).filter(Boolean);
+  const stageKey = t.stage, doc = stageKey && ['prd', 'research', 'delivery', 'deploy-plan', 'launch', 'retro'].includes(stageKey) ? `factory-logs/org/${t.job}/${stageKey}.md` : '';
+  const same = p.board.filter((x) => x.job === t.job && !/stage-/.test(x.id)), prog = same.length ? Math.round(same.filter((x) => FINISHED.includes(x.status)).length / same.length * 100) : 0;
+  return [
+    h('div', { style: 'min-width:0' }, h('h3', {}, t.title), h('div', { class: 'sub' }, stBadge(t.status), ' ', role ? role.deptName : '')),
+    [t.details ? h('div', { class: 'pre' }, t.details) : null,
+      h('div', { class: 'kvs' }, h('span', {}, 'Assigned to'), h('span', {}, role ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); goAgent(role.id); } }, role.title) : seat), h('span', {}, 'Department'), h('span', {}, role ? role.deptName : '–'), h('span', {}, 'Priority'), h('span', {}, t.priority || 'normal'), h('span', {}, 'Attempts'), h('span', {}, String(t.attempts || 0)), h('span', {}, 'Model tokens'), h('span', {}, fmt(t.tokens || 0)), t.reviewer ? [h('span', {}, 'Reviewer'), h('span', {}, t.reviewer)] : null, t.decidedBy ? [h('span', {}, 'Approved by'), h('span', {}, t.decidedBy)] : null),
+      !/stage-/.test(t.id) ? h('div', {}, h('h4', {}, `Job progress · ${prog}%`), h('div', { class: 'bar' }, h('i', { style: `width:${prog}%` }))) : null,
+      t.blocker ? h('div', {}, h('h4', {}, 'Blocker'), h('div', { class: 'pre', style: 'border:1px solid var(--red)' }, t.blocker)) : null,
+      deps.length ? h('div', {}, h('h4', {}, 'Depends on'), h('div', { style: 'display:grid;gap:6px' }, deps.map(taskRow))) : null,
+      t.summary ? h('div', {}, h('h4', {}, 'Latest update'), h('div', { class: 'pre' }, t.summary)) : null,
+      doc ? h('div', {}, h('h4', {}, 'Deliverable'), h('div', { class: 'acts' }, h('button', { class: 'small', onclick: () => { setView('files'); } }, '▦ ' + doc))) : null],
+  ];
+}
+
+// ---------------------------------------------------------------- floating controls
+function ctl(id, title, label, fn) { const b = $(id); if (!b) return; b.title = title; b.onclick = fn; }
+function bindFloorControls() {
+  ctl('cZoomIn', 'Zoom in', '+', () => FLOOR?.zoom(0.78)); ctl('cZoomOut', 'Zoom out', '−', () => FLOOR?.zoom(1.28));
+  ctl('cRotL', 'Rotate left', '↺', () => FLOOR?.rotateBy(0.5)); ctl('cRotR', 'Rotate right', '↻', () => FLOOR?.rotateBy(-0.5));
+  ctl('cPan', 'Pan mode (or right-drag)', '✥', () => { const on = !$('cPan').classList.contains('on'); $('cPan').classList.toggle('on', on); FLOOR?.setPanMode(on); });
+  ctl('cReset', 'Reset the camera (double-click also works)', '⟲', () => { if (FLOOR) { closeSide(); } });
+  ctl('cBird', 'Bird’s-eye view of the whole organisation', '▦', () => FLOOR?.topDown());
+  ctl('cDepts', 'Departments', '☰', () => togglePop('popDepts')); ctl('cLayers', 'Layers', '◫', () => togglePop('popLayers'));
+}
+function togglePop(id) { for (const x of ['popDepts', 'popLayers']) $(x).classList.toggle('open', x === id && !$(x).classList.contains('open')); if (id === 'popDepts') renderDeptNav(); }
+function renderDeptNav() {
+  const p = cur(), c = campusOf(p); if (!c) return; const fs = floorState(p, c);
+  $('popDepts').replaceChildren(...c.departments.map((d) => h('div', { class: 'it', onclick: () => { $('popDepts').classList.remove('open'); d.id === 'executive' ? goAgent(d.teams[0].roles[0].id) : goDept(d.id); } }, h('span', { class: 'dot ' + ({ active: 'blue pulse', blocked: 'red', done: 'green' }[fs.deptState[d.id]] || '') }), d.name, h('small', {}, String(d.teams.reduce((n, t) => n + t.roles.length, 0))))));
+}
+$('popLayers').replaceChildren(...[['names', 'Names and counts'], ['flow', 'Workflow path'], ['load', 'Workload bars']].map(([k, l]) => h('label', {}, h('input', { type: 'checkbox', checked: true, onchange: (e) => FLOOR?.setLayers({ [k]: e.target.checked }) }), l)));
+
+// ---------------------------------------------------------------- workflow pill, status, notifications, timeline
+function stageItems(p) {
+  const st = p.board.filter((t) => /\/stage-/.test(t.id)); if (!st.length) return [];
+  const job = st[st.length - 1].id.split('/')[0]; return st.filter((t) => t.id.startsWith(job + '/'));
+}
+function renderWf(p) {
+  const items = stageItems(p), cls = (t) => (FINISHED.includes(t.status) ? (/^Not needed|^Skipped/.test(t.summary || '') ? 'skip' : 'done') : ['in_progress', 'assigned', 'under_review'].includes(t.status) ? 'on' : BLOCKED.includes(t.status) ? 'fail' : '');
+  const curI = Math.max(0, items.findIndex((t) => ['in_progress', 'assigned', 'under_review'].includes(t.status))), idx = items.some((t) => ['in_progress', 'assigned', 'under_review'].includes(t.status)) ? curI : items.filter((t) => FINISHED.includes(t.status)).length;
+  const label = items.length ? (idx >= items.length ? `All ${items.length} steps complete` : `Step ${idx + 1} of ${items.length} · ${STAGESHORT[items[idx].stage] || items[idx].title}`) : `Pipeline · ${(FLOW[p.orgProfile || 'lean'] || []).length} steps`;
+  paint('wfPill', [p.id, items.map((t) => t.status), label], () => [h('span', {}, label), h('span', { class: 'dots' }, (items.length ? items : []).map((t) => h('i', { class: cls(t) }))), h('span', { class: 'caret' }, '▾')]);
+  paint('wfList', [p.id, items.map((t) => t.status + (t.summary || '').slice(0, 20))], () => items.length ? items.map((t) => h('div', { class: 'it', onclick: () => { $('wfList').classList.remove('open'); goTask(t.id); } }, h('span', { class: 'dot ' + ({ done: 'green', on: 'blue pulse', fail: 'red' }[cls(t)] || '') }), STAGESHORT[t.stage] || t.title, h('small', {}, cls(t) === 'skip' ? 'skipped' : cls(t) === 'on' ? 'working' : cls(t) === 'done' ? 'done' : cls(t) === 'fail' ? 'stuck' : 'waiting'))) : [h('div', { class: 'muted', style: 'padding:8px;font-size:12.5px' }, 'No run yet. The steps appear when a job starts.')]);
+}
+function renderStatus(p) {
+  const st = statusOf(p), act = actSet(p), finished = p.doneAt && (!p.running || p.live.status === 'done'), endAt = finished ? p.doneAt : !p.running ? (p.live.updatedAt || p.startedAt) : null;
+  const tests = p.live.tests || p.jobs.at(-1)?.finalTests || p.baseline?.tests, tok = (p.usage?.by_model || []).reduce((a, m) => a + (m.input_tokens || 0) + (m.output_tokens || 0), 0), done = p.jobs.filter((j) => j.status === 'done').length;
+  paint('stPill', [p.id, st, act.size], () => [h('span', { class: 'dot ' + ({ working: 'blue pulse', done: 'green', blocked: 'red', waiting_on_human: 'amber pulse' }[st] || '') }), h('span', {}, STATUS_TEXT[st] || st), act.size ? h('span', { class: 'muted' }, `· ${act.size} working`) : null]);
+  if (!$('stPop').classList.contains('open')) return;
+  paint('stPop', [p.id, st, tests, tok, p.interventions, p.canDemo, p.demo?.url, DEMOBUSY.has(p.id), Math.floor(Date.now() / 10000)], () => [
+    h('h4', {}, 'Factory status'), h('div', { class: 'row', style: 'padding:0 6px 6px' }, badge(st), h('span', { class: 'muted', style: 'font-size:12px' }, STAGE_LABEL[p.live.stage] || '')),
+    h('div', { class: 'stats2' }, [['Tests', tests ? `${tests.passed}/${tests.passed + tests.failed}` : '–'], ['Tokens', fmt(tok)], ['Calls', String(p.usage?.llm_calls || 0)], ['Elapsed', elapsed(p.startedAt, endAt)], ['Interventions', String(p.interventions)], ['Shipped', `${done}/${p.jobs.length}`]].map(([k, v]) => h('div', { class: 'stat' }, h('b', {}, v), h('span', {}, k)))),
+    h('div', { class: 'row', style: 'padding:0 4px 6px;flex-wrap:wrap' },
+      p.running && !p.live.paused ? h('button', { class: 'small', disabled: locked(p), onclick: () => cmd(p, { type: 'pause' }) }, '⏸ Pause') : null, p.running && p.live.paused ? h('button', { class: 'small gold', onclick: () => cmd(p, { type: 'resume' }) }, '▶ Resume') : null,
+      h('button', { class: 'small danger', disabled: !p.running, onclick: () => confirm('Stop this factory? It saves its state.') && runAction(p, '/api/stop', {}, 'Stopping…') }, '■ Stop'), h('button', { class: 'small', onclick: () => confirm(p.running ? 'Restart this factory?' : 'Start this factory again?') && runAction(p, '/api/restart', {}, 'Starting…') }, '↻ Restart')),
+    h('h4', {}, 'Output'), h('div', { class: 'row', style: 'padding:0 4px 4px;flex-wrap:wrap' }, p.canDemo ? h('button', { class: 'small gold', disabled: DEMOBUSY.has(p.id), onclick: () => openDemo(p) }, DEMOBUSY.has(p.id) ? 'Starting…' : p.demo ? '▶ Open demo' : '▶ Run the demo') : h('span', { class: 'muted', style: 'font-size:12px' }, 'The demo is ready once a job has shipped.'), p.demo ? h('button', { class: 'small', onclick: () => stopDemo(p) }, '■ Stop demo') : null, /^https?:\/\//.test(p.live.repo || '') ? h('a', { class: 'small', href: p.live.repo.replace(/\.git$/, ''), target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, 'Repository ↗') : null),
+    h('div', { style: 'padding:4px 6px' }, h('a', { href: '#', style: 'font-size:12px', onclick: (e) => { e.preventDefault(); $('stPop').classList.remove('open'); document.querySelector('.grid2m')?.scrollIntoView({ behavior: 'smooth' }); } }, 'Run details, work queue and task board ↓'))]);
+}
+function notifItems(p) {
+  const out = [];
+  for (const q of p.questions || []) out.push({ k: 'question', title: q.question || 'An agent needs an answer', sub: 'Waiting for you · answer it in the banner at the top', fn: () => window.scrollTo({ top: 0, behavior: 'smooth' }) });
+  for (const t of p.board) if ((p.running || !p.doneAt) && BLOCKED.includes(t.status)) out.push({ k: 'blocked', title: t.title, sub: `${t.status.replace(/_/g, ' ')}${t.blocker ? ': ' + t.blocker.slice(0, 90) : ''}`, fn: () => goTask(t.id) });
+  for (const t of p.board) if (t.status === 'under_review') out.push({ k: 'approval', title: t.title, sub: 'Waiting for approval' + (t.reviewer ? ' by ' + t.reviewer : ''), fn: () => goTask(t.id) });
+  for (const s of (p.stuck || []).slice(-3)) out.push({ k: 'stuck', title: s.where || 'Stuck', sub: (s.what || s.text || '').slice(0, 100), fn: () => setView('console') });
+  return out;
+}
+function renderBell(p) {
+  const items = notifItems(p); const cnt = $('bellCnt'); cnt.textContent = String(items.length); cnt.classList.toggle('on', items.length > 0);
+  if ($('bellPop').classList.contains('open')) paint('bellPop', [p.id, items.map((i) => i.title + i.sub)], () => [h('h4', {}, items.length ? `Needs attention (${items.length})` : 'Notifications'), ...(items.length ? items.map((i) => h('div', { class: 'it', onclick: () => { $('bellPop').classList.remove('open'); i.fn(); } }, h('b', {}, i.title), h('small', {}, i.sub))) : [h('div', { class: 'muted', style: 'padding:8px;font-size:12.5px' }, 'Nothing is blocked and nothing is waiting for approval.')])]);
+}
+function renderTimeline(p) {
+  if (!$('tl3').classList.contains('open')) return;
+  const ev = p.events.filter((e) => ['agent_start', 'agent_finish', 'push', 'checks', 'stuck', 'decision', 'operator'].includes(e.kind)).slice(-30).reverse();
+  paint('tl3', [p.id, ev.length, ev[0]?.t], () => [h('h4', { style: 'margin:0' }, 'Recent activity'), h('div', { class: 'list' }, ev.length ? ev.map((e) => h('div', { class: 'ev' }, h('time', {}, new Date(e.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })), h('span', {}, `${e.kind.replace('agent_', '')} · ${e.agent || ''}${e.text ? ' · ' + e.text : ''}`.slice(0, 140)))) : [h('div', { class: 'muted', style: 'font-size:12.5px' }, 'No activity yet.')])]);
+}
+
+// ---------------------------------------------------------------- global search
+function searchIndex(q) {
+  const p = cur(), c = campusOf(p); if (!p || !c || !q) return [];
+  const s = q.toLowerCase(), out = [];
+  for (const d of c.departments) if (d.name.toLowerCase().includes(s)) out.push({ g: 'DEPARTMENTS', t: d.name, sub: `${d.teams.reduce((n, t) => n + t.roles.length, 0)} agents`, fn: () => (d.id === 'executive' ? goAgent(d.teams[0].roles[0].id) : goDept(d.id)) });
+  for (const r of flatRoles(c)) if ((r.title + ' ' + r.deptName + ' ' + levelName(r)).toLowerCase().includes(s)) out.push({ g: 'AGENTS', t: r.title, sub: `${levelName(r)} · ${r.deptName}${r.seat ? ' · staffed' : ''}`, fn: () => goAgent(r.id) });
+  for (const t of p.board) if ((t.title + ' ' + (t.assignee || '')).toLowerCase().includes(s)) out.push({ g: 'TASKS', t: t.title, sub: t.status.replace(/_/g, ' '), fn: () => goTask(t.id) });
+  return out;
+}
+function renderSearch() {
+  const q = $('gSearch').value.trim(), res = searchIndex(q), box = $('gsRes'); box.classList.toggle('open', Boolean(q));
+  const by = {}; for (const r of res) (by[r.g] ||= []).push(r);
+  box.replaceChildren(...(res.length ? Object.entries(by).flatMap(([g, list]) => [h('div', { class: 'grp' }, g), ...list.slice(0, 6).map((r) => h('div', { class: 'it', onclick: () => { box.classList.remove('open'); $('gSearch').value = ''; setView('floor'); r.fn(); } }, h('b', {}, r.t), h('small', {}, r.sub)))]) : [h('div', { class: 'muted', style: 'padding:10px;font-size:12.5px' }, q ? 'No agents, tasks or departments match.' : '')]));
+}
+
+// ---------------------------------------------------------------- the command dock
+function dockFor(mode, role) { setMode(mode, role); openDock(true); }
+function openDock(on) { $('dockCompose').classList.toggle('open', on); document.querySelectorAll('[data-dock]').forEach((b) => b.classList.toggle('on', on && b.dataset.dock === MODE)); if (on) { updateCmdBar(cur()); $('cmdText').focus(); } }
+function deptTargets() { const c = campusOf(cur()); if (!c) return []; const ok = new Set(DATA?.config.roles || []); return c.departments.filter((d) => d.teams.some((t) => t.roles.some((r) => r.seat && ok.has(r.seat) && r.seat !== 'lead'))).map((d) => 'dept:' + d.id); }
+const targetLabel = (r) => (r.startsWith('dept:') ? 'Department: ' + ((campusOf(cur())?.departments.find((d) => d.id === r.slice(5)) || {}).name || r.slice(5)) : TITLE[r] || r);
+async function sendToDept(p, text) {
+  const c = campusOf(p), d = c?.departments.find((x) => 'dept:' + x.id === ROLE), ok = new Set(DATA.config.roles);
+  const seats = [...new Set((d?.teams || []).flatMap((t) => t.roles.map((r) => r.seat)).filter((s) => s && s !== 'lead' && ok.has(s)))];
+  if (!seats.length) return reply('Nobody in this department runs in the current profile, so there is nobody to instruct. Switch the organisation profile to staff it.', true);
+  for (const seat of seats) await api('/api/command', { project: p.id, type: 'instruction', role: seat, text });
+  reply(`✓ Sent to ${seats.length} agent${seats.length === 1 ? '' : 's'} in ${d.name}: ${seats.map((s) => TITLE[s] || SEAT_TITLE[s] || s).join(', ')}.`);
 }
 
 const AV = { analyst: 'BA', architect: 'AR', designer: 'UX', 'tech-lead': 'TL', engineer: 'EN', qa: 'QA', release: 'RE', lead: 'LD', 'product-owner': 'PO', security: 'SE', accessibility: 'A11', writer: 'TW', 'product-manager': 'PM', 'ux-researcher': 'UR', 'data-ai': 'AI', devops: 'DO', 'project-manager': 'PJ', content: 'MK', retrospective: 'RA' };
@@ -999,7 +971,7 @@ function renderAgents(p) {
   const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
   paint('agents', [p.team.map((r) => [r.runs, r.tokens]), p.activeAgents, sel], () => p.team.filter((r) => r.key !== 'lead').map((r) => {
     const a = p.activeAgents.find((x) => x.role === r.key);
-    return h('div', { class: 'agent-row', style: sel === r.key ? 'background:var(--panel2)' : '', title: r.does, onclick: () => { if (locked(cur())) return; setMode(MODE === 'task' ? 'task' : 'agent', r.key); if ($('shell').classList.contains('nochat')) setChat(true); $('cmdText').focus(); } },
+    return h('div', { class: 'agent-row', style: sel === r.key ? 'background:var(--panel2)' : '', title: r.does, onclick: () => { if (locked(cur())) return; setMode(MODE === 'task' ? 'task' : 'agent', r.key); openDock(true); } },
       h('span', { class: 'dot ' + (a ? 'gold pulse' : r.runs ? 'green' : '') }),
       h('div', { style: 'min-width:0' }, h('div', { class: 'nm' }, r.title), h('div', { class: 'st' }, a ? `${a.name}: ${a.doing}` : r.does)),
       h('span', { class: 'ct' }, r.runs ? `${r.runs}× · ${fmt(r.tokens)}` : '–'));
@@ -1107,13 +1079,14 @@ let cmdKey = '';
 function updateCmdBar(p) {
   const lk = locked(p);
   if (lk && MODE !== 'ask') MODE = 'ask';
-  const roles = MODE === 'task' ? ['engineer', 'designer', 'architect', 'qa', 'release'] : (DATA?.config.roles || ['all', 'engineer']);
+  let roles = MODE === 'task' ? ['engineer', 'designer', 'architect', 'qa', 'release'] : (DATA?.config.roles || ['all', 'engineer']);
+  if (MODE === 'agent') roles = [...roles, ...deptTargets()];
   if (!roles.includes(ROLE)) ROLE = roles.includes('engineer') ? 'engineer' : roles[0];
   const k = [MODE, ROLE, lk, roles.join()].join('|');
   if (k === cmdKey) return; cmdKey = k;
   document.querySelectorAll('[data-mode]').forEach((b) => { b.classList.toggle('on', b.dataset.mode === MODE); b.disabled = lk && b.dataset.mode !== 'ask'; b.title = b.disabled ? 'Locked in event mode' : ''; });
   const sel = $('cmdRole');
-  sel.replaceChildren(...roles.map((r) => h('option', { value: r }, TITLE[r] || r)));
+  sel.replaceChildren(...roles.map((r) => h('option', { value: r }, targetLabel(r))));
   sel.value = ROLE; sel.hidden = MODE === 'ask' || MODE === 'team';
   $('cmdArea').hidden = MODE !== 'task' || ROLE !== 'engineer';
   const md = MODES[MODE];
@@ -1136,6 +1109,7 @@ $('cmdSend').onclick = async () => {
   const [first, ...rest] = text.split('\n');
   $('cmdSend').disabled = true;
   try {
+    if (MODE === 'agent' && ROLE.startsWith('dept:')) { await sendToDept(p, text); $('cmdText').value = ''; $('cmdSend').disabled = false; return; }
     if (MODE === 'ask') { reply('Thinking… (the shared model can take a little while)'); const r = await api('/api/ask', { project: p.id, question: text }); reply(r.answer); }
     else if (MODE === 'agent') {
       const r = await api('/api/command', { project: p.id, type: 'instruction', role: ROLE, text });
@@ -1170,10 +1144,9 @@ $('orgClose').onclick = () => $('orgDlg').close();
 $('orgBtn').onclick = () => setView('org');
 $('orgFilter').oninput = paintOrgTree;
 $('orgProfile').onchange = () => loadOrgTab($('orgProfile').value);
-function setChat(on) { $('shell').classList.toggle('nochat', !on); $('chatShow').style.display = on ? 'none' : 'inline-flex'; localStorage.setItem('assembly.chat', on ? '1' : '0'); painted.delete('floor'); }
+function setChat(on) { $('shell').classList.toggle('nochat', !on); $('dockChat').classList.toggle('on', on); localStorage.setItem('assembly.chat2', on ? '1' : '0'); }
 $('chatHide').onclick = () => setChat(false);
-$('chatShow').onclick = () => setChat(true);
-setChat(localStorage.getItem('assembly.chat') !== '0');
+setChat(localStorage.getItem('assembly.chat2') === '1');
 $('fixCancel').onclick = () => $('fixDlg').close();
 $('fixGo').onclick = async () => {
   const repo = $('fixRepo').value.trim();
@@ -1196,7 +1169,24 @@ $('fsBtn').onclick = async () => {
   try { if (!$('floorPanel').requestFullscreen) throw new Error('unsupported'); await $('floorPanel').requestFullscreen(); } catch { setWindowFs(true); }
 };
 document.addEventListener('fullscreenchange', fsLabel);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('floorPanel').classList.contains('fs')) setWindowFs(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($('floorPanel').classList.contains('fs') && !SIDE) return setWindowFs(false);
+  if (document.querySelector('.popw.open, .fpop.open, .wflist.open, .gsres.open')) { document.querySelectorAll('.popw, .fpop, .wflist, .gsres').forEach((x) => x.classList.remove('open')); return; }
+  if ($('dockCompose').classList.contains('open') && document.activeElement?.id !== 'cmdText') return openDock(false);
+  if (SIDE) closeSide();
+});
+bindFloorControls();
+$('dockCompose').append($('cmdBar'));
+document.querySelectorAll('[data-dock]').forEach((b) => { b.onclick = () => { if (locked(cur()) && b.dataset.dock !== 'ask') setMode('ask'); else setMode(b.dataset.dock); if (b.dataset.dock === 'agent' && SIDE?.type === 'agent') { const r = flatRoles(campusOf(cur()) || { departments: [] }).find((x) => x.id === SIDE.id); if (r?.seat) setMode('agent', r.seat === 'lead' ? 'all' : r.seat); } openDock(true); }; });
+$('dockX').onclick = () => openDock(false);
+$('dockChat').onclick = () => setChat($('shell').classList.contains('nochat'));
+$('dockTime').onclick = () => { $('tl3').classList.toggle('open'); $('dockTime').classList.toggle('on', $('tl3').classList.contains('open')); painted.delete('tl3'); const p = cur(); if (p) renderTimeline(p); };
+$('wfPill').onclick = () => $('wfList').classList.toggle('open');
+$('stPill').onclick = (e) => { e.stopPropagation(); $('bellPop').classList.remove('open'); $('stPop').classList.toggle('open'); painted.delete('stPop'); const p = cur(); if (p) renderStatus(p); };
+$('bell').onclick = (e) => { e.stopPropagation(); $('stPop').classList.remove('open'); $('bellPop').classList.toggle('open'); painted.delete('bellPop'); const p = cur(); if (p) renderBell(p); };
+$('gSearch').addEventListener('input', renderSearch); $('gSearch').addEventListener('focus', renderSearch);
+document.addEventListener('click', (e) => { if (!e.target.closest('.statw, .bellw, .gs, .fctl, .wfpill, .wflist')) document.querySelectorAll('.popw, .fpop, .wflist, .gsres').forEach((x) => x.classList.remove('open')); });
 
 setMode('agent', 'engineer');
 connect();
