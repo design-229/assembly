@@ -196,6 +196,13 @@
   .chip2.seat { border-color: var(--gold); color: var(--text); background: color-mix(in srgb, var(--gold) 16%, transparent); }
   .chip2.on { background: var(--gold); color: #1a1405; border-color: var(--gold); animation: pulse 1.2s infinite; }
   .chip2:hover { border-color: var(--text); }
+  .plot { fill: color-mix(in srgb, var(--floor) 70%, var(--m-top)); stroke: var(--line); stroke-width: 1; }
+  .plot.live { stroke: var(--gold); stroke-width: 1.6; filter: drop-shadow(0 0 6px var(--glow)); }
+  .ag-g { cursor: pointer; } .ag-g polygon { stroke: var(--m-edge); stroke-width: .5; stroke-linejoin: round; } .ag-g:hover polygon { stroke: var(--gold); stroke-width: 1; }
+  .st-g.seat .f-top { fill: color-mix(in srgb, var(--gold) 60%, var(--m-top)); } .st-g.seat .f-left { fill: color-mix(in srgb, var(--gold) 45%, var(--m-left)); } .st-g.seat .f-right { fill: color-mix(in srgb, var(--gold) 35%, var(--m-right)); }
+  .st-g.seat.active .f-top { fill: var(--a-top); } .st-g.seat.active .f-left { fill: var(--a-left); } .st-g.seat.active .f-right { fill: var(--a-right); }
+  .fvseg button.on { border-color: var(--gold); color: var(--gold2); }
+  .dlbl { font: 600 9px ui-monospace, monospace; fill: var(--text); text-anchor: middle; letter-spacing: .08em; } .dlbl.act { fill: var(--gold2); }
   .orgd summary { cursor: pointer; padding: 6px 0; font-weight: 600; } .orgd .seat { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 4px; padding: 0 4px; } .orgd li { font-size: 12.5px; margin: 2px 0; }
   .task.failed { border-color: color-mix(in srgb, var(--red) 50%, transparent); } .task.cancelled { opacity: .55; text-decoration: line-through; }
   .tag { padding: 0 6px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); }
@@ -269,7 +276,7 @@
   <section data-tab="floor">
     <div class="grid2m">
       <div class="panel" id="floorPanel">
-        <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="hint">Click a station to instruct that agent</span><button class="small ghost" id="fsBtn" title="Show the factory floor full screen (Esc to leave)">⛶ Full screen</button></div>
+        <div class="floor-head"><h2 class="mono" style="margin:0;font-size:12.5px;letter-spacing:.14em">FACTORY FLOOR · <span id="floorStage" style="letter-spacing:.04em"></span></h2><span class="fvseg" style="display:inline-flex;gap:4px;margin-left:auto;margin-right:10px"><button class="small" id="fvDept" title="Every department with all of its agents">Departments</button><button class="small" id="fvPipe" title="The pipeline stations">Pipeline</button></span><span class="hint">Click a station to instruct that agent</span><button class="small ghost" id="fsBtn" title="Show the factory floor full screen (Esc to leave)">⛶ Full screen</button></div>
         <div id="floor"></div>
       </div>
       <div class="col">
@@ -278,7 +285,6 @@
         <div class="panel"><div class="ph"><h2>Agents</h2><span class="meta">click to instruct</span></div><div class="pb" id="agents" style="padding-top:6px"></div></div>
       </div>
     </div>
-    <div class="panel" style="margin-top:14px"><div class="ph"><h2>Departments on the floor</h2><span class="meta" id="deptMeta"></span><span class="faint" style="margin-left:auto;font-size:11.5px">lit = working now · gold = runs as an agent in this profile · click any agent for its profile</span></div><div class="pb"><div class="deptgrid" id="deptFloor"></div></div></div>
     <div class="panel" style="margin-top:14px"><div class="ph"><h2>Task board</h2><span class="meta" id="boardMeta"></span><button class="small" id="orgBtn" style="margin-left:auto">Organisation</button></div><div class="pb" id="board"></div></div>
     <div class="panel" style="margin-top:14px" id="shotsPanel" hidden><div class="ph"><h2>Browser screenshots</h2><span class="meta">taken by the QA agent</span></div><div class="pb" id="shots"></div></div>
   </section>
@@ -533,34 +539,7 @@ function renderBanners(p) {
 function renderFloorTab(p) {
   const st = statusOf(p);
   $('floorStage').textContent = `${STAGE_LABEL[p.live.stage] || 'Not started'} (${(STATUS_TEXT[st] || st).toLowerCase()})`;
-  renderQueue(p); renderRun(p); renderFloor(p); renderAgents(p); renderDepts(p); renderBoard(p); renderShots(p);
-}
-
-// Every department with all of its agents. The ones that run in this project's profile are gold;
-// the ones working right now are lit.
-const ORGFLOOR = {};
-function renderDepts(p) {
-  const profile = p.orgProfile || 'lean';
-  if (!ORGFLOOR[profile]) {
-    ORGFLOOR[profile] = 'loading';
-    apiGet('/api/org?profile=' + profile).then((o) => { ORGFLOOR[profile] = o; painted.delete('deptFloor'); render(); }).catch(() => { ORGFLOOR[profile] = null; });
-    return;
-  }
-  const o = ORGFLOOR[profile];
-  if (!o || o === 'loading') return;
-  const act = new Set(p.activeAgents.map((a) => a.role));
-  const doing = Object.fromEntries(p.activeAgents.map((a) => [a.role, a.doing]));
-  paint('deptFloor', [p.id, profile, [...act].sort()], () => {
-    $('deptMeta').textContent = `${o.departments.length} departments · ${o.roles} agents · ${o.seats.length} run in “${profile}”${act.size ? ` · ${act.size} working now` : ''}`;
-    return o.departments.map((d) => {
-      const roles = d.teams.flatMap((t) => t.roles);
-      const working = roles.filter((r) => r.seat && act.has(r.seat)).length;
-      const order = (r) => (r.seat ? 0 : 1) * 10 - r.level;
-      return h('div', { class: 'dcard' + (working ? ' live' : '') },
-        h('h4', {}, `${d.letter ? d.letter + '. ' : ''}${d.name}`, h('span', { class: 'n' }, `${roles.length} agents${working ? ` · ${working} working` : ''}`)),
-        h('div', { class: 'dchips' }, [...roles].sort((a, b) => order(a) - order(b)).map((r) => h('span', { class: 'chip2' + (r.seat ? ' seat' : '') + (r.seat && act.has(r.seat) ? ' on' : ''), title: `${r.title} · L${r.level}${r.reportsTo ? ' · reports to ' + r.reportsTo : ''}${r.seat ? ' · runs as “' + r.seat + '”' : ''}${r.seat && doing[r.seat] ? ' · now: ' + doing[r.seat] : ''}`, onclick: () => { setView('org'); openRole(r.id); } }, r.title))));
-    });
-  });
+  renderQueue(p); renderRun(p); renderFloor(p); renderAgents(p); renderBoard(p); renderShots(p);
 }
 
 function renderQueue(p) {
@@ -633,7 +612,73 @@ function openDelete(p) { deleting = p; $('delName').textContent = p.name; $('del
 // Seven stations on a ring, in pipeline order, starting at the back corner.
 const ORDER = ['analyst', 'architect', 'designer', 'tech-lead', 'engineer', 'qa', 'release'];
 const STATIONS = ORDER.map((r, i) => { const a = (-135 + (i * 360) / ORDER.length) * Math.PI / 180; return [r, +(8 * Math.cos(a)).toFixed(2), +(8 * Math.sin(a)).toFixed(2)]; });
+let FLOORVIEW = localStorage.getItem('assembly.floorview') || 'dept';
+const DSHORT = { executive: 'EXECUTIVE', business: 'BUSINESS', product: 'PRODUCT', ux: 'UX & DESIGN', engineering: 'ENGINEERING', qa: 'QA & TESTING', devops: 'DEVOPS', 'data-ai': 'DATA & AI', security: 'SECURITY', delivery: 'DELIVERY', documentation: 'DOCS', marketing: 'MARKETING' };
+const ORGFLOOR = {};
+// The floor as a campus: one platform per department, every agent a block on it. Blocks grow with
+// seniority; the agents that run in this project's profile are tall and gold; working ones glow.
+function deptFloor(p, o, act, working, talk, sel, books) {
+  const W = 780, CELL = 0.56, GAP = 1.1, COLS = 4;
+  const state = (seat) => (act.has(seat) ? 'working' : (books[seat]?.runs ? `${books[seat].runs} run${books[seat].runs > 1 ? 's' : ''}` : 'idle'));
+  const plots = o.departments.map((d) => {
+    const roles = d.teams.flatMap((t) => t.roles).sort((a, b) => (b.seat ? 1 : 0) - (a.seat ? 1 : 0) || b.level - a.level);
+    const cols = Math.max(3, Math.ceil(Math.sqrt(roles.length * 1.6)));
+    const rows = Math.ceil(roles.length / cols);
+    return { d, roles, cols, rows, w: cols * CELL + 0.5, dd: rows * CELL + 0.5 };
+  });
+  const colW = [], rowD = [];
+  plots.forEach((pl, i) => { const c = i % COLS, r = Math.floor(i / COLS); colW[c] = Math.max(colW[c] || 0, pl.w); rowD[r] = Math.max(rowD[r] || 0, pl.dd); });
+  const sum = (a, n) => a.slice(0, n).reduce((x, y) => x + y, 0);
+  const X = sum(colW, colW.length) + GAP * (colW.length - 1), Y = sum(rowD, rowD.length) + (GAP + 0.9) * (rowD.length - 1);
+  plots.forEach((pl, i) => { const c = i % COLS, r = Math.floor(i / COLS); pl.x = sum(colW, c) + GAP * c - X / 2; pl.y = sum(rowD, r) + (GAP + 0.9) * r - Y / 2; });
+  const S = (W - 30) / ((X + Y) * 0.866);
+  const H = Math.round((X + Y) * 0.5 * S + 4.2 * S + 50), cx = W / 2, cy = 30 + 3.2 * S + ((X + Y) / 4) * S;
+  const iso = (x, y, z = 0) => [cx + (x - y) * 0.866 * S, cy + (x + y) * 0.5 * S - z * S];
+  const pt = (a) => a.map((v) => v.toFixed(1)).join(',');
+  const poly = (pts, cls) => `<polygon class="${cls}" points="${pts.map(pt).join(' ')}"/>`;
+  const box = (x, y, w, d, hgt, z = 0) => poly([iso(x + w, y, z), iso(x + w, y + d, z), iso(x + w, y + d, z + hgt), iso(x + w, y, z + hgt)], 'f-right') + poly([iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + hgt), iso(x, y + d, z + hgt)], 'f-left') + poly([iso(x, y, z + hgt), iso(x + w, y, z + hgt), iso(x + w, y + d, z + hgt), iso(x, y + d, z + hgt)], 'f-top');
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="${working ? 'running' : ''}" role="img" aria-label="Factory floor: every department and its agents">`;
+  const spot = {};
+  let labels = '';
+  for (const pl of plots.slice().sort((a, b) => a.x + a.y - (b.x + b.y))) {
+    const live = pl.roles.some((r) => r.seat && act.has(r.seat));
+    svg += poly([iso(pl.x, pl.y), iso(pl.x + pl.w, pl.y), iso(pl.x + pl.w, pl.y + pl.dd), iso(pl.x, pl.y + pl.dd)], 'plot' + (live ? ' live' : ''));
+    const lp = iso(pl.x + pl.w, pl.y + pl.dd, 0);
+    labels += `<text class="dlbl ${live ? 'act' : ''}" x="${lp[0].toFixed(1)}" y="${(lp[1] + 13).toFixed(1)}">${DSHORT[pl.d.id] || pl.d.name.toUpperCase()} · ${pl.roles.length}</text>`;
+    const cells = pl.roles.map((r, i) => ({ r, gx: pl.x + 0.25 + (i % pl.cols) * CELL, gy: pl.y + 0.25 + Math.floor(i / pl.cols) * CELL }));
+    for (const { r, gx, gy } of cells.slice().sort((a, b) => a.gx + a.gy - (b.gx + b.gy))) {
+      const seat = r.seat, isAct = seat && act.has(seat);
+      const sz = seat ? 0.5 : 0.4, off = (CELL - sz) / 2 - 0.05, hgt = 0.28 + r.level * 0.16 + (seat ? 0.55 : 0);
+      if (seat) spot[seat === 'lead' ? 'lead' : seat] = iso(gx + off + sz / 2, gy + off + sz / 2, hgt + 0.3);
+      const tip = `${r.title} · L${r.level}${r.reportsTo ? ' · reports to ' + r.reportsTo : ''}${seat ? ` · runs as “${seat}”: ${state(seat)} · click to instruct` : ' · click for its profile'}`;
+      const attrs = seat ? `class="st-g seat ${isAct ? 'active' : ''} ${sel === seat ? 'sel' : ''}" data-role="${seat === 'lead' ? 'all' : seat}"` : `class="ag-g" data-agent="${r.id.replace(/[^a-z0-9-]/g, '')}"`;
+      svg += `<g ${attrs}><title>${tip.replace(/[<>&"]/g, '')}</title>${box(gx + off, gy + off, sz, sz, hgt, 0.02)}</g>`;
+    }
+  }
+  svg += `<g class="labels">${labels}</g>`;
+  for (const m of talk) {
+    const a = spot[m.fromRole === 'lead' ? 'lead' : m.fromRole]; if (!a) continue;
+    const b = spot[m.to === 'all' ? 'lead' : m.to] || spot.lead || a;
+    const d = `M${pt(a)} Q${((a[0] + b[0]) / 2).toFixed(1)},${(Math.min(a[1], b[1]) - 45).toFixed(1)} ${pt(b)}`;
+    svg += `<path class="talk" d="${d}"/><circle class="talk-dot" r="3.5"><animateMotion dur="1.6s" repeatCount="indefinite" path="${d}"/></circle>`;
+  }
+  svg += '</svg>';
+  const wrap = h('div');
+  wrap.innerHTML = svg; // built only from the catalogue's fixed ids and numbers (ids and titles are stripped of markup characters)
+  wrap.querySelectorAll('[data-role]').forEach((g) => g.addEventListener('click', () => { if (locked(cur())) { setMode('ask'); } else setMode(MODE === 'task' ? 'task' : 'agent', g.dataset.role); if ($('shell').classList.contains('nochat')) setChat(true); $('cmdText').focus(); }));
+  wrap.querySelectorAll('[data-agent]').forEach((g) => g.addEventListener('click', () => { setView('org'); openRole(g.dataset.agent); }));
+  return wrap;
+}
+function floorView(v) { FLOORVIEW = v; localStorage.setItem('assembly.floorview', v); painted.delete('floor'); render(); }
+
 function renderFloor(p) {
+  const profile = p.orgProfile || 'lean';
+  if (FLOORVIEW === 'dept' && ORGFLOOR[profile] === undefined) {
+    ORGFLOOR[profile] = null;
+    apiGet('/api/org?profile=' + profile).then((o) => { ORGFLOOR[profile] = o; painted.delete('floor'); render(); }).catch(() => {});
+  }
+  const campus = FLOORVIEW === 'dept' ? ORGFLOOR[profile] : null;
+  $('fvDept').classList.toggle('on', FLOORVIEW === 'dept'); $('fvPipe').classList.toggle('on', FLOORVIEW !== 'dept');
   const act = new Set(p.activeAgents.map((a) => a.role));
   const working = p.running && !p.live.paused && !['done', 'blocked'].includes(p.live.status);
   if (working && !act.size && STAGE_ROLE[p.live.stage]) act.add(STAGE_ROLE[p.live.stage]);
@@ -641,7 +686,8 @@ function renderFloor(p) {
   const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
   const busyCount = (role) => p.activeAgents.filter((a) => a.role === role).length;
   const talk = (p.chat || []).filter((m) => m.kind !== 'status' && Date.now() - Date.parse(m.at) < 60000).slice(-4);
-  paint('floor', [p.id, [...act].sort(), p.activeAgents.map((a) => a.name), working, p.running, p.team.map((r) => r.runs), sel, talk.map((m) => m.id)], () => {
+  paint('floor', [p.id, [...act].sort(), p.activeAgents.map((a) => a.name), working, p.running, p.team.map((r) => r.runs), sel, talk.map((m) => m.id), !!campus, FLOORVIEW, profile], () => {
+    if (campus) return deptFloor(p, campus, act, working, talk, sel, books);
     const S = 19, W = 780, H = 470, cx = W / 2, cy = 245;
     const iso = (x, y, z = 0) => [cx + (x - y) * 0.866 * S, cy + (x + y) * 0.5 * S - z * S];
     const pt = (a) => a.map((v) => v.toFixed(1)).join(',');
@@ -906,6 +952,8 @@ $('shotClose').onclick = () => $('shotDlg').close();
 $('orgClose').onclick = () => $('orgDlg').close();
 $('orgBtn').onclick = () => setView('org');
 $('orgFilter').oninput = paintOrgTree;
+$('fvDept').onclick = () => floorView('dept');
+$('fvPipe').onclick = () => floorView('pipe');
 $('orgProfile').onchange = () => loadOrgTab($('orgProfile').value);
 function setChat(on) { $('shell').classList.toggle('nochat', !on); $('chatShow').style.display = on ? 'none' : 'inline-flex'; localStorage.setItem('assembly.chat', on ? '1' : '0'); painted.delete('floor'); }
 $('chatHide').onclick = () => setChat(false);
