@@ -103,7 +103,7 @@ After this point, people only watch, answer questions and restart. Nobody edits 
 
 | Stage | What you'll see | Where to look |
 |---|---|---|
-| setup | Clone, install, database reset, and the baseline line `Baseline: typecheck=ok test=ok build=ok tests={…}` | `run.log`, `commands.log` |
+| setup | Clone, install, database reset, and the baseline line `Baseline: typecheck=ok lint=ok test=ok build=ok tests={…}` | `run.log`, `commands.log` |
 | triage | Questions appear here if anything is blocking | `specs/main-spec.json`, `decisions.md` |
 | plan | The task list | `specs/main-plan.json` |
 | implement | `task i/n …`; the dashboard progress bar moves | `prompts/implement-*.jsonl` |

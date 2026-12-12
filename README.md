@@ -15,7 +15,7 @@ setup → triage → plan → implement → verify → browser-qa → review →
 | triage | An analyst agent turns the problem into requirements with acceptance criteria. If something blocking is unclear, it asks a person. Anything else, it decides itself and writes the decision down. |
 | plan | A tech-lead agent writes ordered tasks: schema, then API with API tests, then UI with component tests. |
 | implement | An engineer agent does one task at a time and runs the narrow checks itself. |
-| verify | Reset the database, then run typecheck, tests and build. A fixer agent repairs failures, for a limited number of rounds. If nothing got worse than the baseline, push a verified checkpoint. |
+| verify | Reset the database, then run typecheck, lint, tests and build. A fixer agent repairs failures, for a limited number of rounds. If nothing got worse than the baseline, push a verified checkpoint. |
 | browser-qa | Start the app. A QA agent signs in and clicks through every acceptance criterion in headless Chromium, taking screenshots. |
 | review | An **independent reviewer**, which can be a different model, reads the diff against the spec. A fixer handles any serious findings. |
 | ship | Update the README, write `FACTORY.md`, commit and push. At the end, a fresh clone must install, reset, test and build before `done` is reported. |

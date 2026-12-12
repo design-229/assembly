@@ -15,9 +15,18 @@ Ground rules:
 export function uiRulesBlock(uiRules) {
   if (!uiRules?.length) return '';
   return uiRules
-    .map(
-      (r) => `\n## Design-system rules for agents (from ${r.rulesPath})\nEvery screen must use this component library. Its components must NOT be restyled: no className/style/sx overrides on them, no wrapper CSS that changes their look. Compose them as the rules say.${r.fullPath ? ` Full reference: read_file ${r.fullPath}` : ''}\n\n${r.text.slice(0, 24000)}`,
-    )
+    .map((r) => {
+      const lines = [
+        `\n## Design-system rules for agents (from ${r.rulesPath})`,
+        'Every screen must use this component library, including the screens you add. Its components must NOT be restyled: no className, style, sx or wrapper CSS that changes their look. Compose them as the rules say.',
+      ];
+      if (r.componentsDir) {
+        lines.push(`Before you use a component, read its doc: read_file ${r.componentsDir}/<name>.md. Docs exist for: ${r.components.join(', ')}.`);
+      }
+      if (r.fullPath) lines.push(`The complete reference is ${r.fullPath} (large: search it or read parts with start_line/end_line).`);
+      lines.push('', r.text.slice(0, 30000));
+      return lines.join('\n');
+    })
     .join('\n');
 }
 

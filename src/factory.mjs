@@ -390,7 +390,7 @@ export class Factory {
   async verifyLoop(key, label, spec) {
     const { cfg, reporter, logger } = this;
     for (let round = 0; ; round++) {
-      await reporter.stage('verify', `${label}: typecheck, tests and build (round ${round + 1})`);
+      await reporter.stage('verify', `${label}: typecheck, lint, tests and build (round ${round + 1})`);
       this.stopApp();
       await this.app.resetDb();
       const check = await this.app.checks();

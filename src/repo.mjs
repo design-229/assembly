@@ -107,6 +107,27 @@ export function copyEnvExamples(repoDir, logger) {
 }
 
 // Finds design-system rules for agents shipped inside packages (agents/llms.txt).
+// A design-system package that ships instructions for coding agents. Layouts seen:
+// agents/rules.md (+ agents/setup.md, agents/components/<name>.md, agents/*-full.md),
+// agents/llms.txt (+ agents/llms-full.txt), or llms.txt at the package root next to an agents/ folder.
+export function uiRulesFor(pkgDir) {
+  const has = (f) => fs.existsSync(path.join(pkgDir, f));
+  const hasAgents = has('agents');
+  const main = ['agents/rules.md', 'agents/llms.txt'].find(has) || (hasAgents && has('llms.txt') ? 'llms.txt' : null);
+  if (!main) return null;
+  const read = (f) => fs.readFileSync(path.join(pkgDir, f), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '');
+  let text = read(main);
+  if (has('agents/setup.md')) text += `\n\n${read('agents/setup.md')}`;
+  let full = null;
+  if (hasAgents) full = fs.readdirSync(path.join(pkgDir, 'agents')).map((f) => `agents/${f}`).find((f) => /-full\.(md|txt)$/.test(f)) || null;
+  if (!full) full = ['agents/llms-full.txt', 'llms-full.txt'].find(has) || null;
+  const componentsDir = has('agents/components') ? 'agents/components' : null;
+  const components = componentsDir
+    ? fs.readdirSync(path.join(pkgDir, componentsDir)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort()
+    : [];
+  return { main, full, componentsDir, components, text };
+}
+
 export function findUiRules(repoDir) {
   const found = [];
   const roots = [path.join(repoDir, 'node_modules')];
@@ -124,17 +145,19 @@ export function findUiRules(repoDir) {
       } else pkgs.push(path.join(nm, e));
     }
     for (const p of pkgs) {
-      const short = path.join(p, 'agents', 'llms.txt');
-      if (!fs.existsSync(short)) continue;
-      const real = fs.realpathSync(short);
+      const rules = uiRulesFor(p);
+      if (!rules) continue;
+      const real = fs.realpathSync(p);
       if (seen.has(real)) continue;
       seen.add(real);
-      const full = path.join(p, 'agents', 'llms-full.txt');
+      const rel = (f) => (f ? path.relative(repoDir, path.join(p, f)) : null);
       found.push({
         pkg: path.relative(nm, p),
-        rulesPath: path.relative(repoDir, short),
-        fullPath: fs.existsSync(full) ? path.relative(repoDir, full) : null,
-        text: fs.readFileSync(short, 'utf8'),
+        rulesPath: rel(rules.main),
+        fullPath: rel(rules.full),
+        componentsDir: rel(rules.componentsDir),
+        components: rules.components,
+        text: rules.text,
       });
     }
   }
@@ -175,8 +198,8 @@ export class AppRunner {
     return { ok: out.every((r) => r.code === 0), out: out.map((r) => r.out.slice(-1500)).join('\n') };
   }
 
-  // Runs typecheck, tests and build. Each result: { name, ok, skipped, out }.
-  async checks(names = ['typecheck', 'test', 'build']) {
+  // Runs typecheck, lint (when the repo has a lint script), tests and build. Each result: { name, ok, skipped, out }.
+  async checks(names = ['typecheck', 'lint', 'test', 'build']) {
     const results = [];
     let tests = null;
     for (const name of names) {

@@ -273,3 +273,32 @@ test('tools: forgives cd prefix and 2>&1, still blocks unsafe commands', async (
   for (const bad of ['pnpm test && git push', 'echo x > f', 'pnpm test; ls', 'cat $(ls)', 'git commit -m x', 'pnpm --filter web dev', 'curl https://example.com', 'rm -rf /'])
     assert.ok(prepareCommand(bad, root).error, bad);
 });
+
+test('repo: finds agent rules in the newer design-system package layout', async () => {
+  const { findUiRules } = await import('../src/repo.mjs');
+  const { uiRulesBlock } = await import('../src/prompts.mjs');
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-'));
+  const pkg = path.join(root, 'apps/web/node_modules/@acme/ui');
+  fs.mkdirSync(path.join(pkg, 'agents/components'), { recursive: true });
+  fs.writeFileSync(path.join(pkg, 'llms.txt'), '# index');
+  fs.writeFileSync(path.join(pkg, 'agents/rules.md'), '---\nname: rules.md\n---\n# Rules\n- Never restyle components.');
+  fs.writeFileSync(path.join(pkg, 'agents/setup.md'), '# Setup\nImport styles.css.');
+  fs.writeFileSync(path.join(pkg, 'agents/ui-full.md'), 'everything');
+  for (const c of ['button', 'dialog']) fs.writeFileSync(path.join(pkg, `agents/components/${c}.md`), c);
+  fs.mkdirSync(path.join(root, 'apps/web/node_modules/plain'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'apps/web/node_modules/plain/llms.txt'), 'not a design system');
+  const found = findUiRules(root);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].rulesPath, 'apps/web/node_modules/@acme/ui/agents/rules.md');
+  assert.equal(found[0].fullPath, 'apps/web/node_modules/@acme/ui/agents/ui-full.md');
+  assert.deepEqual(found[0].components, ['button', 'dialog']);
+  assert.match(found[0].text, /Never restyle/);
+  assert.match(found[0].text, /Import styles\.css/);
+  assert.doesNotMatch(found[0].text, /^---/);
+  const block = uiRulesBlock(found);
+  assert.match(block, /agents\/components\/<name>\.md/);
+  assert.match(block, /button, dialog/);
+});
