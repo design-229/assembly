@@ -114,6 +114,18 @@ After this point, people only watch, answer questions and restart. Nobody edits 
 
 New GitHub issues become jobs named `issue-N`. They go through the same stages and their commits say `Closes #N`.
 
+## 5b. Watch and steer from the dashboard
+
+```bash
+node bin/assembly.mjs dashboard --work-dir .assembly
+```
+
+Open the link it prints (http://127.0.0.1:4777). Runs started with `--work-dir` show up, and so does every run in the projects folder (`--projects DIR`, default `./projects`). The **+ New run** button starts a run in that folder.
+
+- To keep a factory alive after it finishes, so it takes new jobs and tasks from the dashboard, start it with `--stay`. Runs started from the dashboard do this by default.
+- **Restart** re-runs the same command. It reads model and token settings from `.env`, so keep them there and not only in your shell.
+- **Before a hands-off run, use event mode:** `node bin/assembly.mjs dashboard --event-mode`, and start the factory with `--event-mode` too. Tasks, instructions, new jobs and pause are then locked, while watching, restarting and answering questions still work. Anything you do from the dashboard is listed in FACTORY.md as a human intervention.
+
 ## 6. Answer the factory's questions
 
 When the factory is unsure, it prints a boxed question and the dashboard shows `waiting_on_human`. You can:

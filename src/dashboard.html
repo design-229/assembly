@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly · Factory dashboard</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c232c; --line: #2a323d; --text: #e6edf3; --muted: #8b949e;
+    --blue: #4c9aff; --green: #3fb950; --amber: #d29922; --red: #f85149; --violet: #a371f7; --teal: #39c5cf;
+    --radius: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 6px 12px; }
+  button:hover:not(:disabled) { border-color: var(--blue); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button.danger { color: var(--red); }
+  button.small { padding: 3px 8px; font-size: 12px; }
+  input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  textarea { min-height: 80px; resize: vertical; }
+  label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 4px; }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: .2px; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .grow { flex: 1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); }
+  .dot.on { background: var(--green); box-shadow: 0 0 0 3px #3fb95033; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px #3fb95011; } }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
+  .b-working { color: var(--blue); border-color: #4c9aff55; } .b-done { color: var(--green); border-color: #3fb95055; }
+  .b-blocked { color: var(--red); border-color: #f8514955; } .b-waiting_on_human, .b-paused { color: var(--amber); border-color: #d2992255; }
+  .b-stopped { color: var(--muted); } .b-event { color: var(--amber); border-color: var(--amber); }
+  .layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 57px); }
+  aside { border-right: 1px solid var(--line); padding: 14px; background: #10151c; }
+  aside h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 4px 4px 10px; }
+  .proj { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; cursor: pointer; background: var(--panel); }
+  .proj.sel { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; }
+  .proj .n { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .proj .m { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; background: var(--blue); border-radius: 99px; transition: width .4s; }
+  main { padding: 18px 22px 60px; min-width: 0; }
+  .empty { color: var(--muted); padding: 60px; text-align: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+  .card h2 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .count { color: var(--muted); font-weight: 400; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .title { font-size: 20px; font-weight: 700; }
+  .muted { color: var(--muted); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .pipeline { display: flex; margin: 16px 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .pipeline div { flex: 1; text-align: center; padding: 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--panel); border-right: 1px solid var(--line); position: relative; }
+  .pipeline div:last-child { border-right: 0; }
+  .pipeline .past { color: var(--green); } .pipeline .cur { color: #fff; background: #1f6feb; }
+  .pipeline .cur.paused { background: #9e6a03; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .kpi .v { font-size: 22px; font-weight: 700; margin-top: 4px; } .kpi .l { color: var(--muted); font-size: 12px; }
+  .now { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; }
+  .alert { border: 1px solid var(--amber); background: #d2992214; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+  .alert.lock { border-color: var(--line); background: var(--panel); }
+  .q { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d2992255; }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+  .kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .col { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 120px; max-height: 520px; overflow: auto; }
+  .col h4 { margin: 2px 4px 8px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .task { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; }
+  .task .t { font-weight: 600; font-size: 13px; }
+  .task .meta { color: var(--muted); font-size: 11px; margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .task .acts { margin-top: 6px; display: flex; gap: 6px; }
+  .task.in_progress { border-color: var(--blue); } .task.failed { border-color: #f8514966; } .task.cancelled { opacity: .55; text-decoration: line-through; }
+  .tag { padding: 0 6px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); }
+  .tag.op { color: var(--violet); border-color: #a371f755; }
+  .agents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .agent { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; background: var(--bg); }
+  .agent.active { border-color: var(--green); box-shadow: 0 0 0 1px #3fb95055 inset; }
+  .agent .r { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
+  .agent .d { color: var(--muted); font-size: 11px; margin-top: 3px; min-height: 28px; }
+  .agent .doing { color: var(--green); font-size: 11px; margin-top: 4px; word-break: break-all; }
+  .feed { max-height: 420px; overflow: auto; font-size: 12px; }
+  .ev { display: grid; grid-template-columns: 62px 150px 1fr; gap: 8px; padding: 5px 2px; border-bottom: 1px solid #ffffff08; }
+  .ev .a { color: var(--teal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev .x { word-break: break-word; }
+  .ev.operator .x { color: var(--violet); } .ev.stuck .x { color: var(--red); } .ev.decision .x { color: var(--amber); }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button.on { border-color: var(--blue); color: var(--blue); }
+  .form2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
+  .msg.ok { color: var(--green); } .msg.err { color: var(--red); }
+  pre.log { max-height: 340px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 0; white-space: pre-wrap; word-break: break-word; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .shots img { width: 100%; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; background: #fff; }
+  .list li { margin-bottom: 6px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; width: min(560px, 92vw); padding: 20px; }
+  dialog::backdrop { background: #000a; }
+  dialog h3 { margin: 0 0 6px; }
+  .acts-right { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  details summary { cursor: pointer; color: var(--muted); }
+  @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Assembly</h1><span class="sub">Software factory control room</span>
+  <span class="grow"></span>
+  <span id="eventBadge"></span>
+  <span class="row muted"><span id="conn" class="dot"></span><span id="connText">connecting…</span></span>
+  <button class="primary" id="newRunBtn">+ New run</button>
+</header>
+<div class="layout">
+  <aside><h3>Projects</h3><div id="projects"></div></aside>
+  <main id="main"><div class="empty">Waiting for data…</div></main>
+</div>
+
+<dialog id="runDlg">
+  <h3>Start a new factory run</h3>
+  <div class="muted">The factory clones the repository, builds the feature, tests it and pushes to main.</div>
+  <label>Project name (lowercase, dashes)</label><input id="runName" placeholder="tags-feature">
+  <label>Repository (git URL or local path)</label><input id="runRepo" placeholder="https://github.com/org/repo.git">
+  <label>Problem statement (text, a file path, issue:N, or repo:path/in/repo)</label><textarea id="runProblem" placeholder="Describe the feature…"></textarea>
+  <label><input type="checkbox" id="runStay" checked style="width:auto"> Keep running after done, to take new work from this dashboard and new GitHub issues</label>
+  <div class="msg" id="runMsg"></div>
+  <div class="acts-right"><button id="runCancel">Cancel</button><button class="primary" id="runGo">Start run</button></div>
+</dialog>
+
+<dialog id="taskDlg">
+  <h3>Edit task</h3>
+  <div class="muted mono" id="taskId"></div>
+  <label>Title</label><input id="taskTitle">
+  <label>Details</label><textarea id="taskDetails"></textarea>
+  <div class="msg" id="taskMsg"></div>
+  <div class="acts-right"><button id="taskCancelDlg">Close</button><button class="primary" id="taskSave">Save</button></div>
+</dialog>
+
+<dialog id="shotDlg" style="width:min(1100px,95vw)"><img id="shotImg" style="width:100%"><div class="acts-right"><button id="shotClose">Close</button></div></dialog>
+
+<script>
+const KEY = '__ASSEMBLY_KEY__';
+let DATA = null, SEL = localStorage.getItem('assembly.sel') || null, TAB = 'instruction';
+const STAGE_LABEL = { setup: 'Setup', triage: 'Triage', plan: 'Plan', implement: 'Implement', verify: 'Verify', 'browser-qa': 'Browser QA', review: 'Review', ship: 'Ship' };
+
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n ?? 0);
+const time = (t) => t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+function ago(t) { if (!t) return ''; const s = Math.max(0, (Date.now() - Date.parse(t)) / 1000); return s < 60 ? Math.round(s) + 's' : s < 3600 ? Math.round(s / 60) + 'm' : (s / 3600).toFixed(1) + 'h'; }
+function elapsed(a, b) { if (!a) return '–'; const s = ((b ? Date.parse(b) : Date.now()) - Date.parse(a)) / 1000; const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m ${Math.floor(s % 60)}s`; }
+
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-assembly-key': KEY }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function flash(el, text, ok = true) { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+function statusOf(p) {
+  if (!p.running) return p.doneAt ? 'done' : 'stopped';
+  if (p.live.paused) return 'paused';
+  return p.live.status || 'working';
+}
+const STATUS_TEXT = { working: 'Working', done: 'Done', blocked: 'Blocked', waiting_on_human: 'Needs you', paused: 'Paused', stopped: 'Stopped' };
+const badge = (s) => h('span', { class: 'badge b-' + s }, STATUS_TEXT[s] || s);
+
+function connect() {
+  const es = new EventSource('/api/stream?k=' + encodeURIComponent(KEY));
+  es.onopen = () => { $('conn').className = 'dot on'; $('connText').textContent = 'live'; };
+  es.onerror = () => { $('conn').className = 'dot'; $('connText').textContent = 'reconnecting…'; };
+  es.onmessage = (m) => { DATA = JSON.parse(m.data); render(); };
+}
+
+function render() {
+  const ps = DATA.projects;
+  $('eventBadge').replaceChildren(DATA.config.eventMode ? h('span', { class: 'badge b-event', title: 'After the reveal: watch, restart and answer questions only' }, 'EVENT MODE · hands off') : '');
+  if (!SEL || !ps.some((p) => p.id === SEL)) SEL = (ps.find((p) => p.running) || ps[0])?.id || null;
+  $('projects').replaceChildren(...(ps.length ? ps.map((p) => {
+    const pr = p.live.progress || { done: p.board.filter((t) => ['done', 'failed'].includes(t.status)).length, total: p.board.filter((t) => t.status !== 'cancelled').length };
+    return h('div', { class: 'proj' + (p.id === SEL ? ' sel' : ''), onclick: () => { SEL = p.id; localStorage.setItem('assembly.sel', SEL); render(); } },
+      h('div', { class: 'n' }, p.name, badge(statusOf(p))),
+      h('div', { class: 'm' }, `${STAGE_LABEL[p.live.stage] || p.live.stage || '–'} · ${pr.done}/${pr.total} tasks · ${p.activeAgents.length} agent(s) active`),
+      h('div', { class: 'bar' }, h('i', { style: `width:${pr.total ? (100 * pr.done / pr.total) : 0}%` })));
+  }) : [h('div', { class: 'muted', style: 'padding:6px' }, 'No runs yet. Click "New run".')]));
+  const p = ps.find((x) => x.id === SEL);
+  if (!p) { $('main').replaceChildren(h('div', { class: 'empty' }, 'No project selected.')); return; }
+  renderProject(p);
+}
+
+let staticPanel = null;
+function renderProject(p) {
+  const locked = DATA.config.eventMode || p.live.eventMode;
+  const st = statusOf(p);
+  const stages = p.live.stages || Object.keys(STAGE_LABEL);
+  const si = stages.indexOf(p.live.stage);
+  const pr = p.live.progress || { done: 0, total: p.board.length };
+  const tests = p.live.tests || p.jobs.at(-1)?.finalTests || p.baseline?.tests;
+  const finished = p.doneAt && (!p.running || p.live.status === 'done');
+  const tokens = (p.usage?.by_model || []).reduce((a, m) => a + (m.input_tokens || 0) + (m.output_tokens || 0) + (m.cache_read_tokens || 0), 0);
+
+  const head = h('div', { class: 'row' },
+    h('span', { class: 'title' }, p.name), badge(st),
+    h('span', { class: 'muted' }, p.live.repo || ''),
+    h('span', { class: 'grow' }),
+    h('span', { class: 'muted mono' }, p.live.model ? `model ${p.live.model}` : ''),
+    p.running && !p.live.paused ? h('button', { disabled: locked, title: locked ? 'Locked in event mode' : 'Agents stop at the next safe point', onclick: () => cmd(p, { type: 'pause' }) }, '⏸ Pause') : null,
+    p.running && p.live.paused ? h('button', { onclick: () => cmd(p, { type: 'resume' }) }, '▶ Resume') : null,
+    p.running ? h('button', { class: 'danger', onclick: () => confirm('Stop this factory? It saves its state and can be restarted later.') && api('/api/stop', { project: p.id }).catch((e) => alert(e.message)) }, '■ Stop') : null,
+    h('button', { onclick: () => confirm(p.running ? 'Restart this factory? It resumes from its saved state.' : 'Start this factory again? It resumes from its saved state.') && api('/api/restart', { project: p.id }).catch((e) => alert(e.message)) }, p.running ? '↻ Restart' : '▶ Start again'));
+
+  const pipe = h('div', { class: 'pipeline' }, stages.map((s, i) => h('div', { class: i < si || (st === 'done') ? 'past' : i === si ? 'cur' + (p.live.paused ? ' paused' : '') : '' }, (i < si || st === 'done' ? '✓ ' : '') + (STAGE_LABEL[s] || s))));
+
+  const kpi = (l, v, sub) => h('div', { class: 'kpi' }, h('div', { class: 'l' }, l), h('div', { class: 'v' }, v), sub ? h('div', { class: 'muted', style: 'font-size:12px' }, sub) : null);
+  const kpis = h('div', { class: 'kpis' },
+    kpi('Tasks', `${pr.done}/${pr.total}`, h('div', { class: 'bar' }, h('i', { style: `width:${pr.total ? 100 * pr.done / pr.total : 0}%` }))),
+    kpi('Tests', tests ? `${tests.passed}/${tests.passed + tests.failed}` : '–', tests?.failed ? `${tests.failed} failing` : 'passing'),
+    kpi('Agents active', String(p.activeAgents.length), p.activeAgents.map((a) => a.name).join(', ') || 'none'),
+    kpi('Model usage', fmt(tokens), `${p.usage?.llm_calls || 0} calls`),
+    kpi('Human interventions', String(p.interventions), `${p.restarts} restart(s)`),
+    kpi('Elapsed', elapsed(p.startedAt, finished ? p.doneAt : null), finished ? `done ${time(p.doneAt)}` : p.startedAt ? `since ${time(p.startedAt)}` : ''));
+
+  const nowLine = h('div', { class: 'now' }, h('span', { class: 'muted' }, 'Now: '), p.running ? (p.live.now || '…') : (p.doneAt ? 'Finished.' : 'Not running.'), p.live.updatedAt && p.running ? h('span', { class: 'muted', style: 'float:right' }, `updated ${ago(p.live.updatedAt)} ago`) : null);
+
+  const parts = [head, pipe, kpis, nowLine];
+  if (locked) parts.push(h('div', { class: 'alert lock' }, h('b', {}, '🔒 Event mode. '), 'After the reveal the rules allow people to watch, restart and answer the factory\'s questions only. Tasks, instructions, new jobs and pause are locked so nobody steers the work by accident.'));
+  if (!p.running && p.console) parts.push(h('div', { class: 'card', style: 'margin-bottom:12px' }, h('h2', {}, 'Last output'), h('pre', { class: 'log mono' }, p.console)));
+  if (p.questions.length) parts.push(questionsCard(p));
+  if (!staticPanel) staticPanel = commandCard();
+  parts.push(staticPanel);
+  updateCommandCard(p, locked);
+  parts.push(h('div', { class: 'grid2' }, boardCard(p, locked), h('div', { style: 'display:grid;gap:12px;align-content:start' }, agentsCard(p), feedCard(p))));
+  parts.push(h('div', { class: 'grid2' }, jobsCard(p), operatorCard(p)));
+  if (p.screenshots.length) parts.push(shotsCard(p));
+  parts.push(h('div', { class: 'grid2' }, decisionsCard(p), logCard(p)));
+
+  const feedScroll = document.querySelector('.feed')?.scrollTop;
+  const answers = {}; document.querySelectorAll('[data-q]').forEach((i) => { answers[i.dataset.q] = i.value; });
+  const focused = document.activeElement?.dataset?.q;
+  const ae = document.activeElement;
+  const keep = ae && staticPanel.contains(ae) ? [ae, ae.selectionStart, ae.selectionEnd] : null;
+  $('main').replaceChildren(...parts);
+  if (keep) { keep[0].focus({ preventScroll: true }); try { keep[0].setSelectionRange(keep[1], keep[2]); } catch {} }
+  document.querySelectorAll('[data-q]').forEach((i) => { if (answers[i.dataset.q]) i.value = answers[i.dataset.q]; if (i.dataset.q === focused) i.focus({ preventScroll: true }); });
+  const f = document.querySelector('.feed'); if (f && feedScroll != null) f.scrollTop = feedScroll;
+  const lg = document.querySelector('pre.runlog'); if (lg) lg.scrollTop = lg.scrollHeight;
+}
+
+function questionsCard(p) {
+  return h('div', { class: 'alert' }, h('b', {}, `❓ The factory is asking you (${p.questions.length})`),
+    p.questions.map((q) => {
+      const input = h('input', { 'data-q': q.id, placeholder: `Type an answer, or leave it and the default "${q.default}" is used` });
+      const send = (text) => api('/api/answer', { project: p.id, id: q.id, text }).then(() => { input.value = ''; }).catch((e) => alert(e.message));
+      return h('div', { class: 'q' },
+        h('div', { style: 'font-weight:600;margin-bottom:4px' }, q.question),
+        q.why ? h('div', { class: 'muted', style: 'font-size:12px;margin-bottom:8px' }, q.why) : null,
+        h('div', { class: 'row', style: 'margin-bottom:8px' }, (q.options || []).map((o) => h('button', { class: 'small', onclick: () => send(o) }, o))),
+        h('div', { class: 'row' }, h('div', { class: 'grow' }, input), h('button', { class: 'primary', onclick: () => input.value.trim() && send(input.value.trim()) }, 'Answer')),
+        h('div', { class: 'muted', style: 'font-size:11px;margin-top:4px' }, `asked ${ago(q.askedAt)} ago · id ${q.id}`));
+    }));
+}
+
+function boardCard(p, locked) {
+  const cols = [['todo', 'To do'], ['in_progress', 'In progress'], ['done', 'Done'], ['failed', 'Failed / cancelled']];
+  const taskEl = (t) => h('div', { class: 'task ' + t.status },
+    h('div', { class: 't' }, t.title),
+    h('div', { class: 'meta' }, h('span', { class: 'tag' }, t.job), t.area ? h('span', { class: 'tag' }, t.area) : null, t.source === 'operator' ? h('span', { class: 'tag op' }, 'added by you') : null, t.assignee ? h('span', {}, '👤 ' + t.assignee) : null, t.tokens ? h('span', {}, fmt(t.tokens) + ' tok') : null, t.attempts > 1 ? h('span', {}, t.attempts + ' tries') : null),
+    t.summary ? h('div', { class: 'muted', style: 'font-size:11px;margin-top:4px' }, t.summary) : null,
+    t.status !== 'in_progress' && !locked ? h('div', { class: 'acts' },
+      t.status === 'todo' ? h('button', { class: 'small', onclick: () => openTask(p, t) }, 'Edit') : null,
+      t.status === 'todo' ? h('button', { class: 'small danger', onclick: () => cmd(p, { type: 'update_task', id: t.id, action: 'cancel' }) }, 'Cancel') : null,
+      ['failed', 'cancelled', 'done'].includes(t.status) ? h('button', { class: 'small', onclick: () => confirm('Run this task again?') && cmd(p, { type: 'update_task', id: t.id, action: 'retry' }) }, 'Redo') : null) : null);
+  return h('div', { class: 'card' }, h('h2', {}, 'Task board', h('span', { class: 'count' }, `${p.board.length} tasks`)),
+    h('div', { class: 'kanban' }, cols.map(([k, l]) => { const items = p.board.filter((t) => k === 'failed' ? ['failed', 'cancelled'].includes(t.status) : t.status === k); return h('div', { class: 'col' }, h('h4', {}, `${l} · ${items.length}`), items.map(taskEl)); })));
+}
+
+function agentsCard(p) {
+  return h('div', { class: 'card' }, h('h2', {}, 'AI agents', h('span', { class: 'count' }, `${p.activeAgents.length} active`)),
+    h('div', { class: 'agents' }, p.team.filter((r) => r.key !== 'lead').map((r) => {
+      const act = p.activeAgents.find((a) => a.role === r.key);
+      return h('div', { class: 'agent' + (act ? ' active' : '') },
+        h('div', { class: 'r' }, h('span', {}, (act ? '● ' : '') + r.title), h('span', { class: 'muted', style: 'font-weight:400;font-size:11px' }, `${r.runs} runs · ${fmt(r.tokens)}`)),
+        h('div', { class: 'd' }, r.does),
+        act ? h('div', { class: 'doing mono' }, `${act.name}: ${act.doing}`) : null);
+    })));
+}
+
+function feedCard(p) {
+  const evs = p.events.slice().reverse();
+  return h('div', { class: 'card' }, h('h2', {}, 'Live activity', h('span', { class: 'count' }, 'newest first')),
+    h('div', { class: 'feed' }, evs.length ? evs.map((e) => h('div', { class: 'ev ' + e.kind },
+      h('span', { class: 'muted mono' }, time(e.t)), h('span', { class: 'a mono', title: e.agent }, e.agent || e.kind),
+      h('span', { class: 'x' }, e.kind === 'tool' ? `${e.tool} ${e.args || ''}` : e.kind === 'agent_start' ? 'started' : e.kind === 'agent_finish' ? 'finished ✓' : e.kind === 'operator' ? `you: ${e.text}` : e.kind === 'stuck' ? `stuck: ${e.text}` : e.kind === 'decision' ? `decided: ${e.text} → ${e.extra}` : e.text))) : h('div', { class: 'muted' }, 'No activity yet.')));
+}
+
+function commandCard() {
+  const el = h('div', { class: 'card', style: 'margin-bottom:12px', id: 'cmdCard' });
+  el.innerHTML = `
+    <h2>Command center <span class="count" id="cmdNote"></span></h2>
+    <div class="tabs"><button data-tab="instruction">💬 Give an instruction</button><button data-tab="task">➕ Assign a task</button><button data-tab="job">🧾 New job</button></div>
+    <div data-pane="instruction">
+      <div class="form2" style="grid-template-columns: 1fr 3fr"><div><label>For which agent</label><select id="insRole"></select></div><div><label>Instruction</label><input id="insText" placeholder="e.g. Use Zod for all request validation. Keep tag chips small."></div></div>
+      <div class="row" style="margin-top:10px"><button class="primary" id="insGo">Send instruction</button><span class="muted" style="font-size:12px">Agents follow it from their next step onward.</span></div>
+    </div>
+    <div data-pane="task" hidden>
+      <div class="form2"><div><label>Assign to</label><select id="tRole"><option value="engineer">Engineer (builds it)</option><option value="qa">QA tester (checks it in the browser)</option><option value="reviewer">Reviewer (checks the code)</option><option value="writer">Technical writer (docs)</option></select></div>
+      <div><label>Area</label><select id="tArea"><option value="both">Backend + frontend</option><option value="backend">Backend</option><option value="frontend">Frontend</option></select></div>
+      <div><label>Job</label><select id="tJob"></select></div></div>
+      <label>Task title</label><input id="tTitle" placeholder="e.g. Show the tag count next to each tag in the filter">
+      <label>Details</label><textarea id="tDetails" placeholder="What done looks like, and any tests to add"></textarea>
+      <div class="row" style="margin-top:10px"><button class="primary" id="tGo">Add to the board</button></div>
+    </div>
+    <div data-pane="job" hidden>
+      <label>Job title</label><input id="jTitle" placeholder="e.g. Archive notes">
+      <label>What to build</label><textarea id="jText" placeholder="Describe the feature like a GitHub issue: who wants what, and the rules."></textarea>
+      <div class="row" style="margin-top:10px"><button class="primary" id="jGo">Queue the job</button><span class="muted" style="font-size:12px">It runs the full pipeline: triage → plan → build → verify → QA → review → ship.</span></div>
+    </div>
+    <div class="msg" id="cmdMsg"></div>`;
+  el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { TAB = b.dataset.tab; showTab(); }));
+  const send = async (body, clear) => {
+    const p = DATA.projects.find((x) => x.id === SEL);
+    try { const r = await api('/api/command', { project: p.id, ...body }); flash(el.querySelector('#cmdMsg'), '✓ Sent. ' + r.note); clear.forEach((i) => { el.querySelector(i).value = ''; }); }
+    catch (e) { flash(el.querySelector('#cmdMsg'), e.message, false); }
+  };
+  el.querySelector('#insGo').addEventListener('click', () => send({ type: 'instruction', role: el.querySelector('#insRole').value, text: el.querySelector('#insText').value }, ['#insText']));
+  el.querySelector('#tGo').addEventListener('click', () => send({ type: 'add_task', role: el.querySelector('#tRole').value, area: el.querySelector('#tArea').value, job: el.querySelector('#tJob').value, title: el.querySelector('#tTitle').value, details: el.querySelector('#tDetails').value }, ['#tTitle', '#tDetails']));
+  el.querySelector('#jGo').addEventListener('click', () => send({ type: 'new_job', title: el.querySelector('#jTitle').value, text: el.querySelector('#jText').value }, ['#jTitle', '#jText']));
+  return el;
+}
+function showTab() {
+  staticPanel.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === TAB));
+  staticPanel.querySelectorAll('[data-pane]').forEach((d) => { d.hidden = d.dataset.pane !== TAB; });
+}
+function updateCommandCard(p, locked) {
+  const c = staticPanel;
+  const role = c.querySelector('#insRole');
+  if (!role.options.length) DATA.config.roles.forEach((r) => role.append(h('option', { value: r }, r === 'all' ? 'All agents' : r)));
+  const job = c.querySelector('#tJob'); const cur = job.value;
+  const keys = p.jobs.map((j) => j.key);
+  if ([...job.options].map((o) => o.value).join() !== keys.join()) { job.replaceChildren(...p.jobs.map((j) => h('option', { value: j.key }, j.label || j.key))); if (keys.includes(cur)) job.value = cur; }
+  c.querySelectorAll('input, textarea, select, button.primary').forEach((x) => { x.disabled = locked; });
+  c.querySelector('#cmdNote').textContent = locked ? '🔒 locked in event mode' : p.running ? `→ ${p.name}` : `→ ${p.name} (not running: applied when it starts)`;
+  const pend = p.inbox.length ? ` · ${p.inbox.length} command(s) waiting for the next safe point` : '';
+  c.querySelector('#cmdNote').textContent += pend;
+  showTab();
+}
+
+function jobsCard(p) {
+  return h('div', { class: 'card' }, h('h2', {}, 'Jobs', h('span', { class: 'count' }, `${p.jobs.length}${p.queue.length ? ` · ${p.queue.length} queued` : ''}`)),
+    h('table', {}, h('tr', {}, h('th', {}, 'Job'), h('th', {}, 'Status'), h('th', {}, 'Review'), h('th', {}, 'Browser QA'), h('th', {}, 'Tests')),
+      p.jobs.map((j) => h('tr', {}, h('td', {}, h('b', {}, j.label || j.key), j.summary ? h('div', { class: 'muted', style: 'font-size:12px' }, j.summary.slice(0, 160)) : null),
+        h('td', {}, badge(j.status === 'running' ? 'working' : j.status === 'done' ? 'done' : j.status || 'stopped')),
+        h('td', {}, (j.reviews || []).map((r) => `${r.verdict} (${r.serious} serious)`).join(', ') || '–'),
+        h('td', {}, j.qa ? `${j.qa.passed} passed, ${j.qa.failed} failed` : '–'),
+        h('td', {}, j.finalTests ? `${j.finalTests.passed}/${j.finalTests.passed + j.finalTests.failed}` : '–'))),
+      p.queue.map((q) => h('tr', {}, h('td', {}, h('b', {}, q.label)), h('td', {}, h('span', { class: 'badge' }, 'Queued')), h('td', {}, '–'), h('td', {}, '–'), h('td', {}, '–')))),
+    p.freshCheck ? h('div', { class: 'muted', style: 'margin-top:8px;font-size:12px' }, `Fresh-clone check: ${p.freshCheck.ok ? '✓ passed' : '✗ failed'} at ${time(p.freshCheck.at)}`) : null);
+}
+
+function operatorCard(p) {
+  return h('div', { class: 'card' }, h('h2', {}, 'Your actions & standing instructions'),
+    p.instructions.length ? h('ul', { class: 'list' }, p.instructions.map((i) => h('li', {}, h('span', { class: 'tag op' }, i.role), ' ', i.text))) : h('div', { class: 'muted' }, 'No instructions given.'),
+    p.operator.length ? h('details', { open: true, style: 'margin-top:10px' }, h('summary', {}, `Log (${p.operator.length}) · each counts as a human intervention`), h('ul', { class: 'list', style: 'font-size:12px' }, p.operator.slice().reverse().map((o) => h('li', {}, h('span', { class: 'muted mono' }, time(o.at) + ' '), o.summary, h('span', { class: 'muted' }, ` (${o.result})`))))) : null,
+    p.stuck.length ? h('details', { style: 'margin-top:10px' }, h('summary', {}, `Where it got stuck (${p.stuck.length})`), h('ul', { class: 'list', style: 'font-size:12px' }, p.stuck.slice().reverse().map((s) => h('li', {}, h('b', {}, s.where + ': '), s.what, h('span', { class: 'muted' }, ' → ' + s.action))))) : null);
+}
+
+function shotsCard(p) {
+  return h('div', { class: 'card', style: 'margin-bottom:12px' }, h('h2', {}, 'Browser screenshots', h('span', { class: 'count' }, 'taken by the QA agent')),
+    h('div', { class: 'shots' }, p.screenshots.map((f) => { const src = `/api/screenshot?k=${encodeURIComponent(KEY)}&project=${encodeURIComponent(p.id)}&file=${encodeURIComponent(f)}`; return h('img', { src, title: f, onclick: () => { $('shotImg').src = src; $('shotDlg').showModal(); } }); })));
+}
+function decisionsCard(p) { return h('div', { class: 'card' }, h('h2', {}, 'Decisions'), h('pre', { class: 'log mono' }, p.decisions || 'None yet.')); }
+function logCard(p) { return h('div', { class: 'card' }, h('h2', {}, 'Run log'), h('pre', { class: 'log mono runlog' }, p.log || 'No log yet.')); }
+
+async function cmd(p, body) { try { await api('/api/command', { project: p.id, ...body }); } catch (e) { alert(e.message); } }
+
+let editing = null;
+function openTask(p, t) { editing = { p, t }; $('taskId').textContent = t.id; $('taskTitle').value = t.title; $('taskDetails').value = t.details || ''; $('taskMsg').textContent = ''; $('taskDlg').showModal(); }
+$('taskCancelDlg').onclick = () => $('taskDlg').close();
+$('taskSave').onclick = async () => { try { await api('/api/command', { project: editing.p.id, type: 'update_task', id: editing.t.id, title: $('taskTitle').value, details: $('taskDetails').value }); $('taskDlg').close(); } catch (e) { flash($('taskMsg'), e.message, false); } };
+$('newRunBtn').onclick = () => { $('runMsg').textContent = ''; $('runDlg').showModal(); };
+$('runCancel').onclick = () => $('runDlg').close();
+$('runGo').onclick = async () => {
+  try { const r = await api('/api/start', { name: $('runName').value, repo: $('runRepo').value, problem: $('runProblem').value, stay: $('runStay').checked }); SEL = r.project; localStorage.setItem('assembly.sel', SEL); $('runDlg').close(); }
+  catch (e) { flash($('runMsg'), e.message, false); }
+};
+$('shotClose').onclick = () => $('shotDlg').close();
+connect();
+setInterval(() => DATA && render(), 5000); // keeps the "ago" times fresh between updates
+</script>
+</body>
+</html>

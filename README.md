@@ -39,6 +39,26 @@ Factory lead (code)
 - **Token budgets per role.** An agent that hits its budget is told to wrap up, gets two more steps, and is then stopped. An optional cap for the whole run is available too. Spending per role is in `factory-logs/team.json` and `FACTORY.md`.
 - **Task board with atomic checkout.** Tasks go on a board (`factory-logs/board.md`). An engineer claims one, and no task ever goes to two agents. The board, spec and plan survive a restart, so a resumed run picks up at the next open task instead of starting over.
 
+## Live dashboard
+
+`node bin/assembly.mjs dashboard` opens a control room in your browser (http://127.0.0.1:4777). It shows every factory run live:
+
+- each project's pipeline stage, progress, tests, model usage, human interventions and elapsed time;
+- the **task board** (to do / in progress / done / failed), with who is working on what;
+- the **AI agents** (analyst, tech lead, engineers, fixer, QA, reviewer, writer, release), which are active and what they are doing right now;
+- a **live activity feed** of every tool call, decision and stuck point, plus the jobs table, decisions, run log and browser screenshots.
+
+You can steer from the same page:
+
+- **Give an instruction** to all agents or to one role. Agents follow it from their next step.
+- **Assign a task** to an engineer (it goes on the board), or to QA, the reviewer or the writer.
+- **Edit, cancel or redo** a task, **queue a new job**, **pause or resume**, and **start, stop or restart** a run.
+- **Answer the factory's questions** with one click.
+
+The factory applies commands at safe points (before each agent and between tasks). Every action is logged, counted as a human intervention, and listed in FACTORY.md.
+
+**Event mode** (`--event-mode` or `ASSEMBLY_EVENT_MODE=1`) locks steering. People can then only watch, restart and answer questions, which is what a hands-off run allows. The dashboard listens on 127.0.0.1 only, and every action needs a key that is created at launch.
+
 ## Safety rails
 
 - **Never makes things worse.** A push gate compares every check with the baseline. If a check that passed before now fails, the factory asks a person. The default answer keeps the last good commit on `main` and parks the work on a side branch.

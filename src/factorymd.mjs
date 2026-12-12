@@ -16,7 +16,7 @@ function fmtTests(t) {
   return t ? `${t.passed} passed, ${t.failed} failed` : 'no test summary found';
 }
 
-export function renderFactoryMd({ cfg, state, usage, decisions, stages, stuck = [], interventions = 0, chart = '', board = [] }) {
+export function renderFactoryMd({ cfg, state, usage, decisions, stages, stuck = [], interventions = 0, chart = '', board = [], operator = [] }) {
   const jobs = Object.entries(state.jobs || {}).filter(([, j]) => j.summary || j.status === 'running');
   const baseline = state.baseline;
   const lines = [];
@@ -71,6 +71,10 @@ export function renderFactoryMd({ cfg, state, usage, decisions, stages, stuck = 
   lines.push(`- Human interventions (answers, approvals, restarts): **${interventions}**. Restarts: ${state.restarts || 0}. Questions answered by a person: ${state.questions || 0}. Full Q&A: \`factory-logs/questions.md\`.`);
   if (stuck.length) for (const s of stuck.slice(-25)) lines.push(`- **${s.where}**: ${s.what} → ${s.action}`);
   else lines.push('- The factory did not get stuck.');
+  if (operator.length) {
+    lines.push('', '### Actions people took from the dashboard', '', 'Each one is counted above as a human intervention.', '');
+    for (const o of operator.slice(-40)) lines.push(`- ${o.at.slice(11, 16)} UTC: ${o.summary} (${o.result})`);
+  } else lines.push('- Nobody steered the factory from the dashboard.');
   lines.push('');
 
   lines.push('## Cost', '');

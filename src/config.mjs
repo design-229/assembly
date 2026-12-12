@@ -107,6 +107,10 @@ export function loadConfig(args = {}, env = process.env, cwd = process.cwd()) {
     allowAnyModel: env.ASSEMBLY_ALLOW_ANY_MODEL === '1' || args['allow-any-model'] === true,
     allowTestEdits: env.ASSEMBLY_ALLOW_TEST_EDITS === '1',
     watchUntil: args['watch-until'] || env.ASSEMBLY_WATCH_UNTIL || '',
+    // Keep running after done and take new work from the dashboard and GitHub until stopped.
+    stay: Boolean(args.stay) || env.ASSEMBLY_STAY === '1',
+    // After the reveal: refuse steering commands (tasks, instructions, new jobs, pause).
+    eventMode: Boolean(args['event-mode']) || env.ASSEMBLY_EVENT_MODE === '1',
     issuePollSec: num(env.ASSEMBLY_ISSUE_POLL_SEC, 90),
     freshCheck: args['no-fresh-check'] !== true && env.ASSEMBLY_FRESH_CHECK !== '0',
     privateWords: String(env.ASSEMBLY_PRIVATE_WORDS || '').split(',').map((w) => w.trim()).filter(Boolean),

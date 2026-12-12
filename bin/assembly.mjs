@@ -19,6 +19,8 @@ const HELP = `assembly: a hands-off software factory
   assembly run --repo URL --problem SRC [--watch-until HH:MM]
                                                      start (or resume) a job
        SRC is a file path, issue:N, repo:path/in/repo, a URL, or the text itself
+  assembly dashboard [--port 4777] [--projects DIR] [--work-dir DIR] [--event-mode]
+                                                     live web dashboard: watch and steer runs
   assembly questions                                     questions waiting for a person
   assembly answer ID "text"                              answer one
   assembly status                                        stage, checks, cost, last log lines
@@ -42,6 +44,18 @@ async function main() {
       process.on('SIGINT', stop);
       process.on('SIGTERM', stop);
       return factory.run();
+    }
+    case 'dashboard': {
+      const { serveDashboard } = await import('../src/dashboard.mjs');
+      const projectsDir = path.resolve(args.projects || process.env.ASSEMBLY_PROJECTS_DIR || path.join(process.cwd(), 'projects'));
+      fs.mkdirSync(projectsDir, { recursive: true });
+      const extra = [cfg.home, ...String(args['work-dir'] || '').split(',').filter(Boolean)].filter((d) => fs.existsSync(d));
+      const dash = await serveDashboard({ port: Number(args.port || process.env.ASSEMBLY_DASHBOARD_PORT || 4777), projectsDir, extraHomes: extra, eventMode: cfg.eventMode, log: (m) => console.log(`${new Date().toLocaleTimeString()} ${m}`) });
+      console.log(`Assembly dashboard: ${dash.link}`);
+      console.log(`Projects folder: ${projectsDir}${cfg.eventMode ? '\nEVENT MODE: steering is locked; people can watch, restart and answer questions.' : ''}`);
+      console.log('Press Ctrl+C to stop the dashboard (running factories keep going).');
+      await new Promise(() => {});
+      return 0;
     }
     case 'doctor': {
       const { doctor } = await import('../src/doctor.mjs');

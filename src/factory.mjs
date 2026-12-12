@@ -17,6 +17,7 @@ import { AppRunner, detectCommands, copyEnvExamples, findUiRules, guessWebUrl, t
 import * as P from './prompts.mjs';
 import { renderFactoryMd } from './factorymd.mjs';
 import { Team, TaskBoard, roleOf } from './team.mjs';
+import { drainInbox, instructionsBlock, STEERING, summarize as summarizeCommand } from './control.mjs';
 
 export const STAGES = ['setup', 'triage', 'plan', 'implement', 'verify', 'browser-qa', 'review', 'ship'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -63,6 +64,133 @@ export class Factory {
     this.state.team ||= {};
     this.team = new Team(this.state.team, { budgets: cfg.budgets, scale: cfg.budgetScale, runBudget: cfg.runTokenBudget, models: { default: cfg.llm.model, reviewer: cfg.llm.reviewModel } });
     this.board = new TaskBoard(this.state.board);
+    this.state.instructions ||= [];
+    this.state.operator ||= [];
+    this.state.queue ||= [];
+    this.state.followUps ||= [];
+    this.implementing = null; // job key whose engineers are claiming tasks right now
+    this.currentJob = null;
+  }
+
+  // ---------------------------------------------------------------- operator control
+  // Safe point: apply commands from the dashboard, and wait here while paused.
+  async checkpoint() {
+    for (const cmd of drainInbox(this.cfg.home)) await this.applyCommand(cmd);
+    if (!this.state.paused) return;
+    const prev = this.reporter.state.now;
+    await this.reporter.status('waiting_on_human', 'Paused by a person from the dashboard');
+    while (this.state.paused) {
+      this.writeLive();
+      await sleep(2000);
+      for (const cmd of drainInbox(this.cfg.home)) await this.applyCommand(cmd);
+    }
+    await this.reporter.status('working', prev);
+  }
+
+  async applyCommand(cmd) {
+    const { logger } = this;
+    const what = summarizeCommand(cmd);
+    if (this.cfg.eventMode && STEERING.has(cmd.type)) {
+      logger.warn(`Refused a dashboard command in event mode: ${what}`);
+      this.state.operator.push({ at: new Date().toISOString(), type: cmd.type, summary: what, result: 'refused (event mode)' });
+      this.save();
+      return;
+    }
+    let result = 'applied';
+    try {
+      switch (cmd.type) {
+        case 'instruction':
+          this.state.instructions.push({ id: cmd.id, at: cmd.at, role: cmd.role, text: cmd.text });
+          break;
+        case 'add_task': {
+          if (cmd.role !== 'engineer') {
+            // QA, reviewer and writer tasks become standing instructions for that role.
+            this.state.instructions.push({ id: cmd.id, at: cmd.at, role: cmd.role, text: `Task from the team: ${cmd.title}${cmd.details ? `. ${cmd.details}` : ''}` });
+            result = `given to the ${cmd.role} as an instruction`;
+            break;
+          }
+          const job = cmd.job && this.state.jobs[cmd.job] ? cmd.job : this.currentJob || Object.keys(this.state.jobs).at(-1) || 'main';
+          const t = this.board.addOne(job, { title: cmd.title, details: cmd.details, area: cmd.area });
+          if (this.implementing !== job) this.queueFollowUp(job);
+          result = `added as ${t.id}`;
+          break;
+        }
+        case 'update_task': {
+          const t = this.board.update(cmd.id, cmd);
+          if (cmd.action === 'retry' && this.implementing !== t.job) this.queueFollowUp(t.job);
+          break;
+        }
+        case 'new_job': {
+          const key = `op-${this.state.queue.length + Object.keys(this.state.jobs).filter((k) => k.startsWith('op-')).length + 1}`;
+          this.state.queue.push({ key, label: cmd.title, text: `# ${cmd.title}\n\n${cmd.text}` });
+          result = `queued as ${key}`;
+          break;
+        }
+        case 'pause':
+          this.state.paused = true;
+          break;
+        case 'resume':
+          this.state.paused = false;
+          break;
+        default:
+          result = 'ignored (unknown)';
+      }
+    } catch (err) {
+      result = `failed: ${err.message}`;
+    }
+    logger.info(`Dashboard: ${what} -> ${result}`);
+    logger.event('operator', { type: cmd.type, summary: what, result });
+    this.state.operator.push({ at: new Date().toISOString(), type: cmd.type, summary: what, result });
+    if (!result.startsWith('failed') && !result.startsWith('ignored')) await this.reporter.intervention(`Dashboard: ${what}`.slice(0, 200));
+    this.writeBoard();
+    this.reporter.update({ progress: this.board.progress() });
+    this.save();
+    this.writeLive();
+  }
+
+  queueFollowUp(job) {
+    if (!this.state.followUps.includes(job)) this.state.followUps.push(job);
+  }
+
+  hasOperatorWork() {
+    return this.state.queue.length > 0 || this.state.followUps.length > 0;
+  }
+
+  // New jobs and extra tasks a person added from the dashboard.
+  async processOperatorWork() {
+    let n = 0;
+    while (this.hasOperatorWork()) {
+      await this.checkpoint();
+      if (this.state.queue.length) {
+        const j = this.state.queue[0];
+        await this.job(j);
+        this.state.queue.shift();
+      } else {
+        const key = this.state.followUps[0];
+        await this.followUp(key);
+        this.state.followUps.shift();
+      }
+      n += 1;
+      this.save();
+    }
+    return n;
+  }
+
+  // Live status for the dashboard (written every second while running).
+  writeLive() {
+    const r = this.reporter.state;
+    const live = {
+      pid: process.pid,
+      updatedAt: new Date().toISOString(),
+      stages: STAGES,
+      stage: r.stage, status: r.status, now: r.now, agents_active: r.agents_active || 0,
+      progress: r.progress, tests: r.tests, human_interventions: r.human_interventions || 0,
+      paused: Boolean(this.state.paused), eventMode: Boolean(this.cfg.eventMode), stay: Boolean(this.cfg.stay),
+      currentJob: this.currentJob, model: this.cfg.llm.model, reviewModel: this.cfg.llm.reviewModel,
+      repo: this.slug || this.cfg.repoUrl, dashboardReporting: Boolean(this.reporter.enabled),
+      argv: process.argv.slice(2), cwd: process.cwd(),
+    };
+    try { fs.writeFileSync(path.join(this.cfg.home, 'live.json'), JSON.stringify(live, null, 1)); } catch {}
   }
 
   save() {
@@ -88,6 +216,10 @@ export class Factory {
       await reporter.intervention('A person restarted the factory (it resumed from saved state)');
     }
     const saver = setInterval(() => this.save(), 30000);
+    const pidFile = path.join(cfg.home, 'factory.pid');
+    fs.writeFileSync(pidFile, String(process.pid));
+    this.writeLive();
+    const liveTimer = setInterval(() => this.writeLive(), 1000);
     try {
       await this.setup();
       if (this.state.jobs.main?.status !== 'done') {
@@ -95,8 +227,9 @@ export class Factory {
         await this.job({ key: 'main', label: 'Main problem', text: problem });
       }
       await this.processIssues();
+      await this.processOperatorWork();
       await this.finishRun();
-      if (cfg.watchUntil) await this.watch();
+      if (cfg.watchUntil || cfg.stay) await this.watch();
       return 0;
     } catch (err) {
       logger.error(err?.stack || String(err));
@@ -106,7 +239,10 @@ export class Factory {
       return 1;
     } finally {
       clearInterval(saver);
+      clearInterval(liveTimer);
       this.save();
+      this.writeLive();
+      try { fs.rmSync(pidFile, { force: true }); } catch {}
       this.stopApp();
       reporter.stop();
     }
@@ -193,8 +329,9 @@ export class Factory {
 
   async agent({ name, system, user, tools, llm = this.llm, maxSteps, withUi = false }) {
     const ctxText = P.context({ commands: this.commands, app: { webUrl: this.webUrl }, repoMap: this.repoMap });
-    const sys = `${system}\n\n${ctxText}${withUi ? P.uiRulesBlock(this.uiRules) : ''}`;
+    await this.checkpoint();
     const role = roleOf(name);
+    const sys = `${system}\n\n${ctxText}${withUi ? P.uiRulesBlock(this.uiRules) : ''}${instructionsBlock(this.state.instructions, role)}`;
     const budget = this.team.budgetFor(role, this.usage.totalTokens());
     if (this.cfg.runTokenBudget && budget <= 0) {
       this.logger.stuck(name, 'The run-wide token budget is used up', 'Skipped this agent; checks and the push gate still protect main.');
@@ -252,6 +389,7 @@ export class Factory {
     const { reporter, logger, cfg } = this;
     const js = (this.state.jobs[key] = { ...(this.state.jobs[key] || {}), label, status: 'running', reviews: [], commits: this.state.jobs[key]?.commits || [] });
     js.startSha ||= await this.git.head();
+    this.currentJob = key;
     this.save();
     await reporter.status('working', `${label}: starting`);
     logger.info(`=== ${label} ===`);
@@ -272,31 +410,63 @@ export class Factory {
     reporter.update({ progress: this.board.progress() });
     this.save();
 
-    await reporter.stage('implement', `${label}: building`);
-    // Engineers claim tasks from the board one at a time. Finished tasks are never redone.
-    const stale = this.board.inProgressIds();
-    const all = this.board.forJob(key);
-    for (let t; (t = this.board.claim(key, 'engineer', { staleIds: stale })); ) {
-      const n = all.indexOf(t) + 1;
-      const agentName = `implement-${key}-${t.id.split('/').pop()}`;
-      t.assignee = agentName;
-      this.writeBoard();
-      this.save();
-      reporter.setNow(`${label}: task ${n}/${all.length} ${t.title}`);
-      const before = this.usage.totalTokens();
-      const res = await this.agent({
-        name: agentName,
-        system: P.IMPLEMENT,
-        withUi: t.area !== 'backend',
-        user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nTask board (for context):\n${all.map((x, i) => `${i + 1}. [${x.status}] [${x.area}] ${x.title}`).join('\n')}\n\nYOUR TASK (${n}/${all.length}): ${t.title}\nArea: ${t.area}\nDetails: ${t.details}\nTests to add: ${t.tests || 'as appropriate'}`,
-        tools: [...readTools, ...writeTools, runTool, decisionTool, finishTool('Finish the task', { type: 'object', properties: { summary: S, files_changed: arr(S), tests_added: arr(S) }, required: ['summary'] })],
-      });
-      this.board.complete(t.id, { ok: Boolean(res), summary: res?.summary || 'Agent ended early; verify and review cover the gap.', tokens: this.usage.totalTokens() - before });
-      reporter.update({ progress: this.board.progress() });
-      this.writeBoard();
-      this.save();
-    }
+    await this.implementTasks(key, label, spec);
+    await this.finishJob(key, label, spec, issue);
+  }
 
+  // Engineers claim tasks from the board one at a time. Finished tasks are never redone.
+  // Tasks a person adds from the dashboard while this runs are picked up too.
+  async implementTasks(key, label, spec) {
+    const { reporter } = this;
+    await reporter.stage('implement', `${label}: building`);
+    const stale = this.board.inProgressIds();
+    this.implementing = key;
+    try {
+      for (;;) {
+        await this.checkpoint();
+        const t = this.board.claim(key, 'engineer', { staleIds: stale });
+        if (!t) break;
+        const all = this.board.forJob(key).filter((x) => x.status !== 'cancelled');
+        const n = all.indexOf(t) + 1;
+        const agentName = `implement-${key}-${t.id.split('/').pop()}`;
+        t.assignee = agentName;
+        this.writeBoard();
+        this.save();
+        reporter.setNow(`${label}: task ${n}/${all.length} ${t.title}`);
+        const before = this.usage.totalTokens();
+        const res = await this.agent({
+          name: agentName,
+          system: P.IMPLEMENT,
+          withUi: t.area !== 'backend',
+          user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nTask board (for context):\n${all.map((x, i) => `${i + 1}. [${x.status}] [${x.area}] ${x.title}`).join('\n')}\n\nYOUR TASK (${n}/${all.length}): ${t.title}${t.source === 'operator' ? ' (added by a person on the team)' : ''}\nArea: ${t.area}\nDetails: ${t.details}\nTests to add: ${t.tests || 'as appropriate'}`,
+          tools: [...readTools, ...writeTools, runTool, decisionTool, finishTool('Finish the task', { type: 'object', properties: { summary: S, files_changed: arr(S), tests_added: arr(S) }, required: ['summary'] })],
+        });
+        this.board.complete(t.id, { ok: Boolean(res), summary: res?.summary || 'Agent ended early; verify and review cover the gap.', tokens: this.usage.totalTokens() - before });
+        reporter.update({ progress: this.board.progress() });
+        this.writeBoard();
+        this.save();
+      }
+    } finally {
+      this.implementing = null;
+    }
+  }
+
+  // Extra tasks for a job that already passed implement: build them, then verify, review and ship again.
+  async followUp(key) {
+    const js = this.state.jobs[key];
+    if (!js?.spec) return;
+    const label = `${js.label || key} (follow-up)`;
+    this.currentJob = key;
+    js.status = 'running';
+    await this.reporter.status('working', `${label}: tasks added by the team`);
+    this.logger.info(`=== ${label} ===`);
+    await this.implementTasks(key, label, js.spec);
+    await this.finishJob(key, label, js.spec, null, { reviewRounds: 1 });
+  }
+
+  async finishJob(key, label, spec, issue, { reviewRounds } = {}) {
+    const { reporter, cfg } = this;
+    const js = this.state.jobs[key];
     let check = await this.verifyLoop(key, label, spec);
     if (check.gate.ok) await this.push(`feat: ${oneLine(spec.summary).slice(0, 60)} (verified checkpoint)${issue ? `\n\nRefs #${issue.number}` : ''}`, key);
 
@@ -309,7 +479,7 @@ export class Factory {
     }
 
     await reporter.stage('review', `${label}: independent review`);
-    for (let round = 0; round < cfg.maxReviewRounds; round++) {
+    for (let round = 0; round < (reviewRounds ?? cfg.maxReviewRounds); round++) {
       const rv = await this.review(key, spec, js.startSha, check, qa, round);
       if (!rv) break;
       const serious = (rv.issues || []).filter((x) => x.severity !== 'low');
@@ -326,6 +496,7 @@ export class Factory {
     await this.ship(key, label, spec, issue, check);
     js.status = 'done';
     js.finalTests = check.tests;
+    this.currentJob = null;
     this.save();
   }
 
@@ -620,11 +791,23 @@ export class Factory {
   }
 
   async watch() {
-    const until = parseUntil(this.cfg.watchUntil);
+    const until = this.cfg.stay ? Infinity : parseUntil(this.cfg.watchUntil);
     if (!until || until < Date.now()) return;
-    this.logger.info(`Watching for new GitHub issues until ${new Date(until).toLocaleTimeString()}.`);
+    this.logger.info(this.cfg.stay ? 'Staying on: taking new work from the dashboard and GitHub issues until stopped.' : `Watching for new GitHub issues until ${new Date(until).toLocaleTimeString()}.`);
+    await this.reporter.update({ now: 'Idle: waiting for new issues or work from the team' });
+    let nextIssuePoll = Date.now() + this.cfg.issuePollSec * 1000;
     while (Date.now() < until) {
-      await sleep(this.cfg.issuePollSec * 1000);
+      await sleep(3000);
+      await this.checkpoint();
+      if (this.hasOperatorWork()) {
+        this.logger.info('New work from the dashboard. Reopening the run; the finish time resets until the next done.');
+        await this.reporter.status('working', 'Starting work added by the team');
+        await this.processOperatorWork();
+        await this.finishRun();
+        continue;
+      }
+      if (Date.now() < nextIssuePoll) continue;
+      nextIssuePoll = Date.now() + this.cfg.issuePollSec * 1000;
       let issues = [];
       try { issues = await this.github.openIssues(); } catch { continue; }
       const fresh = issues.filter((i) => this.state.jobs[`issue-${i.number}`]?.status !== 'done');
@@ -638,7 +821,7 @@ export class Factory {
 
   writeFactoryMd() {
     if (!this.logger.dir) return;
-    const md = renderFactoryMd({ cfg: this.cfg, state: this.state, usage: this.usage.toReport(), decisions: this.logger.read('decisions.md'), stages: STAGES, stuck: this.logger.stuckPoints, interventions: this.reporter.state.human_interventions, chart: this.team.chart(), board: this.board.items });
+    const md = renderFactoryMd({ cfg: this.cfg, state: this.state, usage: this.usage.toReport(), decisions: this.logger.read('decisions.md'), stages: STAGES, stuck: this.logger.stuckPoints, operator: this.state.operator, instructions: this.state.instructions, interventions: this.reporter.state.human_interventions, chart: this.team.chart(), board: this.board.items });
     fs.writeFileSync(path.join(this.cfg.repoDir, 'FACTORY.md'), this.logger.redact(md));
   }
 }

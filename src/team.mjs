@@ -108,6 +108,26 @@ export class TaskBoard {
     }
   }
 
+  // One task added by a person from the dashboard. Returns the new item.
+  addOne(job, { title, details = '', area = 'both', tests = '' }, source = 'operator') {
+    const n = this.items.filter((x) => x.job === job && x.source === source).length + 1;
+    const item = { id: `${job}/op-${n}`, job, title, area, details, tests, status: 'todo', assignee: null, attempts: 0, tokens: 0, source };
+    this.items.push(item);
+    return item;
+  }
+
+  // Edit or cancel/retry a task. A task an agent is working on can't be changed.
+  update(id, { title, details, action } = {}) {
+    const t = this.items.find((x) => x.id === id);
+    if (!t) throw new Error(`No task ${id}`);
+    if (t.status === 'in_progress') throw new Error('An agent is working on that task right now; change it after it finishes.');
+    if (title) t.title = title;
+    if (details !== undefined && details !== '') t.details = details;
+    if (action === 'cancel') t.status = 'cancelled';
+    if (action === 'retry') Object.assign(t, { status: 'todo', attempts: 0, summary: undefined, finishedAt: undefined });
+    return t;
+  }
+
   // Atomic checkout: one task to one agent. A task left in_progress by a crash
   // is claimable again; a task never goes to two agents at once.
   claim(job, assignee, { maxAttempts = 2, staleIds = new Set() } = {}) {
@@ -138,19 +158,20 @@ export class TaskBoard {
   }
 
   progress() {
-    return { done: this.items.filter((x) => x.status === 'done' || x.status === 'failed').length, total: this.items.length };
+    const live = this.items.filter((x) => x.status !== 'cancelled');
+    return { done: live.filter((x) => x.status === 'done' || x.status === 'failed').length, total: live.length };
   }
 
   render() {
-    const icon = { todo: '[ ]', in_progress: '[~]', done: '[x]', failed: '[!]' };
-    const lines = ['# Task board', '', '`[ ]` todo · `[~]` in progress · `[x]` done · `[!]` failed (checks and review catch what is left)', ''];
+    const icon = { todo: '[ ]', in_progress: '[~]', done: '[x]', failed: '[!]', cancelled: '[-]' };
+    const lines = ['# Task board', '', '`[ ]` todo · `[~]` in progress · `[x]` done · `[!]` failed (checks and review catch what is left) · `[-]` cancelled by a person', ''];
     let job = null;
     for (const t of this.items) {
       if (t.job !== job) {
         job = t.job;
         lines.push(`\n## ${job}\n`);
       }
-      lines.push(`- ${icon[t.status]} **${t.title}** (${t.area || 'both'})${t.assignee ? ` · ${t.assignee}` : ''}${t.attempts > 1 ? ` · ${t.attempts} attempts` : ''}${t.tokens ? ` · ${fmt(t.tokens)} tokens` : ''}${t.summary ? `\n  - ${t.summary}` : ''}`);
+      lines.push(`- ${icon[t.status]} **${t.title}** (${t.area || 'both'})${t.source === 'operator' ? ' · added by a person' : ''}${t.assignee ? ` · ${t.assignee}` : ''}${t.attempts > 1 ? ` · ${t.attempts} attempts` : ''}${t.tokens ? ` · ${fmt(t.tokens)} tokens` : ''}${t.summary ? `\n  - ${t.summary}` : ''}`);
     }
     return `${lines.join('\n')}\n`;
   }

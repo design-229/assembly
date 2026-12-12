@@ -6,3 +6,4 @@ node_modules/
 assembly.config.json
 *.log
 .DS_Store
+projects/
