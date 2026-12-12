@@ -268,3 +268,11 @@ test('control: a command that acts on a task or instruction keeps that id as its
   assert.notEqual(c.id, 'rule-7');
   assert.equal(writeCommand(home, { type: 'update_task', id: 'main/T2', action: 'retry' }).target, 'main/T2');
 });
+
+test('dashboard: says why a run stopped', async () => {
+  const { stopCause } = await import('../src/dashboard.mjs');
+  assert.equal(stopCause('--- started a ---\nINFO Run resumed\nWARN Interrupted by a person.').kind, 'person');
+  assert.equal(stopCause('--- started a ---\nWARN Interrupted by a person.\n--- started b ---\nINFO Run resumed\nWARN LLM network error').kind, 'killed');
+  assert.equal(stopCause('--- started a ---\nWARN Stopped: the terminal it ran in was closed.').kind, 'terminal');
+  assert.equal(stopCause('--- started a ---\nINFO DONE: 2 job(s) shipped'), null);
+});

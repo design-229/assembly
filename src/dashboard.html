@@ -195,6 +195,7 @@
   .alert .x:hover { color: var(--text); border-color: var(--line2); background: var(--panel2); }
   .alert.lock { border-color: var(--line2); background: var(--panel); }
   .alert.bad { border-color: var(--red); background: color-mix(in srgb, var(--red) 7%, var(--panel)); }
+  .alert.info { border-color: var(--line2); background: var(--panel); }
   .q + .q { margin-top: 12px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--amber) 40%, transparent); }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .feed { max-height: 560px; overflow: auto; font-size: 12.5px; }
@@ -429,12 +430,22 @@ function render() {
 function renderBanners(p) {
   const qs = p.questions;
   const stopReason = !p.running && !p.doneAt && p.live.now ? p.live.now : '';
-  paint('banners', [p.id, qs.map((q) => q.id), locked(p), stopReason, p.running, DISMISSED.size], () => {
+  paint('banners', [p.id, qs.map((q) => q.id), locked(p), stopReason, p.running, p.stopCause?.kind, DISMISSED.size], () => {
     const out = [];
     // Every bar can be closed; it stays closed for this browser tab until something new is shown in it.
     const closable = (key, el) => { if (DISMISSED.has(key)) return; el.prepend(h('button', { class: 'x', title: 'Close', 'aria-label': 'Close', onclick: () => { DISMISSED.add(key); sessionStorage.setItem('assembly.dismissed', JSON.stringify([...DISMISSED])); render(); } }, '×')); out.push(el); };
     if (locked(p)) closable('lock', h('div', { class: 'alert lock' }, h('b', {}, '🔒 Event mode. '), 'After the reveal people may only watch, restart and answer the factory’s questions. Instructions, tasks, new jobs and pause are locked. Quick ask still works: it only reads.'));
-    if (stopReason) closable(`stop|${p.id}|${stopReason}`, h('div', { class: 'alert bad' }, h('b', {}, 'This run stopped. '), h('span', { class: 'mono', style: 'font-size:12.5px;white-space:pre-wrap' }, stopReason.slice(0, 600)), /not found|clone failed/i.test(stopReason) ? h('div', { style: 'margin-top:6px' }, 'Check the repository: it must be a git URL ending in .git (or a local folder), not a GitHub Projects board link.') : null));
+    if (stopReason) {
+      const c = p.stopCause, bad = /not found|clone failed/i.test(stopReason) || c?.kind === 'error';
+      const title = c?.kind === 'person' ? 'Paused here. ' : bad ? 'This run stopped with a problem. ' : 'This run stopped. ';
+      closable(`stop|${p.id}|${stopReason}|${c?.kind || ''}`, h('div', { class: 'alert ' + (bad ? 'bad' : 'info') }, h('b', {}, title), c ? h('span', {}, c.text + ' ') : null,
+        h('div', { style: 'margin-top:4px' }, h('span', { class: 'muted' }, 'It was at: '), h('span', { class: 'mono', style: 'font-size:12.5px;white-space:pre-wrap' }, stopReason.slice(0, 400))),
+        /not found|clone failed/i.test(stopReason) ? h('div', { style: 'margin-top:6px' }, 'Check the repository: it must be a git URL ending in .git (or a local folder), not a GitHub Projects board link.') : null,
+        h('div', { style: 'margin-top:8px;display:flex;gap:8px' }, /not found|clone failed/i.test(stopReason)
+          ? h('button', { class: 'small gold', onclick: () => openFix(p) }, '✎ Fix repo & start')
+          : h('button', { class: 'small gold', onclick: () => runAction(p, '/api/restart', {}, 'Starting…') }, '▶ Continue from here'),
+          h('span', { class: 'muted', style: 'font-size:12px;align-self:center' }, 'Nothing is lost: it resumes at the same task.'))));
+    }
     if (qs.length) closable(`q|${p.id}|${qs.map((q) => q.id).join(',')}`, h('div', { class: 'alert' }, h('b', {}, `❓ The factory is asking you (${qs.length})`), qs.map((q) => {
       const input = h('input', { 'data-q': q.id, placeholder: `Type an answer, or wait and “${q.default}” is used` });
       const send = (text) => api('/api/answer', { project: p.id, id: q.id, text }).then(() => { input.value = ''; }).catch((e) => alert(e.message));

@@ -35,14 +35,15 @@ async function main() {
     case 'run': {
       const { Factory } = await import('../src/factory.mjs');
       const factory = new Factory(cfg);
-      const stop = () => {
-        factory.logger.warn('Interrupted by a person. Restart with the same command to resume.');
+      const stop = (sig) => {
+        factory.logger.warn(sig === 'SIGHUP' ? 'Stopped: the terminal it ran in was closed. Restart with the same command to resume.' : 'Interrupted by a person. Restart with the same command to resume.');
         factory.save();
         factory.stopApp();
         process.exit(130);
       };
       process.on('SIGINT', stop);
       process.on('SIGTERM', stop);
+      process.on('SIGHUP', stop);
       return factory.run();
     }
     case 'dashboard': {

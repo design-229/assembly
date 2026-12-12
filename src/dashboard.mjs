@@ -162,6 +162,7 @@ export function snapshot(home) {
     events: events.slice(-160),
     log: tailText(path.join(logs, 'run.log'), 20000).split('\n').slice(-80).join('\n'),
     console: running ? '' : tailText(path.join(home, 'console.log'), 4000),
+    stopCause: running ? null : stopCause(tailText(path.join(home, 'console.log'), 4000)),
     decisions: tailText(path.join(logs, 'decisions.md'), 8000),
     screenshots,
     tokens: tokenSeries(home),
@@ -178,6 +179,18 @@ export function discoverProjects(projectsDir, extra = []) {
     }
   }
   return [...homes];
+}
+
+// Why a run that is not running stopped, from the last start in its console log.
+export function stopCause(consoleTail) {
+  const last = String(consoleTail || '').split(/\n--- started /).pop();
+  if (!last.trim()) return null;
+  if (/DONE: /.test(last.split('\n').filter(Boolean).slice(-3).join('\n'))) return null;
+  if (/terminal it ran in was closed/.test(last)) return { kind: 'terminal', text: 'Its terminal was closed.' };
+  if (/Interrupted by a person/.test(last)) return { kind: 'person', text: 'Stopped by a person (Stop button or Ctrl+C).' };
+  const err = last.split('\n').reverse().find((l) => /ERROR|Error:|FATAL/.test(l));
+  if (err) return { kind: 'error', text: err.replace(/^\S+Z\s+/, '').slice(0, 300) };
+  return { kind: 'killed', text: 'The process ended without a word (it was killed from outside, for example when the terminal that started it was closed).' };
 }
 
 function savedRun(home) {
@@ -207,12 +220,27 @@ export function createStarterRepo(projectsDir, name, problem) {
   return remote;
 }
 
-function startRun(home, argv, cwd) {
+async function startRun(home, argv, cwd) {
   fs.mkdirSync(home, { recursive: true });
   fs.writeFileSync(path.join(home, 'run.json'), JSON.stringify({ argv, cwd }, null, 2));
-  const out = fs.openSync(path.join(home, 'console.log'), 'a');
-  fs.writeSync(out, `\n--- started from the dashboard ${new Date().toISOString()} ---\n`);
-  const child = spawn(process.execPath, [path.join(ROOT, 'bin', 'assembly.mjs'), ...argv], { cwd, detached: true, stdio: ['ignore', out, out], env: process.env });
+  const logFile = path.join(home, 'console.log');
+  fs.appendFileSync(logFile, `\n--- started from the dashboard ${new Date().toISOString()} ---\n`);
+  const cmd = [process.execPath, path.join(ROOT, 'bin', 'assembly.mjs'), ...argv];
+  if (process.platform !== 'win32') {
+    // Start it through a shell that exits at once, so the run is not a child of the dashboard.
+    // Closing the dashboard's terminal (or stopping the dashboard) must never take a run with it.
+    // The shell runs in a new session (detached), so terminal signals and closing a tab do not
+    // reach the run either; it prints the run's pid and exits.
+    return new Promise((resolve, reject) => {
+      const sh = spawn('/bin/sh', ['-c', '"$@" >>"$ASSEMBLY_CONSOLE_LOG" 2>&1 </dev/null & echo $!', 'sh', ...cmd], { cwd, detached: true, stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, ASSEMBLY_CONSOLE_LOG: logFile } });
+      let out = '';
+      sh.stdout.on('data', (d) => { out += d; });
+      sh.on('error', reject);
+      sh.on('close', () => { const pid = parseInt(out, 10); if (pid > 0) resolve(pid); else reject(new Error('Could not start the run.')); });
+    });
+  }
+  const out = fs.openSync(logFile, 'a');
+  const child = spawn(cmd[0], cmd.slice(1), { cwd, detached: true, stdio: ['ignore', out, out], env: process.env });
   child.unref();
   fs.closeSync(out);
   return child.pid;
@@ -335,7 +363,7 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
           const saved = savedRun(home);
           if (saved?.argv) {
             if (!saved.argv.includes('--stay')) saved.argv.push('--stay');
-            const pid = startRun(home, saved.argv, saved.cwd || ROOT);
+            const pid = await startRun(home, saved.argv, saved.cwd || ROOT);
             log(`dashboard: started ${snap.name} for new work (pid ${pid})`);
             return send(200, { ok: true, cmd, started: pid, note: `The factory was stopped, so I started it (process ${pid}). It picks this up in a few seconds; watch the team chat.` });
           }
@@ -399,7 +427,7 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
         const argv = ['run', '--repo', repo, '--problem', problem, '--work-dir', home];
         if (body.stay !== false) argv.push('--stay');
         if (eventMode || body.eventMode) argv.push('--event-mode');
-        const pid = startRun(home, argv, ROOT);
+        const pid = await startRun(home, argv, ROOT);
         log(`dashboard: started ${name} (pid ${pid})`);
         return send(200, { ok: true, project: home, pid });
       }
@@ -428,7 +456,7 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
           const i = saved.argv.indexOf('--repo');
           if (i >= 0) saved.argv[i + 1] = repo; else saved.argv.push('--repo', repo);
         }
-        const pid = startRun(home, saved.argv, saved.cwd || ROOT);
+        const pid = await startRun(home, saved.argv, saved.cwd || ROOT);
         log(`dashboard: restarted ${path.basename(home)} (pid ${pid})`);
         return send(200, { ok: true, pid });
       }
