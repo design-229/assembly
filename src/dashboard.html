@@ -283,7 +283,6 @@
       </div>
     </div>
     <div class="panel" style="margin-top:14px"><div class="ph"><h2>Task board</h2><span class="meta" id="boardMeta"></span><button class="small" id="orgBtn" style="margin-left:auto">Organisation</button></div><div class="pb" id="board"></div></div>
-    <div class="panel" style="margin-top:14px" id="shotsPanel" hidden><div class="ph"><h2>Browser screenshots</h2><span class="meta">taken by the QA agent</span></div><div class="pb" id="shots"></div></div>
   </section>
 
   <section data-tab="console" hidden>
@@ -536,7 +535,7 @@ function renderBanners(p) {
 function renderFloorTab(p) {
   const st = statusOf(p);
   $('floorStage').textContent = `${STAGE_LABEL[p.live.stage] || 'Not started'} (${(STATUS_TEXT[st] || st).toLowerCase()})`;
-  renderQueue(p); renderRun(p); renderFloor(p); renderAgents(p); renderBoard(p); renderShots(p);
+  renderQueue(p); renderRun(p); renderFloor(p); renderAgents(p); renderBoard(p);
 }
 
 function renderQueue(p) {
@@ -950,10 +949,6 @@ function renderOperator(p) {
   ]);
 }
 
-function renderShots(p) {
-  $('shotsPanel').hidden = !p.screenshots.length;
-  paint('shots', [p.id, p.screenshots], () => h('div', { class: 'shots' }, p.screenshots.map((f) => { const src = `/api/screenshot?k=${encodeURIComponent(KEY)}&project=${encodeURIComponent(p.id)}&file=${encodeURIComponent(f)}`; return h('img', { src, title: f, alt: f, onclick: () => { $('shotImg').src = src; $('shotDlg').showModal(); } }); })));
-}
 
 // ---------- console tab
 function renderConsole(p) {
