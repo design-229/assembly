@@ -10,7 +10,12 @@ Ground rules:
 - Never commit, push, or change git history. The factory does that.
 - Never start dev servers or watch modes. The factory runs the app for browser checks.
 - When something is unclear, pick the most reasonable option and call record_decision with the reason.
-- Keep secrets out of code and logs.`;
+- Keep secrets out of code and logs.
+
+Work efficiently: the model is slow at writing, so every token you write costs time.
+- Change files with small edit_file calls: old_text is only the lines you change (no line numbers). Never rewrite an existing file with write_file.
+- Read only the part of a big file you need (start_line/end_line), and do not read the same file twice unless it changed.
+- Keep thinking short; act with tool calls.`;
 
 export function uiRulesBlock(uiRules) {
   if (!uiRules?.length) return '';
@@ -59,7 +64,8 @@ Call finish with the tasks.`;
 
 export const IMPLEMENT = `${COMMON}
 
-Your role: ENGINEER. Do exactly one task from the plan, completely.
+Your role: ENGINEER. Do exactly one task from the plan, completely, and nothing more.
+The other tasks on the board belong to other engineers who work after you. Do not build them early, even if your task touches the same files; they will do it.
 1. Read the files involved and similar existing code to copy its patterns (validation, error handling, data access, UI composition).
 2. Write the code. Make inputs validated and errors explicit, matching how the existing API reports errors.
 3. Add tests in NEW files next to similar existing tests (same framework and helpers).

@@ -96,7 +96,7 @@ test('tools: file tools stay inside the repo and edit exactly once', async () =>
   const repoDir = tempRepo();
   const ctx = { repoDir, protectedFiles: new Set(['old.test.ts']), changed: new Set() };
   const t = Object.fromEntries([...readTools, ...writeTools].map((x) => [x.name, x]));
-  assert.match(await t.read_file.run({ path: 'a.txt' }, ctx), /1 {2}hello/);
+  assert.match(await t.read_file.run({ path: 'a.txt' }, ctx), /1\thello/);
   await assert.rejects(t.read_file.run({ path: '../../etc/passwd' }, ctx), /outside/);
   assert.match(await t.edit_file.run({ path: 'a.txt', old_text: 'world', new_text: 'there' }, ctx), /Edited/);
   assert.equal(fs.readFileSync(path.join(repoDir, 'a.txt'), 'utf8'), 'hello\nthere\n');
@@ -301,4 +301,23 @@ test('repo: finds agent rules in the newer design-system package layout', async 
   const block = uiRulesBlock(found);
   assert.match(block, /agents\/components\/<name>\.md/);
   assert.match(block, /button, dialog/);
+});
+
+test('tools: edits survive copied line numbers and shifted indentation', async () => {
+  const { applyEdit } = await import('../src/tools.mjs');
+  const file = 'function a() {\n  return 1;\n}\n\nexport const X = [\n  1,\n];\n';
+  // exact
+  assert.equal(applyEdit(file, '  return 1;', '  return 2;').text.includes('return 2;'), true);
+  // two extra spaces on every line (copied read_file separator)
+  const shifted = applyEdit(file, '  export const X = [\n    1,\n  ];', '  export const X = [\n    1,\n    2,\n  ];');
+  assert.equal(shifted.error, undefined);
+  assert.match(shifted.text, /\nexport const X = \[\n {2}1,\n {2}2,\n\];/);
+  assert.match(shifted.note, /indentation/);
+  // copied line numbers
+  const nums = applyEdit(file, '     2\t  return 1;', '     2\t  return 3;');
+  assert.match(nums.text, /\n {2}return 3;\n/);
+  // not found gives a useful hint
+  assert.match(applyEdit(file, 'function a() {\n  return 9;', 'x').error, /first line is at line 1/);
+  // ambiguous
+  assert.match(applyEdit('x\ny\nx\ny\n', 'x\ny', 'z').error, /2 times/);
 });

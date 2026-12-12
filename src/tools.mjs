@@ -123,11 +123,66 @@ export function checkCommand(cmd) {
   return r.error || null;
 }
 
+// Line numbers in `cat -n` style (number, then a tab), which models know not to copy into edits.
 function numbered(text, start = 1) {
   return text
     .split('\n')
-    .map((l, i) => `${String(i + start).padStart(5)}  ${l}`)
+    .map((l, i) => `${String(i + start).padStart(6)}\t${l}`)
     .join('\n');
+}
+
+const indentOf = (l) => l.match(/^[ \t]*/)[0];
+const LINE_NO = /^\s*\d+(\t|\s{2,}|\s?[|:]\s?)/;
+
+// Models often copy read_file's line numbers or shift the indentation of what they copy.
+// Exact match first; then the same lines ignoring indentation, re-indenting new_text to fit.
+export function applyEdit(text, oldText, newText) {
+  const count = text.split(oldText).length - 1;
+  if (count === 1) return { text: text.replace(oldText, () => newText) };
+  if (count > 1) return { error: `old_text appears ${count} times. Include one more line around it so it is unique.` };
+  let oldLines = oldText.replace(/\r/g, '').split('\n');
+  let newLines = newText.replace(/\r/g, '').split('\n');
+  const numberedAll = (ls) => ls.filter((l) => l.trim()).length > 0 && ls.filter((l) => l.trim()).every((l) => LINE_NO.test(l));
+  let note = '';
+  if (numberedAll(oldLines)) {
+    oldLines = oldLines.map((l) => l.replace(LINE_NO, ''));
+    if (numberedAll(newLines)) newLines = newLines.map((l) => l.replace(LINE_NO, ''));
+    note = 'line numbers removed';
+  }
+  while (oldLines.length && !oldLines[0].trim()) oldLines.shift();
+  while (oldLines.length && !oldLines.at(-1).trim()) oldLines.pop();
+  if (!oldLines.length) return { error: 'old_text is empty.' };
+  const fileLines = text.split('\n');
+  const want = oldLines.map((l) => l.trim());
+  const hits = [];
+  for (let i = 0; i + want.length <= fileLines.length; i++) {
+    let ok = true;
+    for (let j = 0; j < want.length && ok; j++) ok = fileLines[i + j].trim() === want[j];
+    if (ok) hits.push(i);
+  }
+  if (hits.length > 1) return { error: `old_text matches ${hits.length} places (ignoring indentation). Include one more line around it so it is unique.` };
+  if (!hits.length) {
+    const first = fileLines.findIndex((l) => l.trim() === want[0]);
+    const hint = first >= 0
+      ? ` Its first line is at line ${first + 1}, but the lines after it differ: read lines ${first + 1}-${first + want.length + 2} again and copy them exactly.`
+      : ' Read the file again; it may have changed.';
+    return { error: `old_text was not found.${hint} Keep old_text short: just the lines you change. Do not rewrite the whole file.` };
+  }
+  const at = hits[0];
+  const fileIndent = indentOf(fileLines[at]);
+  const oldIndent = indentOf(oldLines[0]);
+  const reindent = (l) => {
+    if (!l.trim()) return l;
+    if (oldIndent.length > fileIndent.length && oldIndent.startsWith(fileIndent)) {
+      const extra = oldIndent.slice(fileIndent.length);
+      return l.startsWith(extra) ? l.slice(extra.length) : l;
+    }
+    if (fileIndent.length > oldIndent.length && fileIndent.startsWith(oldIndent)) return fileIndent.slice(oldIndent.length) + l;
+    return l;
+  };
+  const replacement = oldIndent === fileIndent ? newLines : newLines.map(reindent);
+  fileLines.splice(at, want.length, ...replacement);
+  return { text: fileLines.join('\n'), note: [note, oldIndent === fileIndent ? '' : 'matched ignoring indentation'].filter(Boolean).join(', ') };
 }
 
 const obj = (properties, required = []) => ({ type: 'object', properties, required });
@@ -175,7 +230,7 @@ export const readTools = [
 export const writeTools = [
   {
     name: 'write_file',
-    description: 'Create or overwrite a file with the full content given.',
+    description: 'Create a NEW file with the full content given. To change an existing file use edit_file: rewriting a whole file is slow.',
     parameters: obj({ path: str('Path relative to the repo root'), content: str('The complete file content') }, ['path', 'content']),
     async run({ path: p, content }, ctx) {
       const abs = resolveInRepo(ctx.repoDir, p);
@@ -189,20 +244,18 @@ export const writeTools = [
   },
   {
     name: 'edit_file',
-    description: 'Replace one exact piece of text in a file. old_text must appear exactly once; include enough surrounding lines to make it unique.',
-    parameters: obj({ path: str('Path relative to the repo root'), old_text: str('Exact existing text'), new_text: str('Replacement text') }, ['path', 'old_text', 'new_text']),
+    description: 'Change part of a file: replace old_text (existing lines, copied without the line numbers read_file shows) with new_text. Keep old_text SHORT: only the lines you change, plus one line around them if needed to make it unique. Prefer several small edits over one big one; never rewrite a whole existing file.',
+    parameters: obj({ path: str('Path relative to the repo root'), old_text: str('The existing lines to replace (no line numbers)'), new_text: str('Replacement text') }, ['path', 'old_text', 'new_text']),
     async run({ path: p, old_text, new_text }, ctx) {
       const abs = resolveInRepo(ctx.repoDir, p);
       const why = writeBlockReason(ctx, path.relative(ctx.repoDir, abs));
       if (why) return `Refused: ${why}`;
       if (!fs.existsSync(abs)) return `No such file: ${p}. Use write_file to create it.`;
-      const text = fs.readFileSync(abs, 'utf8');
-      const count = text.split(old_text).length - 1;
-      if (count === 0) return 'old_text was not found. Read the file again and copy the text exactly (including spaces).';
-      if (count > 1) return `old_text appears ${count} times. Include more surrounding lines so it is unique.`;
-      fs.writeFileSync(abs, text.replace(old_text, () => new_text));
+      const r = applyEdit(fs.readFileSync(abs, 'utf8'), String(old_text ?? ''), String(new_text ?? ''));
+      if (r.error) return r.error;
+      fs.writeFileSync(abs, r.text);
       ctx.changed?.add(path.relative(ctx.repoDir, abs));
-      return `Edited ${p}.`;
+      return `Edited ${p}${r.note ? ` (${r.note})` : ''}.`;
     },
   },
   {

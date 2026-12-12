@@ -76,7 +76,7 @@ export function loadConfig(args = {}, env = process.env, cwd = process.cwd()) {
       timeoutMs: num(env.ASSEMBLY_LLM_TIMEOUT_SEC ?? llm.timeoutSec, 300) * 1000,
       // Space out calls on free tiers (60 teams share one network).
       minIntervalMs: num(env.ASSEMBLY_LLM_MIN_INTERVAL_MS ?? llm.minIntervalMs, 0),
-      contextChars: num(env.ASSEMBLY_CONTEXT_CHARS ?? llm.contextChars, 120000),
+      contextChars: num(env.ASSEMBLY_CONTEXT_CHARS ?? llm.contextChars, 80000),
     },
     report: {
       url: eventsUrl(env.FACTORY_SERVER || env.FACTORY_URL || file.reportServer),
