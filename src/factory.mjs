@@ -246,6 +246,7 @@ export class Factory {
     reporter.update({ links: { repo: this.slug ? `https://github.com/${this.slug}` : undefined, deploy: cfg.links.deploy } });
     await reporter.pipeline(STAGES, 'setup');
     reporter.start();
+    { const note = await this.llm.chooseAtStart(); if (note) logger.warn(note); }
     if (this.resumed) {
       this.state.restarts = (this.state.restarts || 0) + 1;
       await reporter.intervention('A person restarted the factory (it resumed from saved state)');

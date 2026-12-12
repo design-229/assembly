@@ -378,3 +378,22 @@ test('problem statement: a short sentence is the text itself, a missing file pat
   assert.equal(await load('Cake shop'), 'Cake shop');
   await assert.rejects(load('docs/missing-problem.md'), /Cannot find the problem statement file/);
 });
+
+test('llm: a main model that is down at the start hands over to the backup straight away', async () => {
+  const { LLM, UsageTracker } = await import('../src/llm.mjs');
+  const ok = { ok: true, status: 200, headers: new Map(), text: async () => JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'ok' } }], usage: { prompt_tokens: 1, completion_tokens: 1 } }) };
+  const calls = [];
+  const fetchImpl = async (url, init) => { const m = JSON.parse(init.body).model; calls.push(m); return m === 'down' ? { ok: false, status: 503, headers: new Map(), text: async () => '' } : ok; };
+  const opts = { usage: new UsageTracker(), fetchImpl, switchAfter: 2, wait: async () => {} };
+  const backup = new LLM({ ...opts, baseUrl: 'https://backup.example/v1', model: 'up' });
+  const main = new LLM({ ...opts, baseUrl: 'https://main.example/v1', model: 'down', fallback: backup });
+  const note = await main.chooseAtStart();
+  assert.match(note, /down is not answering \(503\); starting on the backup up/);
+  calls.length = 0;
+  await main.chat({ messages: [{ role: 'user', content: 'hi' }] });
+  assert.deepEqual(calls, ['up']); // no retries against the dead server
+  const healthy = new LLM({ ...opts, baseUrl: 'https://main.example/v1', model: 'up', fallback: backup });
+  assert.equal(await healthy.chooseAtStart(), null);
+  const lone = new LLM({ ...opts, baseUrl: 'https://main.example/v1', model: 'down' });
+  assert.equal(await lone.chooseAtStart(), null); // no backup: nothing to switch to
+});

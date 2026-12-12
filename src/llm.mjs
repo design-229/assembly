@@ -59,6 +59,29 @@ export class LLM {
     this.logged = new Map();
   }
 
+  // Is this model answering right now? One tiny request, no retries. Used before a run starts.
+  async healthy(timeoutMs = 20000) {
+    try {
+      const res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}) },
+        body: JSON.stringify({ model: this.model, messages: [{ role: 'user', content: 'Reply with the word ok.' }], max_tokens: 8 }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      return { ok: res.ok, status: res.status };
+    } catch (err) { return { ok: false, status: 0, error: err.message }; }
+  }
+
+  // If this model is down at the start, begin on the backup at once instead of retrying a dead server first.
+  async chooseAtStart() {
+    const fb = this.fallback && this.fallback !== this && this.fallback.usable() ? this.fallback : null;
+    if (!fb) return null;
+    const h = await this.healthy();
+    if (h.ok) return null;
+    this.preferFallbackUntil = Date.now() + this.coolDownMs;
+    return `${this.model} is not answering (${h.status || h.error}); starting on the backup ${fb.model}. It will try ${this.model} again in ${Math.round(this.coolDownMs / 60000)} min.`;
+  }
+
   async pace() {
     const wait = this.lastCallAt + this.minIntervalMs - Date.now();
     if (wait > 0) await sleep(wait);
