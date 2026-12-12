@@ -281,7 +281,7 @@ export class Floor {
     this.cam.fit = span * 1.0; this.cam.dist = this.cam.fit; this.cam.tx = 0; this.cam.ty = 0; this.cam.tz = 4; this.cam.yaw = 0.72; this.cam.elev = 0.66; this.cam.vyaw = 0; this.cam.velev = 0;
   }
   fly(to, ms = 900) { this.tween = { from: { ...this.cam }, to: { ...this.cam, ...to }, t: 0, ms }; this.dirty = true; }
-  overview() { this.select(null); this.fly({ tx: 0, tz: 4, ty: 0, dist: this.cam.fit, yaw: 0.72, elev: 0.66 }, 1000); }
+  overview() { this.select(null, true); this.fly({ tx: 0, tz: 4, ty: 0, dist: this.cam.fit, yaw: 0.72, elev: 0.66 }, 1000); }
   topDown() { this.fly({ elev: 1.5, yaw: 0, dist: this.cam.fit * 0.95, tx: 0, tz: 4 }, 900); }
   zoom(k) { this.tween = null; this.zoomTarget = Math.max(7, Math.min(this.cam.fit * 1.4, (this.zoomTarget || this.cam.dist) * k)); this.dirty = true; }
   rotateBy(d) { this.fly({ yaw: this.cam.yaw + d }, 600); }
