@@ -16,8 +16,19 @@ import { readTools, writeTools, runTool, browserTool, decisionTool, messageTool,
 import { AppRunner, detectCommands, copyEnvExamples, findUiRules, guessWebUrl, trackedTestFiles, gate, failureReport } from './repo.mjs';
 import * as P from './prompts.mjs';
 import { renderFactoryMd } from './factorymd.mjs';
-import { Team, TaskBoard, roleOf } from './team.mjs';
+import { Team, TaskBoard, roleOf, stagesFor, canApprove } from './team.mjs';
+import { loadOrg, seatsFor, seatPrompt } from './org.mjs';
 import { drainInbox, instructionsBlock, STEERING, summarize as summarizeCommand } from './control.mjs';
+
+// What each organisation document must contain (standard and enterprise profiles).
+const DOC_BRIEFS = {
+  prd: 'Write the Product Requirement Document for this job: problem and goal; target users (label them as assumed); scope as numbered requirements with their acceptance criteria; out of scope; success metrics (proposed, labelled as such); risks; open questions.',
+  research: 'Write the UX research brief for this job: user segments and their key tasks (as hypotheses), likely pain points, accessibility needs, usability risks in the planned screens, and a validation plan (how a real study would test each hypothesis). No real users were interviewed: label everything as unvalidated and never report results.',
+  delivery: 'Write the delivery plan for this job: the build tasks in order with the responsible role, dependencies between them, a risk register (risk, likelihood, impact, mitigation, owner) and the current status. Use only the facts given.',
+  'deploy-plan': "Write the CI/CD and deployment plan for this change: pipeline steps using the repository's real commands, environments, configuration and secrets (names only, never values), database migrations if any, smoke checks after deploy, monitoring and alerts, and a rollback plan. State clearly that nothing has been deployed.",
+  launch: 'Write the launch brief for what was just shipped: objective, audience, key messages (only what was actually built), proposed channels, a draft announcement of at most 150 words, and a list of what a person must approve before anything is published. Nothing is published or sent.',
+  retro: 'Write the retrospective for this job: what was delivered, checks and tests, review, QA and security findings and how they were resolved, what went well, what to improve, and a next-cycle backlog (each item with a suggested owner role).',
+};
 
 export const STAGES = ['setup', 'triage', 'plan', 'implement', 'verify', 'browser-qa', 'review', 'ship'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +77,17 @@ export class Factory {
     this.server = null;
     this.state.board ||= [];
     this.state.team ||= {};
-    this.team = new Team(this.state.team, { budgets: cfg.budgets, scale: cfg.budgetScale, runBudget: cfg.runTokenBudget, models: { default: cfg.llm.model, architect: cfg.llm.reviewModel } });
+    // The organisation catalogue (org/) and the staffing profile: which of its roles run as agents.
+    this.orgProfile = cfg.org || 'lean';
+    try {
+      this.org = loadOrg();
+    } catch (err) {
+      this.org = null;
+      this.logger.warn(`Organisation catalogue not loaded: ${err.message}`);
+    }
+    this.seats = (this.org && seatsFor(this.org, this.orgProfile)) || {};
+    this.state.org_profile = this.orgProfile;
+    this.team = new Team(this.state.team, { budgets: cfg.budgets, scale: cfg.budgetScale, runBudget: cfg.runTokenBudget, models: { default: cfg.llm.model, architect: cfg.llm.reviewModel }, profile: this.orgProfile, seats: this.seats });
     this.board = new TaskBoard(this.state.board);
     this.state.instructions ||= [];
     this.state.operator ||= [];
@@ -120,7 +141,7 @@ export class Factory {
             break;
           }
           const job = cmd.job && this.state.jobs[cmd.job] ? cmd.job : this.currentJob || Object.keys(this.state.jobs).at(-1) || 'main';
-          const t = this.board.addOne(job, { title: cmd.title, details: cmd.details, area: cmd.area });
+          const t = this.board.addOne(job, { title: cmd.title, details: cmd.details, area: cmd.area, priority: cmd.priority, dependsOn: cmd.dependsOn, due: cmd.due });
           if (this.implementing !== job) this.queueFollowUp(job);
           result = `added as ${t.id}`;
           break;
@@ -361,7 +382,9 @@ export class Factory {
     const role = roleOf(name);
     const history = this.chatFor(name).slice(-8);
     const chatText = history.length ? `\n\nTeam chat (latest messages for you):\n${history.map((m) => `- ${m.from}: ${m.text}`).join('\n')}` : '';
-    const sys = `${system}\n\n${ctxText}${withUi ? P.uiRulesBlock(this.uiRules) : ''}${instructionsBlock(this.state.instructions, role)}${chatText}`;
+    // Standard and enterprise seats carry their catalogue profile; lean prompts stay as they were.
+    const seatText = this.orgProfile !== 'lean' && this.org ? seatPrompt(this.org, this.seats[role]) : '';
+    const sys = `${system}${seatText}\n\n${ctxText}${withUi ? P.uiRulesBlock(this.uiRules) : ''}${instructionsBlock(this.state.instructions, role)}${chatText}`;
     let cursor = this.state.chat.at(-1)?.id || 0;
     const inbox = () => {
       const news = this.chatFor(name, cursor);
@@ -436,21 +459,31 @@ export class Factory {
     await reporter.status('working', `${label}: starting`);
     logger.info(`=== ${label} ===`);
 
-    this.board.addStages(key);
+    this.board.addStages(key, { profile: this.orgProfile, seats: this.org ? this.seats : null });
     this.writeBoard();
     await reporter.stage('triage', `${label}: reading the problem and the code`);
     // On a restart, reuse the spec and plan instead of asking the model again.
-    const spec = js.spec || (await this.tracked(key, 'analyse', `triage-${key}`, () => this.triage(key, label, text), (s) => `${(s.requirements || []).length} requirement(s): ${oneLine(s.summary || '')}`));
+    let spec = js.spec || (await this.tracked(key, 'analyse', `triage-${key}`, () => this.triage(key, label, text), (s) => `${(s.requirements || []).length} requirement(s): ${oneLine(s.summary || '')}`));
     js.spec = spec;
     js.summary = spec.summary;
     js.requirements = (spec.requirements || []).length;
+    js.docs ||= {};
+    if (!js.plan) {
+      if (this.hasStage('prd')) await this.docStage(key, 'prd', { problem: text, spec });
+      if (this.hasStage('acceptance')) spec = await this.acceptance(key, label, text, spec);
+    }
 
     await reporter.stage('plan', `${label}: architecture, UX design and planning`);
     // The architect designs first, the UI/UX designer specifies the screens, then the tech lead plans.
     // A job that was already planned (a restart) keeps its plan and does not design again.
     if (!js.plan) {
       js.design ??= await this.tracked(key, 'architecture', `architect-${key}`, () => this.architect(key, spec), (d) => `${oneLine(d.summary || '')}${d.api?.length ? ` · ${d.api.length} API endpoint(s)` : ''}`);
+      if (this.hasStage('data-ai')) await this.dataAiReview(key, spec, js);
       const needsUi = (spec.requirements || []).some((r) => r.area !== 'backend');
+      if (this.hasStage('research')) {
+        if (needsUi) await this.docStage(key, 'research', { spec });
+        else this.board.stageDone(key, 'research', { summary: 'Not needed: this job has no screen work.' });
+      }
       if (js.ux === undefined) {
         if (needsUi) js.ux = await this.tracked(key, 'ux', `design-${key}`, () => this.designUx(key, spec, js.design), (u) => (u ? `${(u.screens || []).length} screen(s): ${oneLine(u.summary || '')}` : 'No UX spec returned; engineers follow the existing screens.'));
         else { js.ux = null; this.board.stageDone(key, 'ux', { summary: 'Not needed: this job has no screen work.' }); }
@@ -462,12 +495,17 @@ export class Factory {
       const st = this.board.items.find((x) => x.id === `${key}/stage-${s}`);
       if (st && st.status === 'todo') this.board.stageDone(key, s, { summary: 'Done before a restart.' });
     }
+    for (const s of ['prd', 'acceptance', 'research', 'data-ai']) {
+      const st = this.board.stage(key, s);
+      if (st && st.status === 'todo') this.board.stageDone(key, s, { summary: 'Skipped: the job was planned before this stage ran.' });
+    }
     js.plan = tasks;
     js.tasks = tasks.map((t) => t.title);
     this.board.add(key, tasks);
     this.writeBoard();
     reporter.update({ progress: this.board.progress() });
     this.save();
+    if (this.hasStage('delivery')) await this.docStage(key, 'delivery', { spec, tasks: tasks.map((t) => ({ id: t.id, title: t.title, area: t.area })) });
 
     await this.implementTasks(key, label, spec);
     await this.finishJob(key, label, spec, issue);
@@ -556,6 +594,21 @@ export class Factory {
       check = await this.verifyLoop(key, label, spec);
     }
 
+    if (this.hasStage('accessibility')) {
+      const needsUi = (spec.requirements || []).some((r) => r.area !== 'backend');
+      if (needsUi && this.server) {
+        await this.gateStage(key, 'accessibility', {
+          name: 'a11y', system: P.A11Y, withUi: true, author: 'designer',
+          user: () => `Spec:\n${JSON.stringify(spec, null, 1)}${js.ux ? `\n\nUX spec:\n${JSON.stringify(js.ux, null, 1)}` : ''}\n\nOpen the app at ${this.webUrl} and review the screens this job touched.`,
+          tools: [...readTools, browserTool],
+          fix: async (issues) => {
+            await this.agent({ name: `fix-a11y-${key}`, system: P.FIX, withUi: true, user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nThe accessibility specialist found these WCAG 2.2 AA problems in the running app:\n${JSON.stringify(issues, null, 1)}`, tools: [...readTools, ...writeTools, runTool, decisionTool, finishTool('Finish', { type: 'object', properties: { summary: S }, required: ['summary'] })] });
+            check = await this.verifyLoop(key, label, spec);
+          },
+        });
+      } else this.board.stageDone(key, 'accessibility', { summary: needsUi ? 'Not run: no web app to open.' : 'Not needed: this job has no screen work.' });
+    }
+
     await reporter.stage('review', `${label}: independent review`);
     this.board.stageStart(key, 'review', `review-${key}`);
     this.writeBoard();
@@ -575,18 +628,226 @@ export class Factory {
     this.board.stageDone(key, 'review', { summary: lastReview ? `${lastReview.verdict} after ${js.reviews.length} round(s) · ${lastReview.serious} serious finding(s) left` : 'No review returned.', tokens: this.usage.totalTokens() - reviewTokens });
     this.writeBoard();
 
+    if (this.hasStage('security')) {
+      const sec = await this.gateStage(key, 'security', {
+        name: 'security', system: P.SECURITY, author: 'engineer',
+        user: async () => {
+          const { stat, diff } = await this.git.diff(js.startSha);
+          return `Spec:\n${JSON.stringify(spec, null, 1)}\n\nChanged files:\n${stat}\n\nDiff:\n${diff}`;
+        },
+        tools: [...readTools, runTool],
+        fix: async (issues) => {
+          await this.agent({ name: `fix-security-${key}`, system: P.FIX, user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nThe security review asked for these fixes:\n${JSON.stringify(issues, null, 1)}`, tools: [...readTools, ...writeTools, runTool, decisionTool, finishTool('Finish', { type: 'object', properties: { summary: S }, required: ['summary'] })] });
+          check = await this.verifyLoop(key, label, spec);
+        },
+      });
+      const high = (sec?.issues || []).filter((x) => x.severity === 'high');
+      if (high.length) {
+        // A high security finding blocks the release. Only the CISO may accept the risk; here that is a person.
+        const ans = await this.human.ask({
+          question: `${label}: the security review still has ${high.length} high finding(s): ${high.map((x) => oneLine(x.problem)).join(' | ').slice(0, 400)}. Release anyway?`,
+          options: ['Hold the release', 'Release and accept the risk'],
+          def: 'Hold the release',
+          why: 'A high security finding blocks the release unless the CISO (a person here) accepts the risk.',
+        });
+        if (!/accept/i.test(ans.answer || '')) {
+          js.status = 'held';
+          js.finalTests = check.tests;
+          this.board.stageDone(key, 'release', { status: 'blocked', summary: 'Held: high security finding not fixed or accepted.' });
+          this.writeBoard();
+          this.logger.stuck(`release-${key}`, 'High security finding open', 'Release held; the verified checkpoint is already pushed. A person can accept the risk and continue.');
+          this.currentJob = null;
+          this.save();
+          return;
+        }
+        this.logger.decision({ topic: `${label}: open high security findings`, decision: 'Released with the risk accepted', reason: 'A person accepted the risk in place of the CISO.', by: ans.by || 'human' });
+      }
+    }
+    if (this.hasStage('deploy-plan')) {
+      const { stat } = await this.git.diff(js.startSha);
+      await this.docStage(key, 'deploy-plan', { spec, commands: this.commands, changedFiles: stat });
+    }
+
     await reporter.stage('ship', `${label}: docs and push`);
-    this.board.stageStart(key, 'release', `docs-${key}`);
+    const docsAgent = this.orgProfile === 'lean' ? `docs-${key}` : `writer-${key}`;
+    this.board.stageStart(key, 'release', docsAgent);
     this.writeBoard();
     const releaseTokens = this.usage.totalTokens();
-    await this.agent({ name: `docs-${key}`, system: P.DOCS, user: `Feature just built:\n${JSON.stringify({ summary: spec.summary, requirements: spec.requirements }, null, 1)}`, tools: [...readTools, ...writeTools.filter((t) => t.name === 'edit_file' || t.name === 'write_file'), finishTool('Finish', { type: 'object', properties: { summary: S }, required: ['summary'] })], maxSteps: 20 });
+    await this.agent({ name: docsAgent, system: P.DOCS, user: `Feature just built:\n${JSON.stringify({ summary: spec.summary, requirements: spec.requirements }, null, 1)}`, tools: [...readTools, ...writeTools.filter((t) => t.name === 'edit_file' || t.name === 'write_file'), finishTool('Finish', { type: 'object', properties: { summary: S }, required: ['summary'] })], maxSteps: 20 });
     await this.ship(key, label, spec, issue, check);
     js.status = 'done';
     js.finalTests = check.tests;
     this.board.stageDone(key, 'release', { summary: `Shipped${check.tests ? ` · tests ${check.tests.passed}/${check.tests.passed + check.tests.failed}` : ''}`, tokens: this.usage.totalTokens() - releaseTokens });
     this.writeBoard();
+    if (this.hasStage('launch')) await this.docStage(key, 'launch', { spec: { summary: spec.summary, requirements: spec.requirements }, tests: check.tests });
+    if (this.hasStage('retro')) {
+      const record = { reviews: js.reviews, qa: js.qa, tests: check.tests, board: this.board.forJob(key).map((t) => ({ title: t.title, status: t.status, summary: t.summary, attempts: t.attempts })) };
+      await this.docStage(key, 'retro', { spec: { summary: spec.summary }, record });
+    }
     this.currentJob = null;
     this.save();
+  }
+
+  // ---------------------------------------------------------------- organisation stages
+  hasStage(stageKey) {
+    return stagesFor(this.orgProfile).some((s) => s.key === stageKey);
+  }
+
+  stageMeta(stageKey) {
+    return stagesFor(this.orgProfile).find((s) => s.key === stageKey);
+  }
+
+  // A review gate: the seat gives approve/changes; serious findings get one fix round and a
+  // second look. The gate approves only if the approval matrix allows that seat to approve
+  // the author's work (never the author itself).
+  async gateStage(key, stageKey, { name, system, user, tools, author, fix, withUi = false }) {
+    const st = this.board.stage(key, stageKey);
+    if (st && ['done', 'approved', 'changes_requested'].includes(st.status)) return this.state.jobs[key]?.gates?.[stageKey] || null;
+    const meta = this.stageMeta(stageKey);
+    const schema = {
+      type: 'object',
+      properties: {
+        verdict: { type: 'string', enum: ['approve', 'changes'] },
+        summary: S,
+        issues: arr({ type: 'object', properties: { severity: { type: 'string', enum: ['high', 'medium', 'low'] }, where: S, problem: S, fix: S }, required: ['severity', 'problem'] }),
+      },
+      required: ['verdict'],
+    };
+    this.board.stageStart(key, stageKey, `${name}-${key}`);
+    this.writeBoard();
+    const before = this.usage.totalTokens();
+    let v = null;
+    let serious = [];
+    for (let round = 0; round < 2; round++) {
+      v = await this.agent({ name: `${name}-${key}-${round + 1}`, system, withUi, user: await user(), tools: [...tools, finishTool('Give your verdict', schema, (x) => (!['approve', 'changes'].includes(x.verdict) ? 'verdict must be approve or changes' : null))], maxSteps: 30 });
+      if (!v) break;
+      this.logger.writeFile(`specs/${key}-${stageKey}-${round + 1}.json`, JSON.stringify(v, null, 2));
+      serious = (v.issues || []).filter((x) => x.severity !== 'low');
+      if (v.verdict === 'approve' || !serious.length || round === 1 || !fix) break;
+      this.reporter.setNow(`${stageKey}: fixing ${serious.length} finding(s)`);
+      await fix(serious);
+    }
+    const tokens = this.usage.totalTokens() - before;
+    if (!v) {
+      this.board.stageDone(key, stageKey, { ok: false, summary: 'No verdict returned; later checks still protect the release.', tokens });
+      this.writeBoard();
+      return null;
+    }
+    const approver = this.seats[meta.role];
+    const allowed = !this.org || canApprove(this.org.approvalMatrix, meta.approval, approver, this.seats[author]);
+    if (!allowed) this.logger.stuck(`${stageKey}-${key}`, `${approver} may not approve ${meta.approval} work`, 'Recorded as changes requested; fix the approval matrix.');
+    const passed = (v.verdict === 'approve' || !serious.length) && allowed;
+    const out = { verdict: passed ? 'approve' : 'changes', summary: v.summary, issues: serious };
+    const js = this.state.jobs[key];
+    (js.gates ||= {})[stageKey] = out;
+    this.board.stageDone(key, stageKey, { status: passed ? 'approved' : 'changes_requested', summary: `${passed ? 'Approved' : 'Changes requested'} by ${approver || meta.role}${serious.length ? ` · ${serious.length} open finding(s)` : ''}${v.summary ? ` · ${oneLine(v.summary)}` : ''}`, tokens });
+    if (this.board.stage(key, stageKey)) this.board.stage(key, stageKey).decidedBy = approver || meta.role;
+    this.writeBoard();
+    this.save();
+    return out;
+  }
+
+  // The product owner accepts the analyst's spec, or sends it back once.
+  async acceptance(key, label, text, spec) {
+    let current = spec;
+    const out = await this.gateStage(key, 'acceptance', {
+      name: 'accept', system: P.ACCEPT, author: 'analyst',
+      user: () => `Problem statement:\n${text}\n\nThe analyst's spec:\n${JSON.stringify(current, null, 1)}`,
+      tools: [...readTools],
+      fix: async (issues) => {
+        this.reporter.setNow(`${label}: the analyst is revising the spec for the product owner`);
+        current = await this.triage(key, label, `${text}\n\nThe product owner sent the previous spec back. Fix these points:\n${issues.map((i) => `- ${i.problem}${i.fix ? ` (fix: ${i.fix})` : ''}`).join('\n')}`);
+      },
+    });
+    const js = this.state.jobs[key];
+    js.spec = current;
+    js.requirements = (current.requirements || []).length;
+    if (out && out.verdict !== 'approve') this.logger.decision({ topic: `${label}: product owner acceptance`, decision: 'Build with the open points recorded', reason: `The product owner still had ${out.issues.length} point(s) after one revision; the factory runs hands-off, so they are recorded for review.`, by: 'factory' });
+    this.save();
+    return current;
+  }
+
+  // Data & AI review of the design, only when the job touches data, analytics or AI.
+  async dataAiReview(key, spec, js) {
+    const st = this.board.stage(key, 'data-ai');
+    if (st && st.status !== 'todo' && st.status !== 'in_progress') return;
+    const text = JSON.stringify([spec, js.design]);
+    if (!/(data|database|analytics?|reports?|dashboard|ai|ml|llm|model|personal|privacy|metrics?|recommend\w*)/i.test(text)) {
+      this.board.stageDone(key, 'data-ai', { summary: 'Not needed: no data, analytics or AI work in this job.' });
+      return;
+    }
+    const schema = { type: 'object', properties: { summary: S, notes: arr({ type: 'object', properties: { topic: S, note: S, severity: { type: 'string', enum: ['high', 'medium', 'low'] } }, required: ['note'] }) }, required: ['summary'] };
+    const res = await this.tracked(key, 'data-ai', `data-ai-${key}`, () => this.agent({ name: `data-ai-${key}`, system: P.DATA_AI, user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nArchitecture:\n${JSON.stringify(js.design, null, 1)}`, tools: [...readTools, finishTool('Return your review', schema)], maxSteps: 25 }), (r) => (r ? `${(r.notes || []).length} note(s): ${oneLine(r.summary || '')}` : 'No review returned.'));
+    if (res?.notes?.length && js.design) js.design.dataAiNotes = res.notes;
+    this.save();
+  }
+
+  // A document stage: one seat writes it, the stage's reviewer seats sign it off (one revision round).
+  // The document goes to factory-logs/org/<job>/<stage>.md; nothing is published, sent or deployed.
+  async docStage(key, stageKey, facts) {
+    const st = this.board.stage(key, stageKey);
+    const js = this.state.jobs[key];
+    if (!st || ['done', 'approved', 'changes_requested'].includes(st.status)) return js.docs?.[stageKey] || null;
+    const meta = this.stageMeta(stageKey);
+    const brief = DOC_BRIEFS[stageKey];
+    const docSchema = { type: 'object', properties: { summary: S, markdown: S }, required: ['summary', 'markdown'] };
+    const verdictSchema = { type: 'object', properties: { verdict: { type: 'string', enum: ['approve', 'changes'] }, summary: S, issues: arr({ type: 'object', properties: { problem: S, fix: S }, required: ['problem'] }) }, required: ['verdict'] };
+    const author = `${stageKey}-${key}`;
+    this.board.stageStart(key, stageKey, author);
+    this.writeBoard();
+    const before = this.usage.totalTokens();
+    const write = (feedback = '') => this.agent({ name: author, system: P.ORG_DOC, user: `${brief}\n\nFacts:\n${JSON.stringify(facts, null, 1)}${feedback ? `\n\nYour reviewer sent the previous version back. Fix these points:\n${feedback}\n\nPrevious version:\n${js.docs?.[stageKey]?.markdown || ''}` : ''}`, tools: [...readTools, decisionTool, finishTool('Return the document', docSchema, (v) => (!v.markdown || v.markdown.length < 200 ? 'markdown must be the full document' : null))], maxSteps: 20 });
+    let doc = await write();
+    if (!doc) {
+      this.board.stageDone(key, stageKey, { ok: false, summary: 'No document returned.', tokens: this.usage.totalTokens() - before });
+      this.writeBoard();
+      return null;
+    }
+    const file = `org/${key}/${stageKey}.md`;
+    const save = (d) => {
+      (js.docs ||= {})[stageKey] = { file: `factory-logs/${file}`, summary: d.summary, markdown: d.markdown };
+      this.logger.writeFile(file, d.markdown);
+    };
+    save(doc);
+    const reviewers = [].concat(meta.reviewer || []).map((seat) => ({ seat, id: this.seats[seat] })).filter((r) => r.id);
+    let decision = null;
+    for (const [i, r] of reviewers.entries()) {
+      const last = i === reviewers.length - 1;
+      this.board.submitForReview(`${key}/stage-${stageKey}`, r.id);
+      this.writeBoard();
+      const signer = stageKey === 'launch' && r.seat === 'marketing-approver' ? `signoff-marketing-${key}` : `signoff-${stageKey}-${key}`;
+      const ask = () => this.agent({ name: signer, system: P.SIGNOFF, user: `You are signing off this ${meta.title.toLowerCase()} as ${this.org?.roles.get(r.id)?.title || r.seat}.${meta.approval && last ? ` Approval area: ${this.org?.approvalMatrix?.[meta.approval]?.area || meta.approval}.` : ''}\n\nFacts it must match:\n${JSON.stringify(facts, null, 1)}\n\nDocument:\n${doc.markdown}`, tools: [...readTools, finishTool('Give your verdict', verdictSchema)], maxSteps: 15 });
+      let v = await ask();
+      if (v?.verdict === 'changes' && (v.issues || []).length) {
+        const revised = await write(v.issues.map((x) => `- ${x.problem}${x.fix ? ` (fix: ${x.fix})` : ''}`).join('\n'));
+        if (revised) {
+          doc = revised;
+          save(doc);
+          v = await ask();
+        }
+      }
+      if (!v) break;
+      decision = { by: r.id, verdict: v.verdict, summary: v.summary || '' };
+      if (!last && v.verdict !== 'approve') break;
+    }
+    const tokens = this.usage.totalTokens() - before;
+    const id = `${key}/stage-${stageKey}`;
+    const t = this.board.stage(key, stageKey);
+    t.owner ||= this.seats[meta.role];
+    if (decision) {
+      try {
+        this.board.decide(id, { by: decision.by, verdict: decision.verdict, summary: `${decision.verdict === 'approve' ? 'Approved' : 'Changes requested'} by ${this.org?.roles.get(decision.by)?.title || decision.by} · ${oneLine(doc.summary)}`, matrix: this.org?.approvalMatrix });
+      } catch (err) {
+        this.logger.stuck(id, err.message, 'Left for a person to approve.');
+        this.board.setStatus(id, 'under_review', err.message);
+      }
+    } else this.board.stageDone(key, stageKey, { summary: oneLine(doc.summary) });
+    t.tokens += tokens;
+    t.finishedAt = new Date().toISOString();
+    js.docs[stageKey].verdict = decision?.verdict || null;
+    this.writeBoard();
+    this.save();
+    return js.docs[stageKey];
   }
 
   // Runs one pipeline stage as a task on the board: in progress while it runs, then done

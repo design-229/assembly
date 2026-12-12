@@ -98,14 +98,14 @@ test('agent: finishing inside the grace steps returns the result', async () => {
 });
 
 test('board: every job tracks its pipeline stages in order, around the build tasks; engineers never claim a stage', async () => {
-  const { TaskBoard, STAGES } = await import('../src/team.mjs');
+  const { TaskBoard, stagesFor } = await import('../src/team.mjs');
   const b = new TaskBoard();
   b.addStages('main');
   b.add('main', [{ id: 'T1', title: 'API', area: 'backend' }, { id: 'T2', title: 'Page', area: 'frontend' }]);
   b.addOne('main', { title: 'Extra' });
   b.addStages('main');
   assert.deepEqual(b.forJob('main').map((x) => x.stage || x.id.split('/')[1]), ['analyse', 'architecture', 'ux', 'plan', 'T1', 'T2', 'op-1', 'verify', 'qa', 'review', 'release']);
-  assert.equal(b.items.filter((x) => x.stage).length, STAGES.length);
+  assert.equal(b.items.filter((x) => x.stage).length, stagesFor('lean').length);
   assert.equal(b.claim('main', 'engineer').id, 'main/T1');
   b.stageStart('main', 'analyse', 'triage-main');
   assert.equal(b.items[0].status, 'in_progress');

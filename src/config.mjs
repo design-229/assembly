@@ -119,6 +119,8 @@ export function loadConfig(args = {}, env = process.env, cwd = process.cwd()) {
     // After the reveal: refuse steering commands (tasks, instructions, new jobs, pause).
     eventMode: Boolean(args['event-mode']) || env.ASSEMBLY_EVENT_MODE === '1',
     // Engineers that build at the same time (one backend and one frontend task at once). 1 = one after another.
+    // Staffing profile: which organisation roles run as agents (lean = the original eight).
+    org: ['lean', 'standard', 'enterprise'].includes(String(args.org ?? env.ASSEMBLY_ORG ?? file.org ?? 'lean')) ? String(args.org ?? env.ASSEMBLY_ORG ?? file.org ?? 'lean') : 'lean',
     workers: Math.max(1, Math.min(4, parseInt(args.workers ?? env.ASSEMBLY_WORKERS ?? '2', 10) || 2)),
     issuePollSec: num(env.ASSEMBLY_ISSUE_POLL_SEC, 90),
     freshCheck: args['no-fresh-check'] !== true && env.ASSEMBLY_FRESH_CHECK !== '0',

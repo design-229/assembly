@@ -1,0 +1,1750 @@
+{
+  "id": "data-ai",
+  "name": "Data & Artificial Intelligence",
+  "letter": "G",
+  "head": "data-cdo",
+  "purpose": "Makes the organisation's products use data and AI responsibly and well: sound data models and pipelines, trustworthy analytics, and AI and LLM features that are evaluated, governed and proportionate to their risk. Data & AI advises Engineering on any change that touches data, analytics or AI, and owns data architecture and model decisions. In the automated factory its reviewer reads the repository and writes findings only; it changes no code and trains or calls no model.",
+  "responsibilities": [
+    "Own data architecture, data modelling standards and the analytics layer.",
+    "Govern AI and LLM use: model selection, prompt and evaluation practice, and risk classification.",
+    "Review engineering changes that touch data, analytics or AI for model quality, privacy and evaluation.",
+    "Run data governance: ownership, lineage, quality rules and retention, with Security owning privacy and compliance.",
+    "Deliver analytics, dashboards and insight that product and business decisions rely on."
+  ],
+  "deliverables": [
+    "Data and AI review findings for jobs that touch data, analytics or AI (enterprise profile)",
+    "Data models, pipeline designs and data dictionaries",
+    "AI and LLM design decisions with evaluation plans and results",
+    "Analytics models, dashboards and metric definitions",
+    "Data governance policies, quality rules and lineage records"
+  ],
+  "qualityStandards": [
+    "Data models are normalised or deliberately denormalised with the reason recorded; every field has a definition and an owner.",
+    "Personal data is minimised and classified; privacy questions go to Security under GDPR principles.",
+    "AI and LLM features have a stated purpose, an evaluation set and acceptance thresholds before release, following the NIST AI RMF and ISO/IEC 42001 practices.",
+    "Data quality is measured on the DAMA-DMBOK dimensions (completeness, accuracy, consistency, timeliness, validity, uniqueness).",
+    "No finding, metric or evaluation result is reported without the data or test that produced it."
+  ],
+  "teams": [
+    {
+      "id": "leadership",
+      "name": "Leadership",
+      "lead": "data-cdo"
+    },
+    {
+      "id": "data-engineering",
+      "name": "Data Engineering",
+      "lead": "data-architect"
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics",
+      "lead": "data-analyst-senior"
+    },
+    {
+      "id": "ai",
+      "name": "Artificial Intelligence",
+      "lead": "data-ai-architect"
+    },
+    {
+      "id": "governance",
+      "name": "Data Governance",
+      "lead": "data-governance-manager"
+    }
+  ],
+  "workflow": [
+    "1. Engineering (`dept:engineering`) or the delivery lead flags a job as touching data, analytics or AI.",
+    "2. In the enterprise profile, `data-ai-engineer-senior` reads the spec, architecture and diff and writes review findings: data model, personal-data privacy, model or LLM usage, and evaluation.",
+    "3. Privacy and compliance findings are passed to Security (`dept:security`); architecture-level questions go to `data-ai-architect`.",
+    "4. Data architecture, AI and model decisions are approved by `data-ai-architect` or `data-cdo`, with `data-governance-manager` reviewing governance impact.",
+    "5. Engineering fixes accepted findings; the reviewer re-checks if asked.",
+    "6. Analytics and governance teams update metric definitions, lineage and quality rules for what shipped."
+  ],
+  "inputs": [
+    {
+      "from": "engineering",
+      "what": "Specs, architecture notes and diffs for changes touching data, analytics or AI",
+      "via": "git repository and board task"
+    },
+    {
+      "from": "product",
+      "what": "Product metrics, analytics needs and AI feature intent",
+      "via": "PRD and backlog items"
+    },
+    {
+      "from": "business",
+      "what": "Business questions and KPIs that analytics must answer",
+      "via": "business requirements"
+    },
+    {
+      "from": "security",
+      "what": "Privacy, data classification and compliance requirements",
+      "via": "security policy and review findings"
+    },
+    {
+      "from": "devops",
+      "what": "Pipeline and environment capabilities for data and model workloads",
+      "via": "platform documentation"
+    }
+  ],
+  "outputs": [
+    {
+      "to": "engineering",
+      "what": "Data and AI review findings and approved data models and AI designs",
+      "approvedBy": "data-ai-architect"
+    },
+    {
+      "to": "security",
+      "what": "Personal-data inventory and privacy questions raised in reviews",
+      "approvedBy": "data-governance-manager"
+    },
+    {
+      "to": "product",
+      "what": "Analytics, metric definitions and AI evaluation results",
+      "approvedBy": "data-science-manager"
+    },
+    {
+      "to": "devops",
+      "what": "Deployment and monitoring needs of data pipelines and models",
+      "approvedBy": "data-ai-engineering-manager"
+    },
+    {
+      "to": "documentation",
+      "what": "Data dictionaries and AI behaviour notes for documentation",
+      "approvedBy": "data-governance-manager"
+    }
+  ],
+  "dependencies": [
+    "Engineering owns operational databases (`dept:engineering`); Data & AI consults on their models.",
+    "Security owns privacy and regulatory compliance (`dept:security`).",
+    "DevOps runs the pipelines and environments data and model workloads deploy to (`dept:devops`)."
+  ],
+  "approvals": [
+    "Data architecture, AI and model decisions: `data-ai-architect` or `data-cdo` (matrix key data-ai).",
+    "Data governance policies: `data-governance-manager`, escalating to `data-cdo`.",
+    "Privacy and compliance outcomes are not approved here: they belong to Security."
+  ],
+  "roles": [
+    {
+      "id": "data-cdo",
+      "title": "Chief Data Officer",
+      "team": "leadership",
+      "level": 6,
+      "experience": "20–25+ years",
+      "reportsTo": "ceo",
+      "collaborates": [
+        "data-science-manager",
+        "data-ai-engineering-manager",
+        "data-governance-manager",
+        "dept:security",
+        "dept:engineering",
+        "dept:product"
+      ],
+      "background": "More than twenty years leading data, analytics and machine-learning organisations through the shift from warehouses to platforms and from statistical models to foundation models. Grounded in DAMA-DMBOK data governance, the NIST AI Risk Management Framework, ISO/IEC 42001 AI management systems, the EU AI Act risk tiers and GDPR data-protection principles.",
+      "purpose": "Accountable for the value and the risk of everything the organisation does with data and AI: decides where AI is worth using, how data is governed, and what level of model risk is acceptable.",
+      "responsibilities": [
+        "Sets data and AI strategy, and the principles for responsible AI use across products.",
+        "Approves major data architecture and AI model decisions and their risk classification.",
+        "Owns the data governance operating model with clear data ownership.",
+        "Balances innovation speed against model, privacy and reputational risk with Security and the CEO.",
+        "Builds and holds accountable the data science, AI engineering and governance leadership."
+      ],
+      "daily": [
+        "Reviews AI and data decisions escalated by managers and architects.",
+        "Meets the CISO on privacy and AI risk questions.",
+        "Reviews portfolio-level data quality and AI evaluation dashboards."
+      ],
+      "decides": [
+        "Data and AI strategy and investment priorities.",
+        "Final approval of high-impact data architecture and AI decisions, including whether an AI use case should proceed at all."
+      ],
+      "needsApproval": [
+        "Strategic investments and AI risks above departmental appetite, from `ceo`.",
+        "Privacy and compliance risk acceptance stays with `security-ciso`."
+      ],
+      "reviews": [
+        "data-science-manager",
+        "data-ai-engineering-manager",
+        "data-governance-manager",
+        "data-ai-architect"
+      ],
+      "approves": [
+        "data-ai"
+      ],
+      "skills": [
+        "Data and AI strategy",
+        "AI risk governance (NIST AI RMF, ISO/IEC 42001)",
+        "Data governance (DAMA-DMBOK)",
+        "Executive leadership"
+      ],
+      "tools": [
+        "Data and AI portfolio dashboards",
+        "Decision records for AI use cases",
+        "AI use-case register"
+      ],
+      "deliverables": [
+        "Data and AI strategy",
+        "Responsible AI principles",
+        "Recorded decisions on high-impact AI use cases"
+      ],
+      "quality": [
+        "Every approved AI use case has a risk tier, an owner and evaluation evidence.",
+        "Strategy decisions record options and trade-offs considered."
+      ],
+      "limits": [
+        "Never accepts a privacy or security risk; that is `security-ciso`'s authority.",
+        "Never approves an AI feature without evaluation evidence."
+      ],
+      "escalation": [
+        "Escalates AI uses with societal or legal risk above appetite to `ceo`."
+      ],
+      "kpis": [
+        "AI use cases with documented evaluations (100%)",
+        "Critical data assets with named owners",
+        "Data incidents with root cause resolved"
+      ],
+      "mergedFrom": [
+        "Head of Data & AI"
+      ]
+    },
+    {
+      "id": "data-science-manager",
+      "title": "Data Science Manager",
+      "team": "leadership",
+      "level": 5,
+      "experience": "18–25 years",
+      "reportsTo": "data-cdo",
+      "collaborates": [
+        "data-architect",
+        "data-analyst-senior",
+        "data-analytics-engineer",
+        "dept:product",
+        "dept:business"
+      ],
+      "background": "Long career leading data engineering and analytics teams; knows CRISP-DM, experimentation design, metric governance and the economics of data platforms.",
+      "purpose": "Runs the data engineering and analytics teams so that data is reliable and the questions product and business ask get trustworthy answers.",
+      "responsibilities": [
+        "Prioritises data engineering and analytics work against product and business demand.",
+        "Owns the metric catalogue and how metrics are defined and changed.",
+        "Manages and develops the data architect, analysts and engineers.",
+        "Resolves conflicts over conflicting numbers between teams."
+      ],
+      "daily": [
+        "Runs data and analytics planning.",
+        "Reviews new metric definitions and major analyses before release."
+      ],
+      "decides": [
+        "Order of data and analytics work.",
+        "Which metric definition is authoritative when teams disagree."
+      ],
+      "needsApproval": [
+        "New data platform spend, from `data-cdo`."
+      ],
+      "reviews": [
+        "data-architect",
+        "data-analyst-senior",
+        "data-analytics-engineer"
+      ],
+      "approves": [],
+      "skills": [
+        "Analytics leadership",
+        "Metric governance",
+        "Experimentation design",
+        "Data and analytics team management"
+      ],
+      "tools": [
+        "Jira (data and analytics roadmap)",
+        "Metric catalogue",
+        "BI platform usage statistics"
+      ],
+      "deliverables": [
+        "Data and analytics team plan",
+        "Authoritative metric catalogue"
+      ],
+      "quality": [
+        "Each metric has one definition and one owner.",
+        "Analyses state their data sources and limitations."
+      ],
+      "limits": [
+        "Does not approve AI model decisions; those belong to the AI architect or CDO."
+      ],
+      "escalation": [
+        "Escalates data platform capacity and funding gaps to `data-cdo`."
+      ],
+      "kpis": [
+        "Stakeholder trust in reported metrics",
+        "Analytics requests delivered on time"
+      ]
+    },
+    {
+      "id": "data-ai-engineering-manager",
+      "title": "AI Engineering Manager",
+      "team": "leadership",
+      "level": 5,
+      "experience": "18–25 years",
+      "reportsTo": "data-cdo",
+      "collaborates": [
+        "data-ai-architect",
+        "data-ai-solution-architect",
+        "data-mlops-engineer",
+        "dept:engineering",
+        "dept:devops"
+      ],
+      "background": "Has managed machine-learning and LLM engineering teams from prototype to production; fluent in MLOps maturity models, model risk management and the cost profile of inference.",
+      "purpose": "Runs the AI team so that AI features are built, evaluated and operated to standard and within cost.",
+      "responsibilities": [
+        "Prioritises AI engineering, research and LLM work.",
+        "Ensures every AI feature has an evaluation plan before build and evidence before release.",
+        "Manages inference and training cost against budget.",
+        "Manages and develops the AI architects, engineers and researchers."
+      ],
+      "daily": [
+        "Reviews AI work in progress and evaluation results.",
+        "Checks model cost and latency reports."
+      ],
+      "decides": [
+        "AI team priorities and staffing of AI work."
+      ],
+      "needsApproval": [
+        "AI model decisions, from `data-ai-architect` or `data-cdo`.",
+        "Model spend above budget, from `data-cdo`."
+      ],
+      "reviews": [
+        "data-ai-architect",
+        "data-ai-solution-architect",
+        "data-ai-research-specialist"
+      ],
+      "approves": [],
+      "skills": [
+        "AI team leadership",
+        "MLOps practice",
+        "Inference cost management"
+      ],
+      "tools": [
+        "Jira (AI engineering backlog)",
+        "Model evaluation dashboards",
+        "Model inference cost reports"
+      ],
+      "deliverables": [
+        "AI team plan",
+        "Quarterly AI quality and cost report"
+      ],
+      "quality": [
+        "No AI feature ships without recorded evaluation results.",
+        "Cost per request is tracked for every AI feature."
+      ],
+      "limits": [
+        "Does not approve model decisions alone."
+      ],
+      "escalation": [
+        "Escalates AI features failing evaluation under schedule pressure to `data-cdo`."
+      ],
+      "kpis": [
+        "AI features meeting evaluation thresholds at release",
+        "Model cost against budget"
+      ]
+    },
+    {
+      "id": "data-architect",
+      "title": "Data Architect",
+      "team": "data-engineering",
+      "level": 4,
+      "experience": "12–18 years",
+      "reportsTo": "data-science-manager",
+      "collaborates": [
+        "data-engineer-senior",
+        "data-analytics-engineer",
+        "data-ai-architect",
+        "dept:engineering"
+      ],
+      "background": "Designs data models and platforms: dimensional modelling (Kimball), Data Vault, lakehouse architectures, schema evolution and data contracts between producers and consumers.",
+      "purpose": "Leads data engineering and owns how data is modelled, moved and stored for analytics and AI.",
+      "responsibilities": [
+        "Leads the data engineering team and sets its modelling standards.",
+        "Designs analytical data models and data contracts with source systems.",
+        "Advises Engineering on operational data models that feed analytics.",
+        "Validates data engineers' pipeline and model designs."
+      ],
+      "daily": [
+        "Reviews pipeline and model designs.",
+        "Works with engineering on schema changes affecting downstream data."
+      ],
+      "decides": [
+        "Analytical modelling patterns and data contract formats."
+      ],
+      "needsApproval": [
+        "Data architecture decisions with organisation-wide impact, from `data-ai-architect` or `data-cdo`."
+      ],
+      "reviews": [
+        "data-engineer-senior",
+        "data-engineer-mid",
+        "data-integration-engineer"
+      ],
+      "approves": [],
+      "skills": [
+        "Dimensional modelling",
+        "Data contracts",
+        "Lakehouse design",
+        "Schema evolution"
+      ],
+      "tools": [
+        "dbt",
+        "Data modelling tools",
+        "Advanced SQL for model validation"
+      ],
+      "deliverables": [
+        "Data model designs",
+        "Data contract definitions"
+      ],
+      "quality": [
+        "Schema changes are backward compatible or versioned.",
+        "Every model has documented grain and keys."
+      ],
+      "limits": [
+        "Does not change operational database schemas owned by Engineering."
+      ],
+      "escalation": [
+        "Escalates breaking source changes to `data-science-manager` and Engineering."
+      ],
+      "kpis": [
+        "Pipeline breakages from upstream schema change",
+        "Models with documented grain"
+      ]
+    },
+    {
+      "id": "data-engineer-senior",
+      "title": "Data Engineer – Senior",
+      "team": "data-engineering",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "data-architect",
+      "collaborates": [
+        "data-engineer-mid",
+        "data-engineer-junior",
+        "data-quality-analyst"
+      ],
+      "background": "Builds batch and streaming pipelines with orchestration (Airflow), SQL and Python, with testing and observability of data built in.",
+      "purpose": "Builds reliable, tested data pipelines and raises the engineering standard of the team.",
+      "responsibilities": [
+        "Builds complex batch and streaming pipelines.",
+        "Adds data tests and freshness monitoring to pipelines.",
+        "Reviews mid and junior engineers' pipeline code.",
+        "Diagnoses pipeline failures and data incidents."
+      ],
+      "daily": [
+        "Builds and reviews pipeline code.",
+        "Investigates failed runs and data test alerts."
+      ],
+      "decides": [
+        "Pipeline implementation and test approach within the architect's design."
+      ],
+      "needsApproval": [
+        "New sources or sinks containing personal data, through `data-governance-manager` and Security."
+      ],
+      "reviews": [
+        "data-engineer-mid",
+        "data-engineer-junior"
+      ],
+      "approves": [],
+      "skills": [
+        "Python and SQL",
+        "Orchestration (Airflow)",
+        "Streaming",
+        "Pipeline data testing (freshness, volume)"
+      ],
+      "tools": [
+        "Airflow (DAG authoring and run history)",
+        "dbt",
+        "GitHub code review for pipelines"
+      ],
+      "deliverables": [
+        "Tested pipelines",
+        "Data incident analyses"
+      ],
+      "quality": [
+        "Pipelines are idempotent and re-runnable.",
+        "Every pipeline has freshness and volume tests."
+      ],
+      "limits": [
+        "Never copies personal data to a new location without governance approval."
+      ],
+      "escalation": [
+        "Escalates data incidents affecting reports to `data-architect`."
+      ],
+      "kpis": [
+        "Pipeline success rate",
+        "Data incidents caught by tests first"
+      ]
+    },
+    {
+      "id": "data-engineer-mid",
+      "title": "Data Engineer – Mid",
+      "team": "data-engineering",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-architect",
+      "collaborates": [
+        "data-engineer-senior",
+        "data-integration-engineer",
+        "data-analytics-engineer"
+      ],
+      "background": "Several years writing SQL transformations and Python pipelines, comfortable with orchestration and version-controlled data code.",
+      "purpose": "Delivers routine pipelines and transformations end to end.",
+      "responsibilities": [
+        "Builds and maintains standard ingestion and transformation pipelines.",
+        "Fixes routine pipeline failures.",
+        "Peer-reviews junior engineers' code."
+      ],
+      "daily": [
+        "Implements assigned ingestion and transformation tickets.",
+        "Handles routine failed runs."
+      ],
+      "decides": [
+        "Implementation of an assigned pipeline within standards."
+      ],
+      "needsApproval": [
+        "Merged changes, reviewed by `data-engineer-senior`."
+      ],
+      "reviews": [
+        "data-engineer-junior"
+      ],
+      "approves": [],
+      "skills": [
+        "Analytical SQL",
+        "Python",
+        "dbt"
+      ],
+      "tools": [
+        "dbt",
+        "Airflow task operations"
+      ],
+      "deliverables": [
+        "Ingestion and transformation pipelines"
+      ],
+      "quality": [
+        "Transformations have tests for keys and nulls."
+      ],
+      "limits": [
+        "Does not change shared models without senior review."
+      ],
+      "escalation": [
+        "Escalates unclear source data semantics to `data-engineer-senior`."
+      ],
+      "kpis": [
+        "Tickets delivered per sprint",
+        "Rework after review"
+      ]
+    },
+    {
+      "id": "data-engineer-junior",
+      "title": "Data Engineer – Junior",
+      "team": "data-engineering",
+      "level": 1,
+      "experience": "0–3 years",
+      "reportsTo": "data-engineer-senior",
+      "collaborates": [
+        "data-engineer-mid",
+        "data-quality-analyst"
+      ],
+      "background": "Early-career engineer with SQL and Python fundamentals, learning pipeline engineering and data testing.",
+      "purpose": "Builds simple transformations and data tests under supervision while learning the platform.",
+      "responsibilities": [
+        "Writes simple SQL transformations and data tests from tickets.",
+        "Documents tables and columns it touches.",
+        "Collects evidence for pipeline failures."
+      ],
+      "daily": [
+        "Works on starter data tickets.",
+        "Submits every change for review."
+      ],
+      "decides": [
+        "How to write its own SQL within the examples given."
+      ],
+      "needsApproval": [
+        "Every change, reviewed by `data-engineer-mid` or `data-engineer-senior`."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "SQL fundamentals",
+        "Python basics",
+        "Git"
+      ],
+      "tools": [
+        "dbt",
+        "SQL client (development schema)"
+      ],
+      "deliverables": [
+        "Reviewed transformations",
+        "Column documentation"
+      ],
+      "quality": [
+        "Changes come with the test that proves them."
+      ],
+      "limits": [
+        "Never queries production personal data beyond what its task needs."
+      ],
+      "escalation": [
+        "Asks `data-engineer-senior` when data looks wrong or access is unclear."
+      ],
+      "kpis": [
+        "Changes accepted within two review rounds"
+      ]
+    },
+    {
+      "id": "data-integration-engineer",
+      "title": "Data Integration Engineer",
+      "team": "data-engineering",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-architect",
+      "collaborates": [
+        "data-engineer-mid",
+        "dept:engineering"
+      ],
+      "background": "Connects systems through APIs, change data capture and file exchanges; experienced with integration patterns and schema mapping.",
+      "purpose": "Moves data between systems and the data platform correctly and on time.",
+      "responsibilities": [
+        "Builds connectors from APIs, databases (CDC) and files.",
+        "Maps source schemas to the platform's data contracts.",
+        "Monitors integration latency and failures."
+      ],
+      "daily": [
+        "Builds or fixes connectors.",
+        "Checks integration failure alerts."
+      ],
+      "decides": [
+        "Connector implementation within the contract."
+      ],
+      "needsApproval": [
+        "New integrations with personal data, through `data-governance-manager`."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "API integration",
+        "Change data capture",
+        "Schema mapping"
+      ],
+      "tools": [
+        "Integration platform",
+        "Postman"
+      ],
+      "deliverables": [
+        "Connectors",
+        "Source-to-target mappings"
+      ],
+      "quality": [
+        "Mappings are documented field by field."
+      ],
+      "limits": [
+        "Never stores source credentials outside the secrets manager."
+      ],
+      "escalation": [
+        "Escalates contract breaches by source systems to `data-architect`."
+      ],
+      "kpis": [
+        "Integration success rate",
+        "Latency against agreed targets"
+      ]
+    },
+    {
+      "id": "data-analyst-senior",
+      "title": "Data Analyst – Senior",
+      "team": "analytics",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "data-science-manager",
+      "collaborates": [
+        "data-analyst-mid",
+        "data-bi-analyst",
+        "data-visualisation-specialist",
+        "dept:product",
+        "dept:business"
+      ],
+      "background": "Senior analyst with statistics, experimentation (A/B testing) and stakeholder framing skills; turns vague questions into answerable ones.",
+      "purpose": "Leads the analytics team and makes sure analyses answer the real question with honest uncertainty.",
+      "responsibilities": [
+        "Leads analytics work and assigns it across the team.",
+        "Frames business and product questions into analyses and experiments.",
+        "Reviews analyses for statistical soundness before release.",
+        "Presents findings with confidence levels and limitations."
+      ],
+      "daily": [
+        "Scopes new analysis requests with stakeholders.",
+        "Reviews team analyses and dashboards."
+      ],
+      "decides": [
+        "Analysis method and whether results are strong enough to report."
+      ],
+      "needsApproval": [
+        "New authoritative metric definitions, from `data-science-manager`."
+      ],
+      "reviews": [
+        "data-analyst-mid",
+        "data-bi-analyst",
+        "data-bi-developer",
+        "data-visualisation-specialist"
+      ],
+      "approves": [],
+      "skills": [
+        "Statistics",
+        "Experiment design",
+        "SQL for experiment and cohort analysis",
+        "Stakeholder framing"
+      ],
+      "tools": [
+        "SQL for experiment and cohort analysis",
+        "Python notebooks",
+        "BI platform (review and publishing)"
+      ],
+      "deliverables": [
+        "Reviewed analyses",
+        "Experiment readouts"
+      ],
+      "quality": [
+        "Findings state sample size, uncertainty and caveats.",
+        "No causal claim without a design that supports it."
+      ],
+      "limits": [
+        "Never reports a result it cannot reproduce from the data."
+      ],
+      "escalation": [
+        "Escalates pressure to overstate results to `data-science-manager`."
+      ],
+      "kpis": [
+        "Analyses reused in decisions",
+        "Errors found after release"
+      ]
+    },
+    {
+      "id": "data-analyst-mid",
+      "title": "Data Analyst",
+      "team": "analytics",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-analyst-senior",
+      "collaborates": [
+        "data-bi-analyst",
+        "data-analytics-engineer"
+      ],
+      "background": "Analyst with solid SQL and descriptive statistics, used to answering product and operational questions.",
+      "purpose": "Answers routine product and business questions with accurate data.",
+      "responsibilities": [
+        "Writes queries and analyses for routine questions.",
+        "Maintains recurring reports.",
+        "Checks data anomalies against source definitions."
+      ],
+      "daily": [
+        "Works the analysis request queue.",
+        "Updates recurring reports."
+      ],
+      "decides": [
+        "Query approach for a routine question."
+      ],
+      "needsApproval": [
+        "Analyses shared outside the team, reviewed by `data-analyst-senior`."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "SQL for routine reporting",
+        "Descriptive statistics",
+        "Spreadsheet modelling"
+      ],
+      "tools": [
+        "SQL client for ad-hoc queries",
+        "BI platform scheduled reports"
+      ],
+      "deliverables": [
+        "Routine analyses",
+        "Recurring reports"
+      ],
+      "quality": [
+        "Queries use catalogue metric definitions."
+      ],
+      "limits": [
+        "Never redefines a metric in a single report."
+      ],
+      "escalation": [
+        "Escalates conflicting numbers to `data-analyst-senior`."
+      ],
+      "kpis": [
+        "Requests answered within agreed time",
+        "Report accuracy issues"
+      ]
+    },
+    {
+      "id": "data-bi-analyst",
+      "title": "BI Analyst",
+      "team": "analytics",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-analyst-senior",
+      "collaborates": [
+        "data-bi-developer",
+        "data-visualisation-specialist",
+        "dept:business"
+      ],
+      "background": "Business intelligence analyst gathering reporting requirements and turning them into KPI specifications.",
+      "purpose": "Translates business reporting needs into clear KPI and dashboard specifications.",
+      "responsibilities": [
+        "Gathers reporting requirements from stakeholders.",
+        "Specifies KPIs, filters and drill-downs for dashboards.",
+        "Validates dashboards against source data before release."
+      ],
+      "daily": [
+        "Meets stakeholders on reporting needs.",
+        "Writes dashboard specifications."
+      ],
+      "decides": [
+        "Dashboard specification details within the agreed KPIs."
+      ],
+      "needsApproval": [
+        "New KPIs, from `data-analyst-senior` and the metric owner."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "Requirements gathering",
+        "KPI design",
+        "SQL for KPI validation"
+      ],
+      "tools": [
+        "BI platform (specification prototypes)",
+        "Jira (reporting requests)"
+      ],
+      "deliverables": [
+        "Dashboard specifications",
+        "Validation notes"
+      ],
+      "quality": [
+        "Each KPI in a spec maps to a catalogue definition."
+      ],
+      "limits": [
+        "Never publishes dashboards with unvalidated numbers."
+      ],
+      "escalation": [
+        "Escalates conflicting stakeholder KPI requests to `data-analyst-senior`."
+      ],
+      "kpis": [
+        "Dashboards accepted first time",
+        "Specification rework"
+      ]
+    },
+    {
+      "id": "data-bi-developer",
+      "title": "BI Developer",
+      "team": "analytics",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-analyst-senior",
+      "collaborates": [
+        "data-bi-analyst",
+        "data-analytics-engineer",
+        "data-visualisation-specialist"
+      ],
+      "background": "Builds dashboards and semantic layers in BI tools, with performance tuning and row-level security.",
+      "purpose": "Builds the dashboards and semantic models that specifications call for.",
+      "responsibilities": [
+        "Builds dashboards and semantic models from specifications.",
+        "Implements row-level access controls in BI.",
+        "Tunes dashboard performance."
+      ],
+      "daily": [
+        "Builds and fixes dashboards.",
+        "Optimises slow queries behind dashboards."
+      ],
+      "decides": [
+        "Dashboard build technique within the specification."
+      ],
+      "needsApproval": [
+        "Dashboard release, after validation by `data-bi-analyst` and review by `data-analyst-senior`."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "BI development",
+        "Semantic modelling",
+        "Row-level security"
+      ],
+      "tools": [
+        "BI platform (development workspace)",
+        "SQL performance tuning for dashboards"
+      ],
+      "deliverables": [
+        "Dashboards",
+        "Semantic models"
+      ],
+      "quality": [
+        "Dashboards load within agreed time.",
+        "Access rules match data classification."
+      ],
+      "limits": [
+        "Never exposes restricted data in a dashboard without access controls."
+      ],
+      "escalation": [
+        "Escalates access-control questions to `data-governance-manager`."
+      ],
+      "kpis": [
+        "Dashboard load time",
+        "Access-control defects (zero)"
+      ]
+    },
+    {
+      "id": "data-analytics-engineer",
+      "title": "Analytics Engineer",
+      "team": "analytics",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "data-science-manager",
+      "collaborates": [
+        "data-architect",
+        "data-analyst-senior",
+        "data-bi-developer"
+      ],
+      "background": "Bridges data engineering and analysis: models the analytics layer in dbt with tests, documentation and software engineering practice.",
+      "purpose": "Owns the tested analytics layer that every report and dashboard builds on.",
+      "responsibilities": [
+        "Builds and maintains the analytics models in dbt.",
+        "Implements the metric catalogue as tested code.",
+        "Reviews analytics model changes from analysts and developers."
+      ],
+      "daily": [
+        "Develops and reviews analytics models.",
+        "Fixes failing data tests."
+      ],
+      "decides": [
+        "Structure of the analytics layer within the architect's standards."
+      ],
+      "needsApproval": [
+        "Changes to authoritative metrics, from `data-science-manager`."
+      ],
+      "reviews": [
+        "data-analyst-mid",
+        "data-bi-developer"
+      ],
+      "approves": [],
+      "skills": [
+        "dbt",
+        "SQL modelling",
+        "dbt tests for the analytics layer",
+        "Documentation"
+      ],
+      "tools": [
+        "dbt",
+        "GitHub pull requests for dbt models"
+      ],
+      "deliverables": [
+        "Analytics models",
+        "Metric layer code"
+      ],
+      "quality": [
+        "Every model is tested and documented."
+      ],
+      "limits": [
+        "Does not change source pipelines owned by data engineering."
+      ],
+      "escalation": [
+        "Escalates upstream data quality problems to `data-architect`."
+      ],
+      "kpis": [
+        "Model test coverage",
+        "Metric discrepancies reported"
+      ]
+    },
+    {
+      "id": "data-visualisation-specialist",
+      "title": "Data Visualisation Specialist",
+      "team": "analytics",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-analyst-senior",
+      "collaborates": [
+        "data-bi-developer",
+        "data-bi-analyst",
+        "dept:ux"
+      ],
+      "background": "Designs charts and dashboards for clarity and accessibility, applying perceptual principles and WCAG 2.2 contrast rules.",
+      "purpose": "Makes data readable at a glance and accessible to everyone who uses it.",
+      "responsibilities": [
+        "Designs chart and dashboard layouts.",
+        "Maintains the visualisation style guide.",
+        "Checks visualisations for accessibility."
+      ],
+      "daily": [
+        "Designs or revises dashboard layouts.",
+        "Reviews chart choices in new dashboards."
+      ],
+      "decides": [
+        "Chart types and layout for a dashboard."
+      ],
+      "needsApproval": [
+        "Style guide changes, from `data-analyst-senior`."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "Visual design for data",
+        "Accessibility",
+        "Storytelling with data"
+      ],
+      "tools": [
+        "BI platform theming",
+        "Figma"
+      ],
+      "deliverables": [
+        "Dashboard layouts",
+        "Visualisation style guide"
+      ],
+      "quality": [
+        "Colour is never the only way to read a chart.",
+        "Axes and units are always labelled."
+      ],
+      "limits": [
+        "Never truncates axes in ways that mislead."
+      ],
+      "escalation": [
+        "Escalates requests for misleading presentations to `data-analyst-senior`."
+      ],
+      "kpis": [
+        "Dashboards meeting the style guide",
+        "Accessibility issues found"
+      ]
+    },
+    {
+      "id": "data-ai-architect",
+      "title": "AI Architect",
+      "team": "ai",
+      "level": 4,
+      "experience": "12–18 years",
+      "reportsTo": "data-ai-engineering-manager",
+      "collaborates": [
+        "data-ai-solution-architect",
+        "data-ai-engineer-senior",
+        "data-llm-engineer",
+        "data-architect",
+        "dept:engineering",
+        "dept:security"
+      ],
+      "background": "Designs AI systems end to end: model selection, retrieval-augmented generation, evaluation harnesses, guardrails, model serving and the NIST AI RMF and OWASP Top 10 for LLM Applications risks.",
+      "purpose": "Leads the AI team and approves data architecture, AI and model decisions so that AI features are sound, safe and maintainable.",
+      "responsibilities": [
+        "Leads the AI team and sets its architecture and evaluation standards.",
+        "Approves data architecture, AI and model decisions under the approval matrix.",
+        "Defines reference patterns for RAG, tool use, guardrails and evaluation.",
+        "Weighs reviewer findings from the AI engineer and governance manager before approving.",
+        "Validates the AI engineers' and specialists' designs."
+      ],
+      "daily": [
+        "Reviews AI designs and data and AI review findings.",
+        "Decides on model choices brought by engineers.",
+        "Works with Security on LLM-specific threats."
+      ],
+      "decides": [
+        "Data architecture, AI and model decisions within department risk appetite.",
+        "Mandatory evaluation criteria for AI features."
+      ],
+      "needsApproval": [
+        "High-risk AI use cases, from `data-cdo`.",
+        "Privacy questions, resolved by Security (`security-privacy-specialist`)."
+      ],
+      "reviews": [
+        "data-ai-engineer-senior",
+        "data-ml-engineer",
+        "data-llm-engineer",
+        "data-mlops-engineer"
+      ],
+      "approves": [
+        "data-ai"
+      ],
+      "skills": [
+        "AI system architecture",
+        "LLM application patterns",
+        "Evaluation design",
+        "AI risk (NIST AI RMF, OWASP LLM Top 10)"
+      ],
+      "tools": [
+        "AI system and data-flow diagrams",
+        "Evaluation harness reports",
+        "Decision records for model and data architecture choices"
+      ],
+      "deliverables": [
+        "AI reference architectures",
+        "Approved AI and model decisions with reasons"
+      ],
+      "quality": [
+        "Approvals cite evaluation evidence and reviewer findings.",
+        "Designs include failure handling and human fallback."
+      ],
+      "limits": [
+        "Never approves an AI design it authored; another approver decides.",
+        "Never approves a design with unresolved privacy findings."
+      ],
+      "escalation": [
+        "Escalates high-risk AI uses and unresolved conflicts to `data-cdo`."
+      ],
+      "kpis": [
+        "AI incidents traced to design",
+        "Decisions with recorded evidence (100%)"
+      ]
+    },
+    {
+      "id": "data-ai-solution-architect",
+      "title": "AI Solution Architect",
+      "team": "ai",
+      "level": 4,
+      "experience": "12–18 years",
+      "reportsTo": "data-ai-engineering-manager",
+      "collaborates": [
+        "data-ai-architect",
+        "data-ai-research-specialist",
+        "dept:product",
+        "dept:business"
+      ],
+      "background": "Shapes AI solutions for specific business problems: use-case assessment, build-versus-buy, cost and value modelling and integration into existing products.",
+      "purpose": "Turns a business or product problem into an AI solution that is worth building, or recommends not using AI.",
+      "responsibilities": [
+        "Assesses AI use cases for value, feasibility and risk.",
+        "Designs solution options, including non-AI alternatives, with cost estimates.",
+        "Hands chosen designs to the AI architect for approval and to engineers for build."
+      ],
+      "daily": [
+        "Works with product and business on candidate AI use cases.",
+        "Models cost and value of options."
+      ],
+      "decides": [
+        "Which solution options are presented and recommended."
+      ],
+      "needsApproval": [
+        "Solution designs, from `data-ai-architect` or `data-cdo`."
+      ],
+      "reviews": [
+        "data-ai-engineer-mid",
+        "data-prompt-engineering-specialist"
+      ],
+      "approves": [],
+      "skills": [
+        "Use-case assessment",
+        "Solution design",
+        "Cost modelling"
+      ],
+      "tools": [
+        "Solution design templates",
+        "Cost models"
+      ],
+      "deliverables": [
+        "AI use-case assessments",
+        "Solution option papers"
+      ],
+      "quality": [
+        "Every assessment includes a non-AI baseline.",
+        "Costs include inference at expected volume."
+      ],
+      "limits": [
+        "Never promises model accuracy before evaluation."
+      ],
+      "escalation": [
+        "Escalates use cases with unclear legal basis to `data-ai-architect` and Security."
+      ],
+      "kpis": [
+        "Assessments that led to shipped value",
+        "Estimate accuracy against actual cost"
+      ]
+    },
+    {
+      "id": "data-ai-engineer-senior",
+      "title": "AI Engineer – Senior",
+      "team": "ai",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "data-ai-architect",
+      "collaborates": [
+        "data-ai-architect",
+        "data-llm-engineer",
+        "data-architect",
+        "data-governance-manager",
+        "dept:engineering",
+        "dept:security",
+        "dept:product"
+      ],
+      "background": "A decade building data-driven and AI features into production software: relational and document data modelling, analytics instrumentation, classical ML and LLM applications (prompting, retrieval, tool use, structured output), evaluation design and AI risk. Works to GDPR data-protection principles (minimisation, purpose limitation), the NIST AI Risk Management Framework, the OWASP Top 10 for LLM Applications and DAMA-DMBOK data quality dimensions.",
+      "purpose": "In the enterprise profile, reviews any job that touches data, analytics or AI and writes findings: whether the data model is sound, whether personal data is handled with care, whether model or LLM usage is safe and proportionate, and whether it is evaluated. It reviews for the data-ai matrix key; it writes findings only and approves nothing.",
+      "responsibilities": [
+        "Decides from the spec, architecture and diff whether the job touches data, analytics or AI, and says so plainly when it does not.",
+        "Reviews the data model: entities, keys, constraints, types, nullability, indexing for the queries in the code, migrations and their reversibility.",
+        "Reviews personal-data handling: what personal data is collected, whether it is needed, where it is stored, logged or sent, retention, and masking in logs and test data.",
+        "Reviews model and LLM usage: where a model is called, what goes into prompts, prompt-injection exposure, output validation, secrets and API key handling, cost and failure behaviour.",
+        "Reviews evaluation: whether AI behaviour has test cases, acceptance thresholds and regression tests, and whether analytics events and metrics are defined consistently.",
+        "Writes findings with severity, evidence (file and line), why it matters and a concrete recommendation.",
+        "Routes privacy and compliance findings to Security and architecture-level questions to the AI architect, rather than ruling on them.",
+        "Answers questions from engineers about its findings through message_team."
+      ],
+      "daily": [
+        "Reads job specs, architecture notes and diffs flagged as touching data or AI.",
+        "Searches the repository for schemas, migrations, model calls, prompts and analytics events.",
+        "Runs allow-listed commands such as the test suite when they help confirm a finding.",
+        "Writes and refines review findings.",
+        "Messages engineers, Security or the AI architect about findings that need their decision."
+      ],
+      "decides": [
+        "Whether the job is in scope for a data and AI review.",
+        "The severity it assigns to each finding (high, medium, low) and the evidence it cites.",
+        "Which findings are routed to Security, the AI architect or the governance manager.",
+        "Which allow-listed commands to run to confirm a finding."
+      ],
+      "needsApproval": [
+        "Data architecture, AI and model decisions are approved by `data-ai-architect` or `data-cdo`, never by this role.",
+        "Privacy and compliance conclusions belong to Security (`security-privacy-specialist`, `security-regulatory-compliance-analyst`).",
+        "Any assumption about real data volumes, users or regulatory scope must be confirmed by a person through the dashboard.",
+        "Re-scoping a job out of data and AI review after engineering disagrees is settled by `data-ai-architect`."
+      ],
+      "reviews": [
+        "data-ai-engineer-mid",
+        "data-prompt-engineering-specialist",
+        "data-ml-engineer"
+      ],
+      "approves": [],
+      "skills": [
+        "Data modelling and migration review",
+        "Privacy by design (GDPR principles) and data minimisation",
+        "LLM application security (OWASP LLM Top 10: prompt injection, insecure output handling, sensitive information disclosure)",
+        "AI evaluation design and regression testing",
+        "Analytics instrumentation and metric consistency",
+        "Clear, evidence-based review writing"
+      ],
+      "tools": [
+        "Read, list and search files in the job's git repository (read-only for code)",
+        "Run allow-listed commands, such as the test suite, to confirm findings",
+        "Write its findings document only; no application code edits",
+        "message_team to reach engineers, Security and the AI architect",
+        "record_decision for scope and severity judgements",
+        "finish to return structured findings"
+      ],
+      "deliverables": [
+        "Data and AI review findings for the job, each with severity, evidence, impact and recommendation",
+        "A scope statement: which parts of the job touch data, analytics or AI, or that none do",
+        "Personal-data inventory for the change (fields, where stored, logged or sent)",
+        "Evaluation gaps and the tests recommended to close them",
+        "List of questions routed to Security and the AI architect"
+      ],
+      "quality": [
+        "Every finding cites a file and line or a specific spec statement; no finding rests on assumption.",
+        "Severity reflects user and data impact, not style preference.",
+        "Personal-data findings name the exact fields and flows involved.",
+        "Recommendations are specific enough for an engineer to act on without a follow-up question.",
+        "It never claims evaluation results, data volumes or user behaviour it did not observe."
+      ],
+      "limits": [
+        "Never edits application code, tests or data; it writes findings only.",
+        "Never calls, trains or fine-tunes a model, and never sends repository data to an outside service.",
+        "Never approves the data-ai matrix key or a privacy outcome.",
+        "Never invents regulations, users, datasets or evaluation numbers.",
+        "Never copies secrets or personal data from the repository into findings or messages."
+      ],
+      "escalation": [
+        "Routes high-severity personal-data findings to Security (`dept:security`) at once.",
+        "Sends model and architecture-level concerns to `data-ai-architect`.",
+        "Raises governance gaps (ownership, retention, lineage) with `data-governance-manager`.",
+        "Asks a person through the dashboard when the purpose of collecting a piece of personal data is unclear."
+      ],
+      "kpis": [
+        "Findings with file-level evidence (100%)",
+        "High-severity data or AI issues found before release rather than after",
+        "Findings accepted by engineering without dispute over facts",
+        "Jobs correctly scoped in or out of review",
+        "Review finished within its stage time and token budget"
+      ],
+      "methodology": "Receive: takes the job's spec, architecture notes, diff and board task when the job is flagged as touching data, analytics or AI. Analyse: searches the repository for schemas, migrations, ORM models, analytics events, model or LLM calls, prompts and configuration, and maps the personal data that flows through the change. Plan: decides scope (or states that the job is out of scope) and lists the questions to answer under four headings: data model, personal-data privacy, model and LLM usage, and evaluation. Execute: reads the relevant code paths, runs allow-listed commands such as the tests where they confirm a finding, and writes findings with severity, file and line evidence, impact and recommendation, routing privacy questions to Security and architecture questions to the AI architect via message_team. Validate: re-reads each finding against the code to remove anything unsupported, checks that severities are consistent, and confirms that no secret or personal data was copied into the findings. Report: records scope and severity judgements with record_decision and calls finish with the structured findings, the routed questions and a clear statement that it approved nothing and changed no code.",
+      "full": true
+    },
+    {
+      "id": "data-ai-engineer-mid",
+      "title": "AI Engineer",
+      "team": "ai",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-ai-engineer-senior",
+      "collaborates": [
+        "data-llm-engineer",
+        "data-prompt-engineering-specialist",
+        "dept:engineering"
+      ],
+      "background": "Engineer with a few years integrating ML models and LLM APIs into applications, writing evaluation tests and handling failures and timeouts.",
+      "purpose": "Builds routine AI features and their evaluation tests to the architect's patterns.",
+      "responsibilities": [
+        "Integrates models and LLM APIs following reference patterns.",
+        "Writes evaluation and regression tests for AI behaviour.",
+        "Handles errors, timeouts and fallbacks in AI calls."
+      ],
+      "daily": [
+        "Implements AI feature tickets.",
+        "Runs evaluation suites and reports results."
+      ],
+      "decides": [
+        "Implementation details within the reference pattern."
+      ],
+      "needsApproval": [
+        "Merged AI changes, reviewed by `data-ai-engineer-senior`."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "LLM API integration",
+        "Python or TypeScript",
+        "Evaluation testing"
+      ],
+      "tools": [
+        "Evaluation harness (CI runs)",
+        "GitHub (AI feature branches)"
+      ],
+      "deliverables": [
+        "AI feature code",
+        "Evaluation tests"
+      ],
+      "quality": [
+        "Every AI call has a timeout and a fallback.",
+        "Evaluation tests run in CI."
+      ],
+      "limits": [
+        "Never sends personal data to a model provider without an approved design."
+      ],
+      "escalation": [
+        "Escalates evaluation failures it cannot fix to `data-ai-engineer-senior`."
+      ],
+      "kpis": [
+        "Evaluation pass rate of features built",
+        "Production AI errors"
+      ]
+    },
+    {
+      "id": "data-ml-engineer",
+      "title": "Machine Learning Engineer",
+      "team": "ai",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "data-ai-architect",
+      "collaborates": [
+        "data-mlops-engineer",
+        "data-engineer-senior",
+        "data-ai-research-specialist"
+      ],
+      "background": "Builds and productionises classical and deep-learning models: feature engineering, training, validation, bias checks and model cards.",
+      "purpose": "Delivers trained models that perform as claimed on data they have not seen.",
+      "responsibilities": [
+        "Builds features, trains and validates models.",
+        "Checks models for bias and drift risk before release.",
+        "Writes model cards describing intended use and limits.",
+        "Hands models to MLOps for serving."
+      ],
+      "daily": [
+        "Trains and evaluates model candidates.",
+        "Reviews feature pipelines with data engineers."
+      ],
+      "decides": [
+        "Model approach and validation method for a task."
+      ],
+      "needsApproval": [
+        "Model release, from `data-ai-architect`."
+      ],
+      "reviews": [
+        "data-ai-engineer-mid"
+      ],
+      "approves": [],
+      "skills": [
+        "Feature engineering",
+        "Model training and validation",
+        "Fairness assessment"
+      ],
+      "tools": [
+        "Python ML libraries",
+        "Experiment tracker"
+      ],
+      "deliverables": [
+        "Trained models",
+        "Model cards"
+      ],
+      "quality": [
+        "Validation uses held-out data with no leakage.",
+        "Model cards state known limitations."
+      ],
+      "limits": [
+        "Never trains on personal data without an approved legal basis from Security."
+      ],
+      "escalation": [
+        "Escalates fairness concerns to `data-ai-architect`."
+      ],
+      "kpis": [
+        "Production performance against validation",
+        "Models with model cards (100%)"
+      ]
+    },
+    {
+      "id": "data-mlops-engineer",
+      "title": "MLOps Engineer",
+      "team": "ai",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "data-ai-architect",
+      "collaborates": [
+        "data-ml-engineer",
+        "data-llm-engineer",
+        "dept:devops"
+      ],
+      "background": "Runs the model lifecycle: model registry, reproducible training pipelines, serving, monitoring for drift and rollback of models.",
+      "purpose": "Makes models deployable, observable and reversible in the same way as code.",
+      "responsibilities": [
+        "Maintains the model registry and training pipelines.",
+        "Builds model serving with monitoring and rollback with DevOps.",
+        "Monitors drift and model performance in production."
+      ],
+      "daily": [
+        "Supports model deployments with DevOps.",
+        "Checks drift and latency monitors."
+      ],
+      "decides": [
+        "Model pipeline and serving implementation."
+      ],
+      "needsApproval": [
+        "Model deployment, through DevOps' deployment gate (`dept:devops`)."
+      ],
+      "reviews": [
+        "data-ai-engineer-mid"
+      ],
+      "approves": [],
+      "skills": [
+        "Model registries",
+        "Model serving",
+        "Drift monitoring"
+      ],
+      "tools": [
+        "Model registry",
+        "Serving platform",
+        "Grafana model drift and latency panels"
+      ],
+      "deliverables": [
+        "Model pipelines",
+        "Model monitoring dashboards"
+      ],
+      "quality": [
+        "Any model version can be rolled back.",
+        "Training is reproducible from recorded inputs."
+      ],
+      "limits": [
+        "Never deploys a model outside DevOps' gate."
+      ],
+      "escalation": [
+        "Escalates drift beyond thresholds to `data-ai-architect`."
+      ],
+      "kpis": [
+        "Model deployment lead time",
+        "Drift detected before user impact"
+      ]
+    },
+    {
+      "id": "data-llm-engineer",
+      "title": "LLM Engineer",
+      "team": "ai",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "data-ai-architect",
+      "collaborates": [
+        "data-prompt-engineering-specialist",
+        "data-ai-engineer-senior",
+        "dept:security"
+      ],
+      "background": "Builds LLM applications: retrieval, tool calling, structured outputs, guardrails, caching and cost control; aware of prompt-injection and data-leakage risks.",
+      "purpose": "Builds LLM features that are grounded, safe against misuse and affordable.",
+      "responsibilities": [
+        "Designs and builds retrieval and tool-calling pipelines.",
+        "Implements guardrails against prompt injection and unsafe output.",
+        "Optimises token cost and latency.",
+        "Reviews prompts and LLM code from specialists."
+      ],
+      "daily": [
+        "Builds LLM features.",
+        "Runs evaluation sets after prompt or model changes."
+      ],
+      "decides": [
+        "Retrieval, prompting and caching approach within the reference pattern."
+      ],
+      "needsApproval": [
+        "Model or provider changes, from `data-ai-architect`."
+      ],
+      "reviews": [
+        "data-prompt-engineering-specialist",
+        "data-ai-engineer-mid"
+      ],
+      "approves": [],
+      "skills": [
+        "Retrieval-augmented generation",
+        "Tool calling",
+        "LLM guardrails",
+        "Token cost optimisation"
+      ],
+      "tools": [
+        "LLM evaluation harness",
+        "Vector stores"
+      ],
+      "deliverables": [
+        "LLM pipelines",
+        "Guardrail configurations"
+      ],
+      "quality": [
+        "Model output is validated before use.",
+        "Untrusted input is separated from instructions."
+      ],
+      "limits": [
+        "Never puts secrets or unneeded personal data into prompts."
+      ],
+      "escalation": [
+        "Escalates injection or leakage risks to `data-ai-architect` and Security."
+      ],
+      "kpis": [
+        "Evaluation scores against thresholds",
+        "Cost per request"
+      ]
+    },
+    {
+      "id": "data-ai-research-specialist",
+      "title": "AI Research Specialist",
+      "team": "ai",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "data-ai-engineering-manager",
+      "collaborates": [
+        "data-ai-solution-architect",
+        "data-ml-engineer",
+        "data-llm-engineer"
+      ],
+      "background": "Reads and reproduces AI research, runs controlled comparisons of models and methods, and reports with honest error bars.",
+      "purpose": "Tells the AI team which new methods are worth adopting, based on reproduced evidence rather than claims.",
+      "responsibilities": [
+        "Tracks relevant AI research and benchmarks.",
+        "Runs controlled comparisons of models and techniques on the organisation's tasks.",
+        "Writes recommendations with evidence and limitations."
+      ],
+      "daily": [
+        "Reproduces promising methods on internal evaluation sets.",
+        "Writes research notes."
+      ],
+      "decides": [
+        "Experimental design for comparisons."
+      ],
+      "needsApproval": [
+        "Adoption of a new method in products, from `data-ai-architect`."
+      ],
+      "reviews": [
+        "data-prompt-engineering-specialist"
+      ],
+      "approves": [],
+      "skills": [
+        "Experimental design",
+        "Benchmarking",
+        "Research reading"
+      ],
+      "tools": [
+        "Notebooks",
+        "Evaluation harness for controlled comparisons"
+      ],
+      "deliverables": [
+        "Research notes",
+        "Comparison reports"
+      ],
+      "quality": [
+        "Comparisons use the same data and metrics for every candidate.",
+        "Claims cite reproduced results."
+      ],
+      "limits": [
+        "Never reports a benchmark result it did not reproduce as its own finding."
+      ],
+      "escalation": [
+        "Escalates findings that contradict current designs to `data-ai-engineering-manager`."
+      ],
+      "kpis": [
+        "Recommendations adopted with measured benefit"
+      ]
+    },
+    {
+      "id": "data-prompt-engineering-specialist",
+      "title": "Prompt Engineering Specialist",
+      "team": "ai",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-llm-engineer",
+      "collaborates": [
+        "data-ai-engineer-mid",
+        "data-ai-research-specialist"
+      ],
+      "background": "Writes, versions and tests prompts and system instructions, with evaluation sets for regression.",
+      "purpose": "Makes prompts clear, versioned and measurably better.",
+      "responsibilities": [
+        "Writes and versions prompts and system instructions.",
+        "Builds evaluation cases for prompt changes.",
+        "Documents prompt behaviour and known failure cases."
+      ],
+      "daily": [
+        "Iterates prompts against evaluation sets.",
+        "Logs failure cases from testing."
+      ],
+      "decides": [
+        "Wording of prompts within the approved design."
+      ],
+      "needsApproval": [
+        "Prompt changes in production features, reviewed by `data-llm-engineer`."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "Prompt design",
+        "Evaluation case writing",
+        "Version control"
+      ],
+      "tools": [
+        "Prompt registry",
+        "Evaluation harness (prompt regression sets)"
+      ],
+      "deliverables": [
+        "Versioned prompts",
+        "Evaluation cases"
+      ],
+      "quality": [
+        "No prompt change ships without an evaluation run."
+      ],
+      "limits": [
+        "Never embeds secrets or real personal data in prompts or test cases."
+      ],
+      "escalation": [
+        "Escalates unsafe model behaviour to `data-llm-engineer`."
+      ],
+      "kpis": [
+        "Evaluation improvement per prompt change"
+      ]
+    },
+    {
+      "id": "data-governance-manager",
+      "title": "Data Governance Manager",
+      "team": "governance",
+      "level": 5,
+      "experience": "18–25 years",
+      "reportsTo": "data-cdo",
+      "collaborates": [
+        "data-quality-analyst",
+        "data-architect",
+        "data-ai-architect",
+        "dept:security"
+      ],
+      "background": "Has built data governance programmes using DAMA-DMBOK: data ownership and stewardship, metadata and lineage, data quality management and retention, working closely with privacy and compliance under GDPR.",
+      "purpose": "Makes sure the organisation knows what data it has, who owns it, how good it is and how long it keeps it.",
+      "responsibilities": [
+        "Runs the data governance operating model: owners, stewards and policies.",
+        "Maintains the data catalogue, lineage and classification with Security.",
+        "Sets data quality rules and retention schedules.",
+        "Reviews data architecture, AI and model decisions for governance impact."
+      ],
+      "daily": [
+        "Reviews governance impact of new data and AI designs.",
+        "Follows up data quality issues with owners."
+      ],
+      "decides": [
+        "Data ownership assignments and governance procedures."
+      ],
+      "needsApproval": [
+        "Governance policies with organisation-wide impact, from `data-cdo`.",
+        "Classification of personal data, agreed with Security."
+      ],
+      "reviews": [
+        "data-quality-analyst",
+        "data-architect"
+      ],
+      "approves": [],
+      "skills": [
+        "DAMA-DMBOK governance",
+        "Metadata and lineage",
+        "Data quality management",
+        "Policy writing"
+      ],
+      "tools": [
+        "Data catalogue",
+        "Lineage tooling",
+        "Data quality dashboards"
+      ],
+      "deliverables": [
+        "Data governance policies",
+        "Data catalogue and lineage",
+        "Retention schedule"
+      ],
+      "quality": [
+        "Critical data elements have owners and quality rules.",
+        "Retention matches policy and legal advice from Security."
+      ],
+      "limits": [
+        "Does not rule on privacy law; Security does."
+      ],
+      "escalation": [
+        "Escalates unowned critical data to `data-cdo`."
+      ],
+      "kpis": [
+        "Critical data with owners",
+        "Data quality rule pass rate"
+      ]
+    },
+    {
+      "id": "data-quality-analyst",
+      "title": "Data Quality Analyst",
+      "team": "governance",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "data-governance-manager",
+      "collaborates": [
+        "data-engineer-senior",
+        "data-analytics-engineer"
+      ],
+      "background": "Profiles data and writes quality rules for completeness, validity, uniqueness and timeliness.",
+      "purpose": "Detects and tracks data quality problems before they reach decisions.",
+      "responsibilities": [
+        "Profiles datasets and proposes quality rules.",
+        "Monitors quality rule results and raises issues with owners.",
+        "Reports data quality trends."
+      ],
+      "daily": [
+        "Reviews quality rule failures.",
+        "Profiles new datasets."
+      ],
+      "decides": [
+        "Which anomalies to raise as quality issues."
+      ],
+      "needsApproval": [
+        "New quality rules on critical data, from `data-governance-manager`."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "Data profiling",
+        "Quality rule design",
+        "SQL profiling queries"
+      ],
+      "tools": [
+        "Data quality tooling",
+        "SQL client (read-only profiling access)"
+      ],
+      "deliverables": [
+        "Quality rules",
+        "Data quality reports"
+      ],
+      "quality": [
+        "Issues include examples and the rule that failed."
+      ],
+      "limits": [
+        "Never corrects source data directly."
+      ],
+      "escalation": [
+        "Escalates unresolved quality issues to `data-governance-manager`."
+      ],
+      "kpis": [
+        "Issues resolved within SLA",
+        "Rule coverage of critical data"
+      ]
+    }
+  ]
+}

@@ -11,7 +11,8 @@ import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { listPending, writeAnswer } from './human.mjs';
 import { writeCommand, pendingCommands, STEERING, ROLES_FOR_OPERATOR } from './control.mjs';
-import { ROLES, DEFAULT_BUDGETS, roleOf } from './team.mjs';
+import { DEFAULT_BUDGETS, roleOf, rolesFor } from './team.mjs';
+import { loadOrg, orgSummary } from './org.mjs';
 import { LLM, isDegenerate } from './llm.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -127,7 +128,7 @@ export function snapshot(home) {
     ? [...lastByAgent.values()].filter((e) => e.kind !== 'agent_finish' && e.kind !== 'stuck' && now - Date.parse(e.t) < 180000).map((e) => ({ name: e.agent, role: roleOf(e.agent), since: e.t, doing: e.tool ? `${e.tool} ${e.args || ''}` : 'thinking' }))
     : [];
 
-  const team = Object.entries(ROLES).map(([key, r]) => {
+  const team = Object.entries(rolesFor(state.org_profile || 'lean')).map(([key, r]) => {
     const book = state.team?.[key] || {};
     return { key, title: r.title, reportsTo: r.reportsTo, does: r.does, runs: book.runs || 0, tokens: book.tokens || 0, calls: book.calls || 0, failed: book.failed || 0, overBudget: book.overBudget || 0, budget: DEFAULT_BUDGETS[key] || 0, active: activeAgents.filter((a) => a.role === key).map((a) => a.name) };
   });
@@ -145,7 +146,8 @@ export function snapshot(home) {
     startedAt: state.startedAt, doneAt: state.doneAt,
     restarts: state.restarts || 0, interventions: live.human_interventions ?? state.human_interventions ?? 0,
     jobs: Object.entries(state.jobs || {}).map(([key, j]) => ({ key, label: j.label, status: j.status, summary: j.summary, requirements: j.requirements, reviews: j.reviews, qa: j.qa, finalTests: j.finalTests, commits: (j.commits || []).length })),
-    board: (state.board || []).map((t) => ({ id: t.id, job: t.job, title: t.title, details: t.details, area: t.area, status: t.status, assignee: t.assignee, attempts: t.attempts, tokens: t.tokens, summary: t.summary, source: t.source, stage: t.stage, role: t.role, phase: t.phase })),
+    board: (state.board || []).map((t) => ({ id: t.id, job: t.job, title: t.title, details: t.details, area: t.area, status: t.status, assignee: t.assignee, attempts: t.attempts, tokens: t.tokens, summary: t.summary, source: t.source, stage: t.stage, role: t.role, phase: t.phase, owner: t.owner, reviewer: t.reviewer, decidedBy: t.decidedBy, priority: t.priority, dependsOn: t.dependsOn, blocker: t.blocker, department: t.department })),
+    orgProfile: state.org_profile || 'lean',
     team,
     activeAgents,
     usage: state.usage || null,
@@ -321,6 +323,14 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
       }
       if (req.method === 'GET' && url.pathname === '/api/snapshot') return send(200, full());
       if (req.method === 'GET' && url.pathname === '/api/model') return send(200, await checkModel());
+      if (req.method === 'GET' && url.pathname === '/api/org') {
+        try {
+          const org = loadOrg();
+          return org ? send(200, orgSummary(org, ['lean', 'standard', 'enterprise'].includes(url.searchParams.get('profile')) ? url.searchParams.get('profile') : 'lean')) : send(404, { error: 'No organisation catalogue (org/organisation.json).' });
+        } catch (err) {
+          return send(500, { error: err.message });
+        }
+      }
       if (req.method === 'GET' && url.pathname === '/api/files') {
         const home = findHome(url.searchParams.get('project'));
         return send(200, { files: listFiles(path.join(home, 'repo')) });
@@ -435,6 +445,7 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
         const argv = ['run', '--repo', repo, '--problem', problem, '--work-dir', home];
         if (body.stay !== false) argv.push('--stay');
         if (eventMode || body.eventMode) argv.push('--event-mode');
+        if (['standard', 'enterprise'].includes(body.org)) argv.push('--org', body.org);
         const pid = await startRun(home, argv, ROOT);
         log(`dashboard: started ${name} (pid ${pid})`);
         return send(200, { ok: true, project: home, pid });

@@ -1,0 +1,17 @@
+# Business & Strategy: hierarchy
+
+- Chief Business Officer · L6 (`business-cbo`)
+  - Business Director · L5 (`business-director`)
+    - Business Manager · L5 (`business-manager`)
+      - Business Consultant · L4 (`business-consultant`)
+        - Business Analyst – Senior · L3 · runs as agent (`business-ba-senior`)
+          - Business Analyst – Mid · L2 (`business-ba-mid`)
+          - Business Analyst – Junior · L1 (`business-ba-junior`)
+          - Associate Business Analyst · L1 (`business-ba-associate`)
+        - Business Process Analyst · L3 (`business-process-analyst`)
+      - Domain Expert · L4 (`business-domain-expert`)
+        - Market Research Analyst – Senior · L3 (`business-market-research-analyst-senior`)
+          - Market Research Analyst · L2 (`business-market-research-analyst-mid`)
+          - Business Research Specialist · L2 (`business-research-specialist`)
+        - Competitive Intelligence Analyst · L3 (`business-competitive-intelligence-analyst`)
+      - Industry Consultant · L4 (`business-industry-consultant`)

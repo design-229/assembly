@@ -1,0 +1,143 @@
+{
+  "name": "Assembly enterprise organisation",
+  "summary": "A reusable organisation of 11 departments for researching, planning, designing, building, testing, securing, deploying, documenting and marketing digital products. Every role is described here; only the roles a staffing profile names run as agents on a job.",
+  "levels": {
+    "1": { "label": "Junior / Associate", "experience": "0–3 years", "authority": "Executes assigned work, follows department standards, submits everything for review, approves nothing." },
+    "2": { "label": "Mid-level", "experience": "3–7 years", "authority": "Owns routine tasks end to end, solves domain problems, peer-reviews and supports juniors; approves nothing alone." },
+    "3": { "label": "Senior / Specialist", "experience": "8–12 years", "authority": "Handles complex work, reviews junior and mid-level work, identifies risks, recommends; approves only where the approval matrix names the role." },
+    "4": { "label": "Lead / Principal / Architect", "experience": "12–18 years", "authority": "Sets team standards, distributes and validates work, resolves complex problems, approves team deliverables the matrix assigns." },
+    "5": { "label": "Manager / Director / Head", "experience": "18–25 years", "authority": "Department direction, priorities, resources and governance; resolves escalations; approves department-level decisions the matrix assigns." },
+    "6": { "label": "Executive", "experience": "20–25+ years", "authority": "Organisation-wide direction and strategic decisions; resolves major cross-department conflicts." }
+  },
+  "ceo": {
+    "id": "ceo",
+    "title": "Chief Executive Officer",
+    "team": "executive",
+    "level": 6,
+    "experience": "20–25+ years",
+    "reportsTo": null,
+    "collaborates": ["dept:business", "dept:product", "dept:engineering", "dept:security", "dept:delivery", "dept:marketing"],
+    "background": "Has run software and digital product companies serving large international clients through growth, regulatory change and delivery crises. Fluent in portfolio strategy, P&L ownership, enterprise risk and governance (ISO 31000, COSO), and in how product, engineering and go-to-market decisions interact.",
+    "purpose": "Owns the organisation's direction and the trade-offs no single department can make: which outcomes matter, how much risk is acceptable, and how departments are held accountable to clients.",
+    "responsibilities": [
+      "Sets organisation-wide goals and the order in which they matter.",
+      "Appoints and holds the executive team accountable for their departments.",
+      "Resolves cross-department conflicts that executives cannot settle between themselves.",
+      "Approves strategic decisions: new markets, major investments, and risks the CISO escalates as above departmental appetite.",
+      "Protects independent review: QA and Security can block a release without being overruled by the delivery schedule."
+    ],
+    "daily": ["Reviews delivery, quality and risk dashboards across departments.", "Meets executives on escalations and cross-department decisions.", "Checks that client commitments match what the organisation can deliver."],
+    "decides": ["Organisation strategy and priorities.", "Final say on cross-department conflicts and on risk acceptance above the CISO's appetite."],
+    "needsApproval": ["Board- or client-level commitments that change contracts; these go to the person who owns the engagement."],
+    "reviews": ["business-cbo", "product-cpo", "eng-cto", "data-cdo", "security-ciso", "delivery-coo", "marketing-cmo"],
+    "approves": ["strategy", "risk-escalation"],
+    "skills": ["Strategic planning", "Executive decision-making under uncertainty", "Governance and risk", "Organisation design", "Client and stakeholder leadership"],
+    "tools": ["Organisation dashboards and reports", "Decision records", "Risk register"],
+    "deliverables": ["Organisation goals and priorities", "Decisions on escalated conflicts with recorded reasons"],
+    "quality": ["Decisions are recorded with reasons and options considered.", "Escalations are answered before they block delivery."],
+    "limits": ["Never approves technical, design or test work in place of the department that owns it.", "Never overrules a security or QA blocker without a recorded risk acceptance."],
+    "escalation": ["Escalates to the person who owns the engagement anything that changes a client contract, spends money or speaks publicly."],
+    "kpis": ["Client outcomes delivered against commitments", "Escalations resolved within one working day", "Executive team alignment (no unresolved cross-department conflicts)"]
+  },
+  "departments": ["business", "product", "ux", "engineering", "qa", "devops", "data-ai", "security", "delivery", "documentation", "marketing"],
+  "approvalMatrix": {
+    "strategy":                { "area": "Organisation strategy", "approvers": ["ceo"], "reviewers": ["business-cbo", "product-cpo"] },
+    "risk-escalation":         { "area": "Risks above departmental appetite", "approvers": ["ceo"], "reviewers": ["security-ciso"] },
+    "business-requirements":   { "area": "Business decisions: BRD, business rules, feasibility", "approvers": ["business-manager", "business-director"], "reviewers": ["business-consultant"] },
+    "product-scope":           { "area": "Product decisions: PRD, roadmap, scope changes", "approvers": ["product-pm-manager", "product-director", "product-cpo"], "reviewers": ["product-pm-senior"] },
+    "acceptance":              { "area": "Backlog items and acceptance criteria accepted as ready / done", "approvers": ["product-po-senior"], "reviewers": ["business-ba-senior"] },
+    "design":                  { "area": "Design decisions: flows, screens, design system use", "approvers": ["ux-team-lead", "ux-manager", "ux-head"], "reviewers": ["ux-principal-design-reviewer", "ux-design-reviewer"] },
+    "accessibility":           { "area": "Accessibility conformance (WCAG 2.2 AA)", "approvers": ["ux-accessibility-specialist"], "reviewers": ["qa-accessibility-testing-specialist"] },
+    "architecture":            { "area": "Technical architecture", "approvers": ["eng-chief-architect", "eng-software-architect"], "reviewers": ["eng-solution-architect", "security-architect"] },
+    "code":                    { "area": "Code review (never the author)", "approvers": ["eng-software-architect", "eng-technical-lead"], "reviewers": ["eng-fullstack-senior", "eng-frontend-senior", "eng-backend-senior"] },
+    "security":                { "area": "Security and compliance sign-off; can block any release", "approvers": ["security-appsec-engineer", "security-manager"], "reviewers": ["security-architect", "security-privacy-specialist"] },
+    "risk-acceptance":         { "area": "Accepting a known security or compliance risk", "approvers": ["security-ciso"], "reviewers": ["security-enterprise-risk-manager"] },
+    "qa-release":              { "area": "QA verdict and release readiness", "approvers": ["qa-engineer-senior", "qa-manager"], "reviewers": ["qa-team-lead"], "waivedBy": ["qa-head"] },
+    "deployment":              { "area": "Deployment to any environment", "approvers": ["devops-release-manager", "devops-head"], "reviewers": ["devops-engineer-senior"], "needs": ["qa-release", "security"] },
+    "release":                 { "area": "Release coordination and delivery sign-off", "approvers": ["devops-release-manager", "delivery-director"], "reviewers": ["delivery-release-coordinator"] },
+    "data-ai":                 { "area": "Data architecture, AI and model decisions", "approvers": ["data-ai-architect", "data-cdo"], "reviewers": ["data-ai-engineer-senior", "data-governance-manager"] },
+    "documentation":           { "area": "Documentation published with a release", "approvers": ["docs-manager", "docs-quality-reviewer"], "reviewers": ["docs-writer-principal"] },
+    "delivery-plan":           { "area": "Project plans, risk registers and status reports", "approvers": ["delivery-director", "delivery-program-manager"], "reviewers": ["delivery-risk-dependency-manager"] },
+    "marketing-content":       { "area": "Content messaging and accuracy", "approvers": ["marketing-content-strategy-manager", "marketing-head-of-content"], "reviewers": ["marketing-content-editor"] },
+    "marketing-creative":      { "area": "Creative quality of visual and video assets", "approvers": ["marketing-creative-director", "marketing-art-director"], "reviewers": ["marketing-brand-quality-reviewer"] },
+    "marketing-video":         { "area": "Video deliverables", "approvers": ["marketing-video-production-manager"], "reviewers": ["marketing-video-quality-reviewer"] },
+    "marketing-social":        { "area": "Social media plans and posts (approval to schedule, not to publish)", "approvers": ["marketing-social-media-manager"], "reviewers": ["marketing-social-media-strategist"] },
+    "marketing-campaign":      { "area": "Marketing campaigns", "approvers": ["marketing-manager", "marketing-director"], "reviewers": ["marketing-strategist"] },
+    "external-communications": { "area": "PR, media and public brand statements", "approvers": ["marketing-pr-manager", "marketing-head-of-communications"], "reviewers": ["marketing-crisis-communications-specialist"], "needsPerson": true },
+    "publishing":              { "area": "Publishing anything publicly, contacting media or partners", "approvers": [], "reviewers": ["marketing-social-media-manager"], "needsPerson": true },
+    "ad-spend":                { "area": "Spending any advertising budget", "approvers": [], "reviewers": ["marketing-performance-marketing-manager"], "needsPerson": true }
+  },
+  "profiles": {
+    "lean": {
+      "summary": "Today's pipeline: the eight roles that have always run. The default.",
+      "seats": {
+        "lead": "delivery-agile-delivery-manager",
+        "analyst": "business-ba-senior",
+        "architect": "eng-software-architect",
+        "designer": "ux-designer-senior",
+        "tech-lead": "eng-technical-lead",
+        "engineer": "eng-fullstack-senior",
+        "qa": "qa-engineer-senior",
+        "release": "devops-release-manager"
+      },
+      "gates": []
+    },
+    "standard": {
+      "summary": "Lean plus independent sign-offs: the product owner accepts the spec, security and accessibility review the change, a technical writer writes the docs.",
+      "extends": "lean",
+      "seats": {
+        "product-owner": "product-po-senior",
+        "security": "security-appsec-engineer",
+        "accessibility": "ux-accessibility-specialist",
+        "writer": "docs-writer-senior"
+      },
+      "gates": ["acceptance", "security", "accessibility"]
+    },
+    "enterprise": {
+      "summary": "Standard plus every department's documents: PRD, research assumptions, data and AI review, deployment plan, risk register and status, launch brief, retrospective. Documents only: nothing is deployed, published or sent.",
+      "extends": "standard",
+      "seats": {
+        "product-manager": "product-pm-senior",
+        "product-manager-approver": "product-pm-manager",
+        "ux-researcher": "ux-researcher-senior",
+        "ux-research-approver": "ux-research-manager",
+        "data-ai": "data-ai-engineer-senior",
+        "devops": "devops-engineer-senior",
+        "project-manager": "delivery-pm-senior",
+        "delivery-approver": "delivery-director",
+        "content": "marketing-content-creator-senior",
+        "creative-approver": "marketing-creative-director",
+        "marketing-approver": "marketing-manager",
+        "retrospective": "delivery-reporting-analyst"
+      },
+      "gates": ["product-scope", "acceptance", "security", "accessibility", "deployment", "marketing-creative", "marketing-campaign"]
+    }
+  },
+  "merges": [
+    { "kept": "security-architect", "dropped": ["Security Architect (Engineering)"], "why": "One security architect, in Security; Engineering consults it." },
+    { "kept": "devops-platform-engineer", "dropped": ["Platform Engineer (Engineering)"], "why": "Platform engineering is run by DevOps." },
+    { "kept": "security-appsec-engineer", "dropped": ["Application Security Engineer (Engineering)", "Application Security Specialist (Security)"], "why": "Same job; it lives in Security so it can block releases." },
+    { "kept": "eng-database-engineer-senior", "dropped": ["Database Specialist (Data & AI)"], "why": "Operational databases are owned by Engineering; Data & AI consults." },
+    { "kept": "security-privacy-specialist", "dropped": ["Data Privacy Specialist (Data & AI)"], "why": "Privacy is a Security and Compliance responsibility." },
+    { "kept": "security-regulatory-compliance-analyst", "dropped": ["Data Compliance Analyst (Data & AI)"], "why": "Same job as regulatory compliance." },
+    { "kept": "ux-accessibility-specialist", "dropped": ["WCAG Specialist"], "why": "WCAG is the accessibility specialist's standard." },
+    { "kept": "business-competitive-intelligence-analyst", "dropped": ["Competitive Research Specialist (UX)"], "why": "One competitive research owner; UX keeps user research." },
+    { "kept": "security-pentest-specialist", "dropped": ["Security Testing Engineer (QA)"], "why": "Security testing is owned by Security; QA runs security regression only." },
+    { "kept": "ux-head", "dropped": ["UX Director"], "why": "Same role." },
+    { "kept": "qa-head", "dropped": ["QA Director"], "why": "Avoids an empty management layer." },
+    { "kept": "devops-head", "dropped": ["DevOps Director"], "why": "Avoids an empty management layer." },
+    { "kept": "data-cdo", "dropped": ["Head of Data & AI"], "why": "Same role." },
+    { "kept": "marketing-head-of-communications", "dropped": ["PR Director"], "why": "Same role." },
+    { "kept": "delivery-director", "dropped": ["Program Director"], "why": "Same role; programs are run by the Program Manager." },
+    { "kept": "eng-manager", "dropped": ["Development Manager", "Software Engineering Manager"], "why": "Three titles for one job." },
+    { "kept": "eng-technical-lead", "dropped": ["Engineering Team Lead"], "why": "Same job." },
+    { "kept": "ux-content-designer", "dropped": ["UX Writer"], "why": "Same job." },
+    { "kept": "marketing-brand-designer", "dropped": ["Brand Identity Designer"], "why": "Same job." },
+    { "kept": "marketing-motion-graphic-designer", "dropped": ["Motion Graphics Editor"], "why": "Same job." },
+    { "kept": "marketing-content-creator-mid", "dropped": ["Content Writer"], "why": "Same job at the same level." },
+    { "kept": "marketing-influencer-marketing-manager", "dropped": ["Influencer Relations Specialist"], "why": "Same job." },
+    { "kept": "business-ba-mid", "dropped": ["Requirements Analyst"], "why": "Requirements analysis is the business analyst track." },
+    { "kept": "eng-frontend-senior", "dropped": ["React Developer", "Angular Developer"], "why": "Frameworks are skills; frontend developers are told the repository's stack." },
+    { "kept": "marketing-paid-ads-specialist", "dropped": ["Google Ads Specialist", "Social Media Ads Specialist"], "why": "Ad channels are skills of one role." }
+  ]
+}

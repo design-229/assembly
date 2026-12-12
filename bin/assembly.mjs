@@ -16,8 +16,11 @@ const cmd = args._[0] || 'help';
 const HELP = `assembly: a hands-off software factory
 
   assembly doctor [--repo URL] [--report] [--postgres]   prove the setup before the reveal
-  assembly run --repo URL --problem SRC [--watch-until HH:MM]
-                                                     start (or resume) a job
+  assembly run --repo URL --problem SRC [--watch-until HH:MM] [--org lean|standard|enterprise]
+                                                     start (or resume) a job; --org picks which
+                                                     organisation roles run as agents (default lean)
+  assembly org check | build | list [--org PROFILE]  validate the organisation catalogue, rebuild
+                                                     its docs, or list departments and seats
        SRC is a file path, issue:N, repo:path/in/repo, a URL, or the text itself
   assembly dashboard [--port 4777] [--projects DIR] [--work-dir DIR] [--event-mode]
                                                      live web dashboard: watch and steer runs
@@ -105,6 +108,30 @@ async function main() {
       const r = await rep.send(type, extra, { critical: true });
       console.log(JSON.stringify(r, null, 2));
       return r.status && r.status < 300 ? 0 : 1;
+    }
+    case 'org': {
+      const { loadOrg, checkOrg, writeOrgDocs, seatsFor, gatesFor } = await import('../src/org.mjs');
+      const org = loadOrg();
+      const sub = args._[1] || 'check';
+      const privateWords = String(process.env.ASSEMBLY_PRIVATE_WORDS || '').split(',').map((w) => w.trim()).filter(Boolean);
+      const errs = checkOrg(org, { privateWords });
+      if (sub === 'check' || errs.length) {
+        if (errs.length) {
+          console.log(`Organisation catalogue: ${errs.length} problem(s)`);
+          for (const e of errs) console.log(`- ${e}`);
+          process.exit(1);
+        }
+        console.log(`Organisation catalogue is valid: ${org.depts.length} departments, ${org.roles.size} roles, ${[...org.roles.values()].filter((r) => r.full).length} can run as agents.`);
+      }
+      if (sub === 'build') console.log(`Wrote ${writeOrgDocs(org)} files under org/.`);
+      if (sub === 'list') {
+        for (const d of org.depts) console.log(`${d.letter}. ${d.name.padEnd(40)} ${String(d.roles.length).padStart(3)} roles · head: ${org.roles.get(d.head).title}`);
+        const p = args.org || 'lean';
+        console.log(`\nSeats in the ${p} profile:`);
+        for (const [seat, id] of Object.entries(seatsFor(org, p) || {})) console.log(`  ${seat.padEnd(26)} ${org.roles.get(id)?.title} (${id})`);
+        if (gatesFor(org, p).length) console.log(`Gates: ${gatesFor(org, p).join(', ')}`);
+      }
+      break;
     }
     case 'scan': {
       if (!cfg.privateWords.length) throw new Error('Set ASSEMBLY_PRIVATE_WORDS (comma-separated) in your local .env first.');

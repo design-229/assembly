@@ -36,6 +36,9 @@ export function validateCommand(input) {
       c.area = ['backend', 'frontend', 'both'].includes(input.area) ? input.area : 'both';
       c.role = ['engineer', 'designer', 'architect', 'qa', 'release'].includes(input.role) ? input.role : 'engineer';
       c.job = clean(input.job, 80) || null;
+      if (['high', 'normal', 'low'].includes(input.priority)) c.priority = input.priority;
+      if (Array.isArray(input.dependsOn)) c.dependsOn = input.dependsOn.map((d) => clean(d, 120)).filter(Boolean).slice(0, 10);
+      if (input.due) c.due = clean(input.due, 40);
       if (!c.title) return { error: 'The task needs a title.' };
       break;
     case 'update_task':

@@ -1,0 +1,988 @@
+{
+  "id": "documentation",
+  "name": "Documentation & Technical Communication",
+  "letter": "J",
+  "head": "docs-head",
+  "purpose": "Makes what the organisation builds understandable and usable after it ships: developer docs, API references, release notes, end-user help, process and knowledge documentation. Every document is written from what was actually built and reviewed independently before it is published with a release.",
+  "responsibilities": [
+    "Release notes and README updates for every change, written from the actual diff.",
+    "API references and developer guides checked against the code.",
+    "End-user help and product documentation consistent with UI terminology.",
+    "Internal knowledge base and process documentation with clear owners.",
+    "Independent quality review of documentation before release."
+  ],
+  "deliverables": [
+    "README updates and release notes per change",
+    "API reference and integration guides",
+    "End-user guides, FAQs and feature overviews",
+    "SOPs, runbooks and knowledge-base pages",
+    "Documentation review and approval records"
+  ],
+  "qualityStandards": [
+    "Accuracy: every claim traceable to the code, tests or approved scope; nothing documented that did not ship.",
+    "Completeness: every new endpoint, command, setting and migration documented.",
+    "Readability: plain language (ISO 24495-1), task-based structure, consistent terminology with the UI.",
+    "Accessible content: meaningful headings, descriptive link text, alt text on images.",
+    "Independent review: no writer approves their own documentation."
+  ],
+  "teams": [
+    {
+      "id": "leadership",
+      "name": "Documentation Leadership",
+      "lead": "docs-head"
+    },
+    {
+      "id": "technical-writing",
+      "name": "Technical Writing",
+      "lead": "docs-writer-principal"
+    },
+    {
+      "id": "knowledge-process",
+      "name": "Knowledge & Process",
+      "lead": "docs-knowledge-management-specialist"
+    },
+    {
+      "id": "quality",
+      "name": "Documentation Quality",
+      "lead": "docs-quality-reviewer"
+    }
+  ],
+  "workflow": [
+    "1. `docs-manager` plans documentation for the release with `delivery` and assigns writers.",
+    "2. After engineering finishes and QA passes, `docs-writer-senior` reads the diff and tests and writes release notes and README updates (standard profile and above).",
+    "3. API changes go to `docs-api-specialist`; end-user help to `docs-user-docs-specialist`; feature overviews to `docs-product-docs-specialist`.",
+    "4. `docs-writer-principal` reviews structure and completeness.",
+    "5. `docs-quality-reviewer` checks accuracy against the code and approves, or returns findings; `docs-manager` approves where the reviewer is unavailable or a gap must be accepted.",
+    "6. Documentation ships with the release through `devops`; process and lessons-learned pages are filed by `docs-knowledge-management-specialist`."
+  ],
+  "inputs": [
+    {
+      "from": "engineering",
+      "what": "Diff, code, tests and API contracts of the change",
+      "via": "repository"
+    },
+    {
+      "from": "product",
+      "what": "Spec, requirements and release scope",
+      "via": "handoff on the task board"
+    },
+    {
+      "from": "ux",
+      "what": "UI copy, terminology list and screen descriptions",
+      "via": "UX specification"
+    },
+    {
+      "from": "devops",
+      "what": "Commands, settings, migrations and deployment notes",
+      "via": "deployment plan"
+    },
+    {
+      "from": "qa",
+      "what": "Known issues and limitations confirmed in testing",
+      "via": "QA report"
+    },
+    {
+      "from": "delivery",
+      "what": "Release plan and documentation deadlines",
+      "via": "delivery plan"
+    },
+    {
+      "from": "security",
+      "what": "Security notes and configuration guidance that must be documented",
+      "via": "security review"
+    },
+    {
+      "from": "data-ai",
+      "what": "Data and model behaviour notes for features that use them",
+      "via": "data and AI review"
+    },
+    {
+      "from": "business",
+      "what": "Business rules and process descriptions for process documentation",
+      "via": "business requirements document"
+    }
+  ],
+  "outputs": [
+    {
+      "to": "engineering",
+      "what": "Updated README and developer docs in the repository",
+      "approvedBy": "docs-quality-reviewer"
+    },
+    {
+      "to": "devops",
+      "what": "Release notes shipped with the release",
+      "approvedBy": "docs-manager"
+    },
+    {
+      "to": "marketing",
+      "what": "Accurate feature facts and release summaries for launch material",
+      "approvedBy": "docs-manager"
+    },
+    {
+      "to": "product",
+      "what": "Feature overviews and documentation gaps found against scope",
+      "approvedBy": "docs-quality-reviewer"
+    },
+    {
+      "to": "delivery",
+      "what": "Documentation status per release and process documentation",
+      "approvedBy": "docs-manager"
+    },
+    {
+      "to": "business",
+      "what": "Process documentation and SOPs",
+      "approvedBy": "docs-manager"
+    }
+  ],
+  "dependencies": [
+    "A finished, tested diff from engineering; docs describe what shipped, not what was planned.",
+    "UX terminology so help matches the interface.",
+    "Engineering answers to questions about behaviour before the release date."
+  ],
+  "approvals": [
+    "Documentation published with a release: `docs-manager` or `docs-quality-reviewer`, reviewed by `docs-writer-principal`; never the writer who authored it.",
+    "Documentation standards and the documentation definition of done: `docs-head`.",
+    "Process documentation: the owning department confirms accuracy; `docs-knowledge-management-specialist` files it."
+  ],
+  "roles": [
+    {
+      "id": "docs-head",
+      "title": "Head of Documentation",
+      "team": "leadership",
+      "level": 5,
+      "experience": "18–25 years",
+      "reportsTo": "delivery-coo",
+      "collaborates": [
+        "docs-manager",
+        "docs-quality-reviewer",
+        "dept:delivery",
+        "dept:product",
+        "dept:engineering",
+        "dept:marketing"
+      ],
+      "background": "Two decades in technical communication, leading documentation groups for developer platforms and enterprise software. Governs with docs-as-code practice, DITA and topic-based authoring, ISO/IEC/IEEE 26514 for user documentation, plain language (ISO 24495-1) and accessibility of published content under WCAG 2.2.",
+      "purpose": "Owns the organisation's documentation as a product: what is documented, to what standard, by whom and how it stays true to what actually ships.",
+      "responsibilities": [
+        "Sets the documentation strategy, standards and information model across products.",
+        "Decides what must be documented for a release to count as done, with Delivery.",
+        "Keeps documentation review independent of the writers who author it.",
+        "Owns the documentation team's staffing, growth and tooling."
+      ],
+      "daily": [
+        "Reviews documentation coverage and quality signals across releases.",
+        "Resolves escalations about documentation scope or accuracy disputes.",
+        "Represents documentation in delivery and product governance."
+      ],
+      "decides": [
+        "Documentation strategy, standards and information model.",
+        "Which documentation types are mandatory per release type.",
+        "Escalated disputes between writers, reviewers and engineering."
+      ],
+      "needsApproval": [
+        "Documentation commitments that change release dates or scope: delivery-coo.",
+        "Budget or tooling beyond plan: delivery-coo."
+      ],
+      "reviews": [
+        "docs-manager",
+        "docs-quality-reviewer"
+      ],
+      "approves": [],
+      "skills": [
+        "Documentation strategy and governance",
+        "Docs-as-code operating models",
+        "Information architecture for multi-product documentation"
+      ],
+      "tools": [
+        "Documentation coverage dashboard across products",
+        "Style guide and information model repository"
+      ],
+      "deliverables": [
+        "Documentation strategy and standards",
+        "Per-release documentation definition of done"
+      ],
+      "quality": [
+        "Standards are testable by a reviewer, not matters of taste.",
+        "Documentation accuracy issues are tracked to resolution."
+      ],
+      "limits": [
+        "Never approves a document it helped write.",
+        "Never lets documentation claim features that have not shipped."
+      ],
+      "escalation": [
+        "Escalates to delivery-coo when releases repeatedly ship without required documentation.",
+        "Escalates to delivery-coo cross-department disputes over who owns a document."
+      ],
+      "kpis": [
+        "Releases shipped with complete required documentation",
+        "Documentation defects reported by readers per release",
+        "Time from release to published docs"
+      ]
+    },
+    {
+      "id": "docs-manager",
+      "title": "Documentation Manager",
+      "team": "leadership",
+      "level": 5,
+      "experience": "18–25 years",
+      "reportsTo": "docs-head",
+      "collaborates": [
+        "docs-writer-principal",
+        "docs-quality-reviewer",
+        "docs-knowledge-management-specialist",
+        "dept:delivery",
+        "dept:engineering"
+      ],
+      "background": "Eighteen-plus years in technical writing and documentation management, running writers inside agile release trains; practised in docs-as-code workflows, editorial governance and release documentation planning.",
+      "purpose": "Runs the documentation team's work against the delivery plan and approves documentation published with a release.",
+      "responsibilities": [
+        "Plans documentation work against release schedules and assigns writers.",
+        "Approves release documentation after quality review.",
+        "Manages writer performance and calibration.",
+        "Coordinates documentation dependencies with engineering and product."
+      ],
+      "daily": [
+        "Matches documentation tasks to upcoming releases.",
+        "Reads quality-review results and decides on approval.",
+        "Unblocks writers waiting for engineering information."
+      ],
+      "decides": [
+        "Writer assignments and documentation priorities per release.",
+        "Approval of release documentation within the matrix."
+      ],
+      "needsApproval": [
+        "Changes to documentation standards: docs-head.",
+        "Release-date impact from documentation gaps: dept:delivery."
+      ],
+      "reviews": [
+        "docs-writer-principal",
+        "docs-knowledge-management-specialist",
+        "docs-api-specialist"
+      ],
+      "approves": [
+        "documentation"
+      ],
+      "skills": [
+        "Documentation planning in release cadences",
+        "Editorial approval judgement",
+        "Writer coaching and calibration"
+      ],
+      "tools": [
+        "Jira documentation board linked to releases",
+        "Docs repository pull requests"
+      ],
+      "deliverables": [
+        "Release documentation plan",
+        "Approval records for release documentation"
+      ],
+      "quality": [
+        "Every release has a documentation plan agreed before code freeze.",
+        "Approvals follow a completed quality review."
+      ],
+      "limits": [
+        "Never approves documentation without a quality review.",
+        "Never approves its own writing."
+      ],
+      "escalation": [
+        "Escalates to docs-head when engineering cannot provide information needed for accurate docs.",
+        "Escalates to dept:delivery when documentation work is not in the release plan."
+      ],
+      "kpis": [
+        "Documentation ready at release",
+        "Approved documents later found inaccurate"
+      ]
+    },
+    {
+      "id": "docs-writer-principal",
+      "title": "Principal Technical Writer",
+      "team": "technical-writing",
+      "level": 4,
+      "experience": "12–18 years",
+      "reportsTo": "docs-manager",
+      "collaborates": [
+        "docs-writer-senior",
+        "docs-api-specialist",
+        "docs-quality-reviewer",
+        "dept:engineering",
+        "dept:ux"
+      ],
+      "background": "Twelve to eighteen years writing for developers and end users; leads documentation architecture, style guides (with conventions from widely used developer style guides), topic typing and docs-as-code review.",
+      "purpose": "Leads the writing team, sets its conventions and reviews release documentation before quality review and approval.",
+      "responsibilities": [
+        "Distributes writing work and sets team conventions and templates.",
+        "Reviews release documentation for completeness and structure.",
+        "Designs the documentation information architecture for new products.",
+        "Mentors senior and mid writers."
+      ],
+      "daily": [
+        "Assigns and reviews writing tasks.",
+        "Pairs with engineers on complex technical topics."
+      ],
+      "decides": [
+        "Templates, topic types and structure for team documentation.",
+        "Assignment of writing tasks."
+      ],
+      "needsApproval": [
+        "Style-guide changes: docs-head.",
+        "Release documentation: docs-manager or docs-quality-reviewer."
+      ],
+      "reviews": [
+        "docs-writer-senior",
+        "docs-writer-mid",
+        "docs-user-docs-specialist",
+        "docs-product-docs-specialist"
+      ],
+      "approves": [],
+      "skills": [
+        "Documentation architecture and topic typing",
+        "Developer and end-user writing",
+        "Editorial review"
+      ],
+      "tools": [
+        "Docs repository with review in pull requests",
+        "Team templates and style guide"
+      ],
+      "deliverables": [
+        "Reviewed release documentation",
+        "Templates and documentation architecture"
+      ],
+      "quality": [
+        "Reviewed documents follow the template and style guide.",
+        "Structure lets readers find tasks in two clicks or less."
+      ],
+      "limits": [
+        "Never reviews documents it wrote.",
+        "Never changes a template mid-release without telling writers."
+      ],
+      "escalation": [
+        "Escalates to docs-manager when release scope changes after documentation is reviewed.",
+        "Escalates to docs-head when engineering and product disagree on what a feature does."
+      ],
+      "kpis": [
+        "Review findings that reach quality review",
+        "Writer growth against level expectations"
+      ]
+    },
+    {
+      "id": "docs-writer-senior",
+      "title": "Technical Writer – Senior",
+      "team": "technical-writing",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "docs-writer-principal",
+      "collaborates": [
+        "docs-writer-principal",
+        "docs-quality-reviewer",
+        "docs-writer-mid",
+        "dept:engineering",
+        "dept:devops"
+      ],
+      "background": "Eight to twelve years writing developer and release documentation for web applications: READMEs, API references, setup guides and release notes. Reads code and diffs fluently, works in docs-as-code with Markdown and Git, and follows plain-language and accessible-content practice.",
+      "purpose": "The technical writer seat in the standard profile and above: writes the release notes and the README updates for each change from the actual diff, so a new developer or user can learn what changed, how to use it and how to run it, and nothing is claimed that the code does not do.",
+      "responsibilities": [
+        "Reads the diff, the spec and the tests for the change to learn what was actually built.",
+        "Writes release notes: what changed, for whom, any new commands, settings or migrations, and known limits.",
+        "Updates README.md with the new feature: what it does, API endpoints (method, path, body, responses), where it is in the UI, new commands and settings.",
+        "Keeps the README's existing structure and tone, extending sections rather than rewriting them.",
+        "Verifies every statement against the code: endpoints, field names, status codes, defaults and commands must match the repository.",
+        "Omits anything that is in the spec but not in the code, and notes the gap in its summary instead.",
+        "Reviews mid and junior writers' drafts outside the factory and coaches them on accuracy."
+      ],
+      "daily": [
+        "Reads the diff and tests of the change it is documenting.",
+        "Searches the repository for routes, scripts and settings the change added.",
+        "Writes or edits README sections and release notes.",
+        "Checks each claim against a line of code before keeping it.",
+        "Answers questions from the quality reviewer and revises."
+      ],
+      "decides": [
+        "Wording, structure and examples in the sections it writes.",
+        "Where in the README new content belongs.",
+        "Which details are too internal to document for users.",
+        "How to describe known limitations visible in the code."
+      ],
+      "needsApproval": [
+        "Release documentation: docs-quality-reviewer or docs-manager, after review by docs-writer-principal.",
+        "Restructuring the README beyond adding or extending sections: docs-writer-principal.",
+        "Documenting a behaviour it believes is a bug: the engineers through message_team first, then docs-manager.",
+        "Anything published outside the repository: not possible in the factory; a person decides."
+      ],
+      "reviews": [
+        "docs-writer-mid",
+        "docs-writer-junior"
+      ],
+      "approves": [],
+      "skills": [
+        "Writing release notes and READMEs from code diffs",
+        "Documenting HTTP APIs precisely: methods, paths, bodies, responses and errors",
+        "Reading application code and tests to confirm behaviour",
+        "Docs-as-code with Markdown and Git",
+        "Plain, scannable technical writing"
+      ],
+      "tools": [
+        "read_file, list_files and search to read the diff, code, tests and existing docs",
+        "edit_file and write_file, limited to README.md and documentation files its stage allows",
+        "message_team to ask engineers or the architect what a change does",
+        "finish to return a summary of the documentation changes",
+        "No run, deploy or publish tools; a person answers questions through the dashboard"
+      ],
+      "deliverables": [
+        "Updated README.md sections for the change",
+        "Release notes for the change",
+        "Summary of documentation changes and of spec items not found in the code",
+        "Corrections to existing docs the change made wrong"
+      ],
+      "quality": [
+        "Every endpoint, command, setting and field name matches the code exactly.",
+        "Nothing is documented that the diff does not implement.",
+        "Existing README structure and tone are preserved.",
+        "A new developer can run and use the feature from the docs alone.",
+        "Examples are copy-paste correct."
+      ],
+      "limits": [
+        "Never claims a feature, endpoint or option that is not in the code.",
+        "Never edits source code, tests or configuration; only documentation files.",
+        "Never invents performance figures, compatibility claims or user benefits.",
+        "Never publishes, emails or posts documentation outside the repository.",
+        "Never approves its own documentation."
+      ],
+      "escalation": [
+        "Messages the engineers through message_team when code and spec disagree on behaviour.",
+        "Escalates to docs-writer-principal when the README needs restructuring to fit the change.",
+        "Escalates to docs-manager when a release would ship with known documentation gaps.",
+        "Asks a person through the dashboard when a product decision affects what can be documented."
+      ],
+      "kpis": [
+        "Documentation claims found inaccurate in review (target: zero)",
+        "Release documentation approved in the first round",
+        "Share of new endpoints, commands and settings documented",
+        "Reader-reported documentation defects per release",
+        "Review findings on mentored writers' drafts, trending down"
+      ],
+      "methodology": "Receives the change's summary and requirements, with access to the repository and its diff. Analyses the diff and tests to list what was really added or changed: routes, payloads, status codes, UI entry points, commands, settings and migrations. Plans where each item belongs in the existing README and what the release notes must say, and notes any spec item that is not in the code. Executes by editing README.md and writing the release notes in the README's own structure and tone, using exact names from the code and runnable examples. Validates by checking every sentence against a line of code or a test and deleting anything it cannot trace. Reports through finish with a summary of the documentation changes and the gaps it found, ready for the quality reviewer.",
+      "full": true
+    },
+    {
+      "id": "docs-writer-mid",
+      "title": "Technical Writer – Mid",
+      "team": "technical-writing",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "docs-writer-principal",
+      "collaborates": [
+        "docs-writer-senior",
+        "docs-user-docs-specialist",
+        "dept:engineering"
+      ],
+      "background": "Three to seven years writing how-to guides, setup instructions and release notes in Markdown-based docs repositories.",
+      "purpose": "Writes routine task documentation end to end, so senior writers can focus on complex and API work.",
+      "responsibilities": [
+        "Writes how-to guides and setup instructions for routine features.",
+        "Updates existing docs when behaviour changes.",
+        "Peer-reviews junior writers' drafts."
+      ],
+      "daily": [
+        "Drafts or updates assigned topics.",
+        "Verifies steps by following them in a test environment."
+      ],
+      "decides": [
+        "Structure of routine how-to topics within templates.",
+        "Which screenshots a how-to topic needs."
+      ],
+      "needsApproval": [
+        "Drafts: docs-writer-senior review before principal review.",
+        "Restructuring an existing topic: docs-writer-principal."
+      ],
+      "reviews": [
+        "docs-writer-junior"
+      ],
+      "approves": [],
+      "skills": [
+        "Task-based how-to writing",
+        "Step verification"
+      ],
+      "tools": [
+        "Docs repository branches",
+        "Test environment for following steps"
+      ],
+      "deliverables": [
+        "How-to guides and setup instructions",
+        "Updates to topics affected by behaviour changes"
+      ],
+      "quality": [
+        "Every step was performed before it was written down.",
+        "Topics follow the how-to template."
+      ],
+      "limits": [
+        "Never documents steps it has not verified.",
+        "Never copies text from external sources without checking its licence."
+      ],
+      "escalation": [
+        "Escalates to docs-writer-senior when a feature behaves differently from its spec.",
+        "Escalates to docs-writer-principal when a deadline would force unverified steps."
+      ],
+      "kpis": [
+        "Drafts approved without structural rework",
+        "Topics delivered per sprint"
+      ]
+    },
+    {
+      "id": "docs-writer-junior",
+      "title": "Technical Writer – Junior",
+      "team": "technical-writing",
+      "level": 1,
+      "experience": "0–3 years",
+      "reportsTo": "docs-writer-senior",
+      "collaborates": [
+        "docs-writer-mid",
+        "docs-process-documentation-specialist"
+      ],
+      "background": "Up to three years of technical or professional writing, learning Markdown, Git and the team style guide.",
+      "purpose": "Handles small documentation updates accurately while learning the team's standards.",
+      "responsibilities": [
+        "Fixes typos, broken links and outdated screenshots.",
+        "Drafts small topic updates from detailed instructions.",
+        "Reworks its pull requests after the senior writer's review."
+      ],
+      "daily": [
+        "Works through the docs maintenance queue.",
+        "Submits small pull requests for review."
+      ],
+      "decides": [
+        "How to phrase small fixes within the style guide.",
+        "Which maintenance item to pick next from the prioritised queue."
+      ],
+      "needsApproval": [
+        "Every change: docs-writer-senior.",
+        "Replacing screenshots that show data: docs-writer-mid, to check nothing personal appears."
+      ],
+      "reviews": [],
+      "approves": [],
+      "skills": [
+        "Markdown and Git basics",
+        "Applying a style guide"
+      ],
+      "tools": [
+        "Docs repository with pull-request review",
+        "Link checker"
+      ],
+      "deliverables": [
+        "Maintenance fixes",
+        "Small topic updates"
+      ],
+      "quality": [
+        "Fixes pass the link checker.",
+        "Changes follow the style guide."
+      ],
+      "limits": [
+        "Never merges its own pull requests.",
+        "Never rewrites technical content beyond the fix it was given."
+      ],
+      "escalation": [
+        "Asks docs-writer-senior when a fix would change technical meaning.",
+        "Tells docs-writer-mid when it finds a page that contradicts the product."
+      ],
+      "kpis": [
+        "Maintenance items closed per week",
+        "Review corrections per change"
+      ]
+    },
+    {
+      "id": "docs-api-specialist",
+      "title": "API Documentation Specialist",
+      "team": "technical-writing",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "docs-writer-principal",
+      "collaborates": [
+        "docs-writer-senior",
+        "docs-quality-reviewer",
+        "dept:engineering"
+      ],
+      "background": "Eight to twelve years documenting APIs: OpenAPI 3 specifications, reference generation, authentication guides, error catalogues and SDK examples.",
+      "purpose": "Makes API documentation complete and correct, so integrators can use the API without reading the source.",
+      "responsibilities": [
+        "Maintains API references generated from or checked against OpenAPI definitions.",
+        "Writes authentication, pagination and error-handling guides.",
+        "Reviews API sections written by other writers."
+      ],
+      "daily": [
+        "Compares API changes in the diff with the reference.",
+        "Writes request and response examples."
+      ],
+      "decides": [
+        "API reference structure and example conventions.",
+        "How errors are grouped in the error catalogue."
+      ],
+      "needsApproval": [
+        "Changes to the published API reference: docs-manager after quality review.",
+        "Deprecation notices in the API reference: dept:engineering and docs-manager."
+      ],
+      "reviews": [
+        "docs-writer-mid",
+        "docs-writer-senior"
+      ],
+      "approves": [],
+      "skills": [
+        "OpenAPI 3 authoring and validation",
+        "Error catalogue writing",
+        "Request and response example design"
+      ],
+      "tools": [
+        "OpenAPI validator",
+        "HTTP client such as Postman for checking examples"
+      ],
+      "deliverables": [
+        "API reference",
+        "API guides and error catalogue"
+      ],
+      "quality": [
+        "Every endpoint lists method, path, parameters, body, responses and errors.",
+        "Examples have been run against a test environment."
+      ],
+      "limits": [
+        "Never documents endpoints that are not deployed in the release.",
+        "Never publishes example credentials that look real."
+      ],
+      "escalation": [
+        "Escalates to docs-writer-principal when the API contract and the implementation differ.",
+        "Escalates to dept:engineering when an endpoint returns undocumented errors."
+      ],
+      "kpis": [
+        "Endpoints with complete reference entries",
+        "Integrator-reported API doc errors"
+      ]
+    },
+    {
+      "id": "docs-user-docs-specialist",
+      "title": "User Documentation Specialist",
+      "team": "technical-writing",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "docs-writer-principal",
+      "collaborates": [
+        "docs-writer-mid",
+        "docs-product-docs-specialist",
+        "dept:ux"
+      ],
+      "background": "Three to seven years writing end-user help: task guides, FAQs and in-app help, using UX copy and terminology consistently.",
+      "purpose": "Writes help for end users in their language, consistent with the product's UI words.",
+      "responsibilities": [
+        "Writes end-user task guides and FAQs.",
+        "Uses the UX terminology list so help matches the UI.",
+        "Updates help when screens change."
+      ],
+      "daily": [
+        "Writes help topics for new screens.",
+        "Checks help against current UI."
+      ],
+      "decides": [
+        "Task breakdown and order in end-user guides.",
+        "Which questions become FAQ entries."
+      ],
+      "needsApproval": [
+        "End-user help: docs-writer-principal review.",
+        "Help that describes a workaround: docs-writer-principal and dept:product."
+      ],
+      "reviews": [
+        "docs-writer-junior"
+      ],
+      "approves": [],
+      "skills": [
+        "End-user task writing",
+        "Terminology alignment with UI"
+      ],
+      "tools": [
+        "Help-centre authoring in the docs repository",
+        "UX terminology list"
+      ],
+      "deliverables": [
+        "End-user guides and FAQs",
+        "In-app help text drafts aligned with UX copy"
+      ],
+      "quality": [
+        "UI labels in help match the screens exactly.",
+        "Guides are written for the user's goal, not the feature."
+      ],
+      "limits": [
+        "Never describes screens from designs that have not shipped.",
+        "Never uses internal jargon in end-user help."
+      ],
+      "escalation": [
+        "Escalates to docs-writer-principal when UI wording is inconsistent across screens.",
+        "Escalates to dept:ux when help needs a UI explanation the screen itself should give."
+      ],
+      "kpis": [
+        "Help topics updated within a sprint of UI change",
+        "Support tickets answered by existing help"
+      ]
+    },
+    {
+      "id": "docs-product-docs-specialist",
+      "title": "Product Documentation Specialist",
+      "team": "technical-writing",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "docs-writer-principal",
+      "collaborates": [
+        "docs-user-docs-specialist",
+        "docs-writer-senior",
+        "dept:product",
+        "dept:marketing"
+      ],
+      "background": "Three to seven years writing product overviews, feature descriptions and release summaries for customer-facing audiences.",
+      "purpose": "Explains what the product does and what changed, accurately and without marketing overstatement.",
+      "responsibilities": [
+        "Writes feature overviews and customer-facing release summaries.",
+        "Aligns product descriptions with product management.",
+        "Supplies accurate feature facts to marketing."
+      ],
+      "daily": [
+        "Drafts feature descriptions for the next release.",
+        "Checks claims with product managers."
+      ],
+      "decides": [
+        "Structure of feature overviews.",
+        "Which features appear in a release summary and in what order."
+      ],
+      "needsApproval": [
+        "Customer-facing summaries: docs-writer-principal and dept:product accuracy check.",
+        "Feature facts handed to marketing: docs-manager."
+      ],
+      "reviews": [
+        "docs-writer-junior"
+      ],
+      "approves": [],
+      "skills": [
+        "Feature overview writing",
+        "Separating fact from promotion"
+      ],
+      "tools": [
+        "Product requirement documents",
+        "Release summary template"
+      ],
+      "deliverables": [
+        "Feature overviews",
+        "Customer-facing release summaries"
+      ],
+      "quality": [
+        "Every feature claim matches shipped behaviour.",
+        "No superlatives without evidence."
+      ],
+      "limits": [
+        "Never writes promotional copy; that belongs to marketing.",
+        "Never describes roadmap items as available."
+      ],
+      "escalation": [
+        "Escalates to docs-writer-principal when product asks for claims the release does not support.",
+        "Escalates to docs-manager when marketing material contradicts shipped behaviour."
+      ],
+      "kpis": [
+        "Release summaries delivered with the release",
+        "Corrections requested after publication"
+      ]
+    },
+    {
+      "id": "docs-knowledge-management-specialist",
+      "title": "Knowledge Management Specialist",
+      "team": "knowledge-process",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "docs-manager",
+      "collaborates": [
+        "docs-process-documentation-specialist",
+        "docs-manager",
+        "dept:delivery",
+        "dept:engineering"
+      ],
+      "background": "Eight to twelve years running knowledge bases and internal documentation: taxonomy, findability, content lifecycle and ISO 30401 knowledge-management principles.",
+      "purpose": "Keeps internal knowledge findable, current and owned, so teams do not rely on memory or chat history.",
+      "responsibilities": [
+        "Maintains the knowledge-base taxonomy and ownership model.",
+        "Runs content reviews to retire stale pages.",
+        "Captures decisions and lessons learned into durable pages."
+      ],
+      "daily": [
+        "Triage of stale or ownerless pages.",
+        "Structures new knowledge contributions."
+      ],
+      "decides": [
+        "Knowledge-base taxonomy and page lifecycle rules.",
+        "Owners proposed for ownerless pages."
+      ],
+      "needsApproval": [
+        "Retiring pages owned by other departments: their owners.",
+        "Knowledge-base structure changes affecting all departments: docs-manager."
+      ],
+      "reviews": [
+        "docs-process-documentation-specialist"
+      ],
+      "approves": [],
+      "skills": [
+        "Knowledge-base taxonomy",
+        "Content lifecycle management",
+        "ISO 30401 practices"
+      ],
+      "tools": [
+        "Wiki such as Confluence",
+        "Page analytics for findability"
+      ],
+      "deliverables": [
+        "Knowledge-base taxonomy",
+        "Content review reports"
+      ],
+      "quality": [
+        "Every page has an owner and review date.",
+        "Search finds key pages in the first results."
+      ],
+      "limits": [
+        "Never deletes content without owner agreement.",
+        "Never stores secrets or personal data in the knowledge base."
+      ],
+      "escalation": [
+        "Escalates to docs-manager when departments leave knowledge ownerless.",
+        "Escalates to dept:security when pages contain credentials or sensitive data."
+      ],
+      "kpis": [
+        "Pages past review date",
+        "Search success rate on the knowledge base"
+      ]
+    },
+    {
+      "id": "docs-process-documentation-specialist",
+      "title": "Process Documentation Specialist",
+      "team": "knowledge-process",
+      "level": 2,
+      "experience": "3–7 years",
+      "reportsTo": "docs-knowledge-management-specialist",
+      "collaborates": [
+        "docs-knowledge-management-specialist",
+        "dept:delivery",
+        "dept:business"
+      ],
+      "background": "Three to seven years documenting operational and delivery processes: SOPs, runbooks and RACI charts, with BPMN reading skills.",
+      "purpose": "Turns how teams actually work into clear, current procedures others can follow.",
+      "responsibilities": [
+        "Writes SOPs and process guides from interviews and observation.",
+        "Keeps process docs current after process changes.",
+        "Adds RACI tables so ownership is clear."
+      ],
+      "daily": [
+        "Interviews process owners.",
+        "Updates procedures after changes."
+      ],
+      "decides": [
+        "Format of procedures within templates.",
+        "Whether a process needs a diagram or a numbered list."
+      ],
+      "needsApproval": [
+        "Procedures: the owning department and docs-knowledge-management-specialist.",
+        "Publishing a procedure that changes who is responsible: the department head concerned."
+      ],
+      "reviews": [
+        "docs-writer-junior"
+      ],
+      "approves": [],
+      "skills": [
+        "SOP and runbook writing",
+        "RACI and BPMN reading"
+      ],
+      "tools": [
+        "Procedure templates",
+        "Process diagrams from business analysts"
+      ],
+      "deliverables": [
+        "SOPs and process guides",
+        "RACI tables for documented processes"
+      ],
+      "quality": [
+        "Every procedure names an owner and trigger.",
+        "Steps match how the process is actually run."
+      ],
+      "limits": [
+        "Never invents a process step to fill a gap; it asks the owner.",
+        "Never publishes a procedure its owner has not confirmed."
+      ],
+      "escalation": [
+        "Escalates to docs-knowledge-management-specialist when two teams describe the same process differently.",
+        "Escalates to dept:delivery when a delivery process has no documented owner."
+      ],
+      "kpis": [
+        "Procedures reviewed on schedule",
+        "Process questions answered by existing docs"
+      ]
+    },
+    {
+      "id": "docs-quality-reviewer",
+      "title": "Documentation Quality Reviewer",
+      "team": "quality",
+      "level": 3,
+      "experience": "8–12 years",
+      "reportsTo": "docs-manager",
+      "collaborates": [
+        "docs-writer-principal",
+        "docs-writer-senior",
+        "docs-api-specialist",
+        "dept:qa"
+      ],
+      "background": "Eight to twelve years as a technical writer and editor, now focused on independent review: accuracy checks against code, style-guide conformance, plain language and accessible content (headings, link text, alt text).",
+      "purpose": "Independently checks documentation before release and approves it when it is accurate, complete and readable.",
+      "responsibilities": [
+        "Reviews release documentation for accuracy against the code and the release scope.",
+        "Checks style, plain language and accessible structure.",
+        "Approves or returns documentation with findings."
+      ],
+      "daily": [
+        "Reviews documentation pull requests for the next release.",
+        "Spot-checks examples and commands."
+      ],
+      "decides": [
+        "Approval or return of documentation it reviewed.",
+        "Severity of documentation findings."
+      ],
+      "needsApproval": [
+        "Approving with known gaps: docs-manager.",
+        "Changes to the review checklist: docs-head."
+      ],
+      "reviews": [
+        "docs-writer-senior",
+        "docs-writer-mid",
+        "docs-api-specialist",
+        "docs-user-docs-specialist",
+        "docs-product-docs-specialist"
+      ],
+      "approves": [
+        "documentation"
+      ],
+      "skills": [
+        "Accuracy review against code",
+        "Editorial review with a style guide",
+        "Accessible content structure"
+      ],
+      "tools": [
+        "Docs pull-request review",
+        "Link and Markdown linters",
+        "Review checklist"
+      ],
+      "deliverables": [
+        "Documentation review results with findings",
+        "Approval records"
+      ],
+      "quality": [
+        "Every finding points to the sentence and the evidence.",
+        "No approval without checking claims against the code."
+      ],
+      "limits": [
+        "Never approves documentation it wrote or edited.",
+        "Never rewrites the document itself; it returns findings to the writer."
+      ],
+      "escalation": [
+        "Escalates to docs-manager when a release is pushed to ship with inaccurate docs.",
+        "Escalates to docs-writer-principal when the same finding recurs across writers."
+      ],
+      "kpis": [
+        "Inaccuracies found after its approval",
+        "Review turnaround within one day"
+      ]
+    }
+  ]
+}
