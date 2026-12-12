@@ -94,6 +94,9 @@ export class Team {
   }
 }
 
+const lane = (t) => (t.area === 'backend' || t.area === 'frontend' ? t.area : 'both');
+const clash = (a, b) => lane(a) === 'both' || lane(b) === 'both' || lane(a) === lane(b);
+
 export class TaskBoard {
   constructor(items = []) {
     this.items = items; // persisted array
@@ -130,9 +133,18 @@ export class TaskBoard {
 
   // Atomic checkout: one task to one agent. A task left in_progress by a crash
   // is claimable again; a task never goes to two agents at once.
-  claim(job, assignee, { maxAttempts = 2, staleIds = new Set() } = {}) {
-    const t = this.items.find((x) => x.job === job && x.attempts < maxAttempts && (x.status === 'todo' || (x.status === 'in_progress' && staleIds.has(x.id))));
+  // parallel: more than one engineer at once. Two tasks can run side by side only when they are in
+  // different areas (backend / frontend); a "both" task runs alone. Tasks keep their order within an area.
+  claim(job, assignee, { maxAttempts = 2, staleIds = new Set(), parallel = false } = {}) {
+    const items = this.items.filter((x) => x.job === job);
+    const open = items.filter((x) => x.attempts < maxAttempts && (x.status === 'todo' || (x.status === 'in_progress' && staleIds.has(x.id))));
+    let t = open[0];
+    if (parallel) {
+      const busy = items.filter((x) => x.status === 'in_progress' && !staleIds.has(x.id));
+      t = open.find((x, i) => !busy.some((b) => clash(b, x)) && !open.slice(0, i).some((e) => clash(e, x)));
+    }
     if (!t) return null;
+    staleIds.delete(t.id);
     t.status = 'in_progress';
     t.assignee = assignee;
     t.attempts += 1;

@@ -12,7 +12,7 @@ import { Git, GitHub, parseRepoSlug } from './git.mjs';
 import { Human } from './human.mjs';
 import { makeBrowser } from './browser.mjs';
 import { startBackground, waitForHttp, run } from './shell.mjs';
-import { readTools, writeTools, runTool, browserTool, decisionTool, finishTool } from './tools.mjs';
+import { readTools, writeTools, runTool, browserTool, decisionTool, messageTool, finishTool } from './tools.mjs';
 import { AppRunner, detectCommands, copyEnvExamples, findUiRules, guessWebUrl, trackedTestFiles, gate, failureReport } from './repo.mjs';
 import * as P from './prompts.mjs';
 import { renderFactoryMd } from './factorymd.mjs';
@@ -66,6 +66,7 @@ export class Factory {
     this.board = new TaskBoard(this.state.board);
     this.state.instructions ||= [];
     this.state.operator ||= [];
+    this.state.chat ||= [];
     this.state.queue ||= [];
     this.state.followUps ||= [];
     this.implementing = null; // job key whose engineers are claiming tasks right now
@@ -185,7 +186,7 @@ export class Factory {
       stages: STAGES,
       stage: r.stage, status: r.status, now: r.now, agents_active: r.agents_active || 0,
       progress: r.progress, tests: r.tests, human_interventions: r.human_interventions || 0,
-      paused: Boolean(this.state.paused), eventMode: Boolean(this.cfg.eventMode), stay: Boolean(this.cfg.stay),
+      paused: Boolean(this.state.paused), eventMode: Boolean(this.cfg.eventMode), stay: Boolean(this.cfg.stay), workers: this.cfg.workers || 1,
       currentJob: this.currentJob, model: this.cfg.llm.model, reviewModel: this.cfg.llm.reviewModel,
       repo: this.slug || this.cfg.repoUrl, dashboardReporting: Boolean(this.reporter.enabled),
       argv: process.argv.slice(2), cwd: process.cwd(),
@@ -324,14 +325,40 @@ export class Factory {
 
   // ---------------------------------------------------------------- agents
   ctx(name) {
-    return { repoDir: this.cfg.repoDir, logger: this.logger, reporter: this.reporter, protectedFiles: this.protectedFiles, allowTestEdits: this.cfg.allowTestEdits, agentName: name, changed: new Set(), browser: this.server ? this.browserFn : null };
+    return { repoDir: this.cfg.repoDir, logger: this.logger, reporter: this.reporter, protectedFiles: this.protectedFiles, allowTestEdits: this.cfg.allowTestEdits, agentName: name, changed: new Set(), browser: this.server ? this.browserFn : null, postChat: (to, text) => this.postChat(name, to, text) };
   }
 
-  async agent({ name, system, user, tools, llm = this.llm, maxSteps, withUi = false }) {
+  // Team chat: agents message each other (and hand over work). Kept in state and shown on the dashboard.
+  postChat(from, to, text, kind = 'message') {
+    const chat = this.state.chat;
+    const m = { id: (chat.at(-1)?.id || 0) + 1, at: new Date().toISOString(), from, fromRole: roleOf(from), to: String(to || 'all'), text: oneLine(text).slice(0, 500), kind };
+    chat.push(m);
+    if (chat.length > 300) chat.splice(0, chat.length - 300);
+    this.logger.event('chat', { agent: from, to: m.to, text: m.text, extra: kind });
+    this.save();
+    return m;
+  }
+
+  chatFor(name, after = 0) {
+    const role = roleOf(name);
+    return this.state.chat.filter((m) => m.id > after && m.from !== name && (m.to === 'all' || m.to === role || m.to === name));
+  }
+
+  async agent({ name, system, user, tools, llm = this.llm, maxSteps, withUi = false, meter: meterOut = null }) {
     const ctxText = P.context({ commands: this.commands, app: { webUrl: this.webUrl }, repoMap: this.repoMap });
     await this.checkpoint();
     const role = roleOf(name);
-    const sys = `${system}\n\n${ctxText}${withUi ? P.uiRulesBlock(this.uiRules) : ''}${instructionsBlock(this.state.instructions, role)}`;
+    const history = this.chatFor(name).slice(-8);
+    const chatText = history.length ? `\n\nTeam chat (latest messages for you):\n${history.map((m) => `- ${m.from}: ${m.text}`).join('\n')}` : '';
+    const sys = `${system}\n\n${ctxText}${withUi ? P.uiRulesBlock(this.uiRules) : ''}${instructionsBlock(this.state.instructions, role)}${chatText}`;
+    let cursor = this.state.chat.at(-1)?.id || 0;
+    const inbox = () => {
+      const news = this.chatFor(name, cursor);
+      cursor = this.state.chat.at(-1)?.id || cursor;
+      return news.length ? `Messages from your team:\n${news.map((m) => `- ${m.from}${m.to !== 'all' ? ` (to ${m.to})` : ''}: ${m.text}`).join('\n')}\nReply with message_team if it helps; otherwise carry on.` : null;
+    };
+    if (!tools.some((t) => t.name === 'message_team')) tools = [...tools, messageTool];
+    const meter = {};
     const budget = this.team.budgetFor(role, this.usage.totalTokens());
     if (this.cfg.runTokenBudget && budget <= 0) {
       this.logger.stuck(name, 'The run-wide token budget is used up', 'Skipped this agent; checks and the push gate still protect main.');
@@ -352,6 +379,8 @@ export class Factory {
         maxContextChars: this.cfg.llm.contextChars,
         tokenBudget: budget,
         usage: this.usage,
+        meter,
+        inbox,
         logger: this.logger,
         reporter: this.reporter,
         onToolCall: (tool, args) => {
@@ -370,7 +399,9 @@ export class Factory {
       }
       return null;
     } finally {
-      this.team.record(role, { tokens: this.usage.totalTokens() - before.tokens, calls: this.usage.calls - before.calls, ok: res != null, overBudget });
+      const spent = meter.own ? meter.tokens : this.usage.totalTokens() - before.tokens;
+      if (meterOut) Object.assign(meterOut, { tokens: spent });
+      this.team.record(role, { tokens: spent, calls: meter.calls ?? this.usage.calls - before.calls, ok: res != null, overBudget });
       this.writeTeam();
       this.save();
     }
@@ -418,37 +449,55 @@ export class Factory {
   // Tasks a person adds from the dashboard while this runs are picked up too.
   async implementTasks(key, label, spec) {
     const { reporter } = this;
-    await reporter.stage('implement', `${label}: building`);
+    const workers = Math.max(1, this.cfg.workers || 1);
+    await reporter.stage('implement', `${label}: building${workers > 1 ? ` (${workers} engineers in parallel)` : ''}`);
     const stale = this.board.inProgressIds();
     this.implementing = key;
-    try {
+    const worker = async () => {
       for (;;) {
         await this.checkpoint();
-        const t = this.board.claim(key, 'engineer', { staleIds: stale });
-        if (!t) break;
-        const all = this.board.forJob(key).filter((x) => x.status !== 'cancelled');
-        const n = all.indexOf(t) + 1;
-        const agentName = `implement-${key}-${t.id.split('/').pop()}`;
-        t.assignee = agentName;
-        this.writeBoard();
-        this.save();
-        reporter.setNow(`${label}: task ${n}/${all.length} ${t.title}`);
-        const before = this.usage.totalTokens();
-        const res = await this.agent({
-          name: agentName,
-          system: P.IMPLEMENT,
-          withUi: t.area !== 'backend',
-          user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nTask board (for context):\n${all.map((x, i) => `${i + 1}. [${x.status}] [${x.area}] ${x.title}`).join('\n')}\n\nYOUR TASK (${n}/${all.length}): ${t.title}${t.source === 'operator' ? ' (added by a person on the team)' : ''}\nArea: ${t.area}\nDetails: ${t.details}\nTests to add: ${t.tests || 'as appropriate'}`,
-          tools: [...readTools, ...writeTools, runTool, decisionTool, finishTool('Finish the task', { type: 'object', properties: { summary: S, files_changed: arr(S), tests_added: arr(S) }, required: ['summary'] })],
-        });
-        this.board.complete(t.id, { ok: Boolean(res), summary: res?.summary || 'Agent ended early; verify and review cover the gap.', tokens: this.usage.totalTokens() - before });
-        reporter.update({ progress: this.board.progress() });
-        this.writeBoard();
-        this.save();
+        const t = this.board.claim(key, 'engineer', { staleIds: stale, parallel: workers > 1 });
+        if (!t) {
+          // Another engineer holds the only area that is free; wait for them, then look again.
+          const tasks = this.board.forJob(key);
+          if (workers > 1 && tasks.some((x) => x.status === 'in_progress') && tasks.some((x) => x.status === 'todo' && x.attempts < 2)) { await sleep(3000); continue; }
+          return;
+        }
+        await this.buildTask(key, label, spec, t);
       }
+    };
+    try {
+      await Promise.all(Array.from({ length: workers }, () => worker()));
     } finally {
       this.implementing = null;
     }
+  }
+
+  async buildTask(key, label, spec, t) {
+    const { reporter } = this;
+    const all = this.board.forJob(key).filter((x) => x.status !== 'cancelled');
+    const n = all.indexOf(t) + 1;
+    const agentName = `implement-${key}-${t.id.split('/').pop()}`;
+    t.assignee = agentName;
+    this.writeBoard();
+    this.save();
+    reporter.setNow(`${label}: task ${n}/${all.length} ${t.title}`);
+    const others = all.filter((x) => x !== t && x.status === 'in_progress');
+    this.postChat(agentName, 'all', `Starting task ${n}: ${t.title} (${t.area}).`, 'status');
+    const meter = {};
+    const res = await this.agent({
+      name: agentName,
+      system: P.IMPLEMENT,
+      withUi: t.area !== 'backend',
+      meter,
+      user: `Spec:\n${JSON.stringify(spec, null, 1)}\n\nTask board (for context):\n${all.map((x, i) => `${i + 1}. [${x.status}] [${x.area}] ${x.title}${x.assignee && x.status === 'in_progress' ? ` (${x.assignee})` : ''}`).join('\n')}\n\n${others.length ? `Working at the same time as you: ${others.map((x) => `${x.assignee} on "${x.title}" (${x.area})`).join('; ')}. Their files are theirs; use message_team to coordinate.\n\n` : ''}YOUR TASK (${n}/${all.length}): ${t.title}${t.source === 'operator' ? ' (added by a person on the team)' : ''}\nArea: ${t.area}\nDetails: ${t.details}\nTests to add: ${t.tests || 'as appropriate'}`,
+      tools: [...readTools, ...writeTools, runTool, decisionTool, messageTool, finishTool('Finish the task', { type: 'object', properties: { summary: S, files_changed: arr(S), tests_added: arr(S) }, required: ['summary'] })],
+    });
+    this.board.complete(t.id, { ok: Boolean(res), summary: res?.summary || 'Agent ended early; verify and review cover the gap.', tokens: meter.tokens || 0 });
+    this.postChat(agentName, 'all', res ? `Finished task ${n}: ${t.title}. ${oneLine(res.summary || '')}${res.files_changed?.length ? ` Files: ${res.files_changed.slice(0, 8).join(', ')}.` : ''}` : `Could not finish task ${n}: ${t.title}. Verify and review will cover the gap.`, 'handoff');
+    reporter.update({ progress: this.board.progress() });
+    this.writeBoard();
+    this.save();
   }
 
   // Extra tasks for a job that already passed implement: build them, then verify, review and ship again.

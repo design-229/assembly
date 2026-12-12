@@ -123,6 +123,8 @@ node bin/assembly.mjs dashboard --work-dir .assembly
 Open the link it prints (http://127.0.0.1:4777). Runs started with `--work-dir` show up, and so does every run in the projects folder (`--projects DIR`, default `./projects`). The **+ New run** button starts a run in that folder.
 
 - **Floor** shows the factory and its agents, **Console** the live log, **Files** the workspace (read-only). The ☀/☾ button switches between light and dark mode.
+- Two engineers build at once by default (one backend and one frontend task). Use `--workers 1` to build one task at a time. The **Team chat** panel shows what the agents tell each other.
+- If a run could not clone its repository, use **Fix repo & start** in the Run panel. **Delete** removes a stopped run's local folder; it is locked in event mode.
 - **Quick ask** in the command bar answers questions about the run ("what is left to do?") and changes nothing.
 - To keep a factory alive after it finishes, so it takes new jobs and tasks from the dashboard, start it with `--stay`. Runs started from the dashboard do this by default.
 - **Restart** re-runs the same command. It reads model and token settings from `.env`, so keep them there and not only in your shell.

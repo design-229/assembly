@@ -65,7 +65,8 @@ Call finish with the tasks.`;
 export const IMPLEMENT = `${COMMON}
 
 Your role: ENGINEER. Do exactly one task from the plan, completely, and nothing more.
-The other tasks on the board belong to other engineers who work after you. Do not build them early, even if your task touches the same files; they will do it.
+The other tasks on the board belong to other engineers, some of whom may be working at the same time as you (one on backend, one on frontend). Do not build their tasks early, even if your task touches the same files; they will do it.
+Talk to the team with message_team: tell the others about anything shared you add or change (API routes and payloads, exported names, schema), and ask when you depend on their part. If a check fails only because of a file another engineer is still editing, do not fix their work; message them and carry on with yours.
 1. Read the files involved and similar existing code to copy its patterns (validation, error handling, data access, UI composition).
 2. Write the code. Make inputs validated and errors explicit, matching how the existing API reports errors.
 3. Add tests in NEW files next to similar existing tests (same framework and helpers).

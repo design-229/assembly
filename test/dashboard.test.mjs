@@ -164,3 +164,60 @@ test('dashboard: files are read-only, stay inside the repo and hide secrets; qui
     model.close();
   }
 });
+
+test('board: parallel engineers take one backend and one frontend task at a time, in order', () => {
+  const b = new TaskBoard([]);
+  b.add('j', [
+    { id: 'T1', title: 'api 1', area: 'backend' }, { id: 'T2', title: 'ui 1', area: 'frontend' }, { id: 'T3', title: 'api 2', area: 'backend' },
+    { id: 'T4', title: 'wire up', area: 'both' }, { id: 'T5', title: 'ui 2', area: 'frontend' },
+  ]);
+  const a = b.claim('j', 'e1', { parallel: true });
+  const c = b.claim('j', 'e2', { parallel: true });
+  assert.deepEqual([a.title, c.title], ['api 1', 'ui 1']);
+  assert.equal(b.claim('j', 'e3', { parallel: true }), null); // both areas busy
+  b.complete(a.id, { ok: true });
+  assert.equal(b.claim('j', 'e1', { parallel: true }).title, 'api 2');
+  b.complete(c.id, { ok: true });
+  assert.equal(b.claim('j', 'e2', { parallel: true }), null); // "both" waits for the backend task; ui 2 stays behind it
+  b.complete(b.items.find((x) => x.title === 'api 2').id, { ok: true });
+  assert.equal(b.claim('j', 'e1', { parallel: true }).title, 'wire up');
+  assert.equal(b.claim('j', 'e2', { parallel: true }), null); // a "both" task runs alone
+  // without parallel, strictly one after another
+  const s = new TaskBoard([]);
+  s.add('k', [{ id: 'T1', title: 'x', area: 'backend' }, { id: 'T2', title: 'y', area: 'frontend' }]);
+  assert.equal(s.claim('k', 'e').title, 'x');
+  assert.equal(s.claim('k', 'e').title, 'y');
+});
+
+test('dashboard: delete needs a stopped run in the projects folder and its name; restart can fix the repository', async () => {
+  const projects = tmp();
+  const home = path.join(projects, 'old-run');
+  fs.mkdirSync(home);
+  fs.writeFileSync(path.join(home, 'state.json'), '{}');
+  fs.writeFileSync(path.join(home, 'run.json'), JSON.stringify({ argv: ['run', '--repo', 'https://github.com/users/x/projects/2', '--work-dir', home], cwd: home }));
+  const outside = tmp();
+  fs.writeFileSync(path.join(outside, 'state.json'), '{}');
+  const dash = await serveDashboard({ port: 0, projectsDir: projects, extraHomes: [outside], log: () => {} });
+  const port = dash.server.address().port;
+  const H = { 'x-assembly-key': dash.key };
+  try {
+    const snap = JSON.parse((await req(port, '/api/snapshot', { headers: H })).body);
+    assert.deepEqual(snap.projects.map((p) => p.deletable).sort(), [false, true]);
+    assert.equal((await req(port, '/api/delete', { method: 'POST', headers: H, body: { project: outside, confirm: path.basename(outside) } })).status, 400);
+    assert.ok(fs.existsSync(outside));
+    const badRepo = await req(port, '/api/restart', { method: 'POST', headers: H, body: { project: home, repo: 'https://github.com/users/x/projects/2' } });
+    assert.equal(badRepo.status, 400);
+    assert.equal((await req(port, '/api/delete', { method: 'POST', headers: H, body: { project: home, confirm: 'wrong' } })).status, 400);
+    assert.equal((await req(port, '/api/delete', { method: 'POST', headers: H, body: { project: home, confirm: 'old-run' } })).status, 200);
+    assert.ok(!fs.existsSync(home));
+  } finally {
+    await dash.close();
+  }
+});
+
+test('dashboard page: its script parses', () => {
+  const html = fs.readFileSync(new URL('../src/dashboard.html', import.meta.url), 'utf8');
+  const scripts = html.split('<script>').slice(1).map((x) => x.split('</script>')[0]);
+  assert.ok(scripts.length >= 2);
+  for (const js of scripts) assert.doesNotThrow(() => new Function(js));
+});

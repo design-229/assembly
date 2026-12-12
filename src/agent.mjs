@@ -74,8 +74,11 @@ export class BudgetError extends Error {
   }
 }
 
-export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSteps = 60, maxContextChars = 120000, logger, reporter, onToolCall, tokenBudget = 0, usage }) {
-  const spentSoFar = () => (usage?.totalTokens ? usage.totalTokens() - startTokens : 0);
+export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSteps = 60, maxContextChars = 120000, logger, reporter, onToolCall, tokenBudget = 0, usage, meter = {}, inbox }) {
+  // Tokens this agent spent: counted from its own replies when the model reports usage
+  // (correct when several agents run at once), else from the shared counter.
+  Object.assign(meter, { tokens: 0, calls: 0, own: false });
+  const spentSoFar = () => (meter.own ? meter.tokens : usage?.totalTokens ? usage.totalTokens() - startTokens : 0);
   const startTokens = usage?.totalTokens ? usage.totalTokens() : 0;
   let graceSteps = null;
   const toolMap = new Map(tools.map((t) => [t.name, t]));
@@ -94,6 +97,8 @@ export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSt
   logger?.event('agent_start', { agent: name, model: llm.model });
   try {
     for (let step = 0; step < maxSteps; step++) {
+      const news = inbox?.();
+      if (news) messages.push({ role: 'user', content: news });
       compact(messages, maxContextChars);
       let msg;
       try {
@@ -107,6 +112,12 @@ export async function runAgent({ name, llm, system, user, tools, ctx = {}, maxSt
           continue;
         }
         throw err;
+      }
+      meter.calls += 1;
+      if (msg.__usage) {
+        const u = msg.__usage;
+        meter.own = true;
+        meter.tokens += (u.prompt_tokens ?? u.input_tokens ?? 0) + (u.completion_tokens ?? u.output_tokens ?? 0);
       }
       if (tokenBudget && graceSteps === null && spentSoFar() >= tokenBudget) {
         graceSteps = 2; // replies it may still send after being told to finish

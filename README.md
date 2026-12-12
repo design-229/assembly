@@ -57,10 +57,17 @@ You can steer from the same page:
 - **Give an instruction** to all agents or to one role. Agents follow it from their next step.
 - **Assign a task** to an engineer (it goes on the board), or to QA, the reviewer or the writer.
 - **Edit, cancel or redo** a task, **queue a new job**, **pause or resume**, and **start, stop or restart** a run.
+- **Fix the repository and start again** when a run could not clone it, and **delete** a stopped run's local folder (you type its name to confirm; the remote repository is not touched).
 - **Answer the factory's questions** with one click.
 - **Quick ask**: ask a question about a run in plain words. The factory's own (open) model answers from the run's live status. It changes nothing, so it also works in event mode; each question is kept in the run's `asks.jsonl`.
 
 The factory applies commands at safe points (before each agent and between tasks). Every action is logged, counted as a human intervention, and listed in FACTORY.md.
+
+## Engineers in parallel, and a team chat
+
+Engineers build at the same time (`--workers N` or `ASSEMBLY_WORKERS`, default 2, at most 4; `1` builds one task after another). Two tasks run side by side only when they are in different areas, one backend and one frontend. A task that touches both runs alone, and tasks keep their order within an area. Each agent counts its own tokens, so parallel agents never use up each other's budget.
+
+Agents talk through a team chat. Each one can send a message to everyone or to one role (`message_team`), and messages for it reach it at its next step. Engineers post when they start and finish a task, and tell each other about shared changes such as API shapes or exported names. The dashboard shows the chat, and the factory floor draws an arc between stations while agents talk.
 
 **Event mode** (`--event-mode` or `ASSEMBLY_EVENT_MODE=1`) locks steering. People can then only watch, restart and answer questions, which is what a hands-off run allows. The dashboard listens on 127.0.0.1 only, and every action needs a key that is created at launch.
 

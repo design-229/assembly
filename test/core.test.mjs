@@ -321,3 +321,22 @@ test('tools: edits survive copied line numbers and shifted indentation', async (
   // ambiguous
   assert.match(applyEdit('x\ny\nx\ny\n', 'x\ny', 'z').error, /2 times/);
 });
+
+test('agent: counts its own tokens from its replies, so parallel agents do not share a budget', async () => {
+  const { runAgent } = await import('../src/agent.mjs');
+  const shared = { n: 0, totalTokens() { return this.n; } };
+  let calls = 0;
+  const llm = { model: 'm', async chat() {
+    calls += 1;
+    shared.n += 1000000; // another agent spending at the same time
+    const msg = calls < 2 ? { tool_calls: [{ id: 'a', function: { name: 'noop', arguments: '{}' } }] } : { tool_calls: [{ id: 'b', function: { name: 'finish', arguments: '{"summary":"ok"}' } }] };
+    Object.defineProperty(msg, '__usage', { value: { prompt_tokens: 100, completion_tokens: 10 } });
+    return msg;
+  } };
+  const meter = {};
+  const res = await runAgent({ name: 'implement-x', llm, system: 's', user: 'u', usage: shared, tokenBudget: 5000, meter, inbox: () => (calls === 1 ? 'Messages from your team:\n- other: hi' : null),
+    tools: [{ name: 'noop', description: '', parameters: {}, run: async () => 'done' }, { name: 'finish', description: '', parameters: {}, run: async (a) => ({ __finish: true, value: a }) }] });
+  assert.equal(res.summary, 'ok');
+  assert.equal(meter.tokens, 220);
+  assert.equal(meter.calls, 2);
+});

@@ -117,11 +117,11 @@ export function snapshot(home) {
     if (!line.trim()) continue;
     let e;
     try { e = JSON.parse(line); } catch { continue; }
-    if (!['tool', 'agent_start', 'agent_finish', 'operator', 'stuck', 'decision', 'question', 'push', 'checks'].includes(e.kind)) continue;
-    events.push({ t: e.t, kind: e.kind, agent: e.agent || e.where || '', tool: e.tool, args: e.args ? short(e.args, 160) : undefined, result: e.result ? short(e.result, 220) : undefined, text: e.summary || e.what || e.topic || e.question || e.message || '', extra: e.decision || e.action || e.result_text || '' });
+    if (!['tool', 'agent_start', 'agent_finish', 'operator', 'stuck', 'decision', 'question', 'push', 'checks', 'chat'].includes(e.kind)) continue;
+    events.push({ t: e.t, kind: e.kind, agent: e.agent || e.where || '', tool: e.tool, args: e.args ? short(e.args, 160) : undefined, result: e.result ? short(e.result, 220) : undefined, to: e.to, text: e.summary || e.what || e.topic || e.question || e.message || e.text || '', extra: e.decision || e.action || e.result_text || '' });
   }
   const lastByAgent = new Map();
-  for (const e of events) if (e.agent && e.kind !== 'operator' && e.kind !== 'decision') lastByAgent.set(e.agent, e);
+  for (const e of events) if (e.agent && !['operator', 'decision', 'chat'].includes(e.kind)) lastByAgent.set(e.agent, e);
   const now = Date.now();
   const activeAgents = running
     ? [...lastByAgent.values()].filter((e) => e.kind !== 'agent_finish' && e.kind !== 'stuck' && now - Date.parse(e.t) < 180000).map((e) => ({ name: e.agent, role: roleOf(e.agent), since: e.t, doing: e.tool ? `${e.tool} ${e.args || ''}` : 'thinking' }))
@@ -155,6 +155,7 @@ export function snapshot(home) {
     stuck: (state.stuck || []).slice(-15),
     instructions: state.instructions || [],
     operator: (state.operator || []).slice(-30),
+    chat: (state.chat || []).slice(-80),
     queue: state.queue || [], followUps: state.followUps || [],
     questions: listPending(home),
     inbox: pendingCommands(home),
@@ -226,7 +227,7 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
     return h;
   };
   const config = () => ({ eventMode, projectsDir, roles: ROLES_FOR_OPERATOR, steering: [...STEERING], model: llmCfg?.model || '', reviewModel: llmCfg?.reviewModel || '' });
-  const full = () => ({ at: new Date().toISOString(), config: config(), projects: projects().map(snapshot) });
+  const full = () => ({ at: new Date().toISOString(), config: config(), projects: projects().map((h) => ({ ...snapshot(h), deletable: Boolean(projectsDir) && path.dirname(h) === path.resolve(projectsDir) })) });
 
   const server = http.createServer(async (req, res) => {
     const send = (code, body, type = 'application/json') => {
@@ -344,12 +345,31 @@ export async function serveDashboard({ port = 4777, projectsDir, extraHomes = []
         log(`dashboard: started ${name} (pid ${pid})`);
         return send(200, { ok: true, project: home, pid });
       }
+      if (url.pathname === '/api/delete') {
+        // Removes a run's local folder (clone, logs, state). The remote repository is not touched.
+        const home = findHome(body.project);
+        if (eventMode) return send(400, { error: 'Event mode: runs cannot be deleted during the event, so no logs are lost.' });
+        if (!projectsDir || path.dirname(home) !== path.resolve(projectsDir)) return send(400, { error: 'Only runs in the projects folder can be deleted here. This one was added with --work-dir; remove that folder yourself if you want it gone.' });
+        if (snapshot(home).running) return send(409, { error: 'Stop this run first, then delete it.' });
+        if (body.confirm !== path.basename(home)) return send(400, { error: 'Type the project name to confirm.' });
+        fs.rmSync(home, { recursive: true, force: true });
+        log(`dashboard: deleted ${path.basename(home)}`);
+        return send(200, { ok: true });
+      }
       if (url.pathname === '/api/stop' || url.pathname === '/api/restart') {
         const home = findHome(body.project);
         const saved = readJson(path.join(home, 'run.json')) || (() => { const l = readJson(path.join(home, 'live.json')); return l?.argv ? { argv: l.argv, cwd: l.cwd } : null; })();
-        await stopRun(home);
-        if (url.pathname === '/api/stop') return send(200, { ok: true });
+        const stopped = await stopRun(home);
+        if (url.pathname === '/api/stop') { if (stopped) log(`dashboard: stopped ${path.basename(home)}`); return send(200, { ok: true, stopped }); }
         if (!saved?.argv) return send(400, { error: 'No saved command for this project, so it cannot be restarted from here.' });
+        if (body.repo !== undefined) {
+          // "Fix and start again": the same run with a corrected repository.
+          const repo = String(body.repo).trim();
+          if (!repo) return send(400, { error: 'Repository URL or path is required.' });
+          if (/github\.com\/(users|orgs)\/[^/]+\/projects\//i.test(repo)) return send(400, { error: 'That is a GitHub Projects board, not a repository. Use the clone URL (…/owner/repo.git).' });
+          const i = saved.argv.indexOf('--repo');
+          if (i >= 0) saved.argv[i + 1] = repo; else saved.argv.push('--repo', repo);
+        }
         const pid = startRun(home, saved.argv, saved.cwd || ROOT);
         log(`dashboard: restarted ${path.basename(home)} (pid ${pid})`);
         return send(200, { ok: true, pid });

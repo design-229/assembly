@@ -100,6 +100,8 @@ export class LLM {
         usage: data.usage,
       });
       this.logged.set(logKey, messages.length + 1);
+      // Usage of this one reply, so each agent can count its own tokens even when agents run in parallel.
+      Object.defineProperty(message, '__usage', { value: data.usage || null, enumerable: false });
       return message;
     }
     throw new Error(`LLM unavailable after retries: ${lastErr?.message || 'unknown'}`);

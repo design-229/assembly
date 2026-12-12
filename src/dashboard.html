@@ -56,7 +56,7 @@
   .tabs button.on { border-color: var(--gold); color: var(--text); background: var(--panel); }
   .grow { flex: 1; }
   .search { width: 180px; }
-  @media (max-width: 1500px) { .search { display: none; } }
+  @media (max-width: 1700px) { .search { display: none; } }
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--faint); flex: none; }
   .dot.green { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
   .dot.gold { background: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent); }
@@ -125,6 +125,9 @@
   .belt-in { stroke: var(--floor); stroke-width: 5; fill: none; stroke-linejoin: round; }
   .belt-dash { stroke: var(--m-edge); stroke-width: 1; fill: none; stroke-dasharray: 3 5; }
   .packet { fill: var(--gold2); filter: drop-shadow(0 0 4px var(--glow)); }
+  .talk { fill: none; stroke: var(--gold2); stroke-width: 1.6; stroke-dasharray: 5 5; opacity: .85; animation: flow .6s linear infinite; filter: drop-shadow(0 0 3px var(--glow)); }
+  .talk-dot { fill: var(--gold2); filter: drop-shadow(0 0 4px var(--glow)); }
+  .bubble { font-size: 14px; text-anchor: middle; pointer-events: none; }
   .core-ring { fill: none; stroke: var(--gold); stroke-width: 2; opacity: .5; }
   .running .core-ring { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); animation: pulse 2s infinite; }
   .floor-head { display: flex; align-items: baseline; gap: 10px; padding: 13px 16px 0; flex-wrap: wrap; }
@@ -150,6 +153,11 @@
   .cmd-row textarea { min-height: 46px; height: 46px; resize: vertical; }
   .reply { margin-top: 10px; font-size: 13px; white-space: pre-wrap; border-left: 2px solid var(--gold); padding: 6px 10px; background: var(--panel2); border-radius: 0 8px 8px 0; display: none; }
   .reply.err { border-color: var(--red); color: var(--red); }
+  .chat { max-height: 420px; overflow: auto; display: grid; gap: 8px; font-size: 12.5px; }
+  .cm { border-left: 2px solid var(--gold); padding: 4px 0 4px 9px; }
+  .cm .who { font-weight: 700; color: var(--gold); } .cm .to { color: var(--muted); } .cm .tm { color: var(--faint); float: right; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  .cm.status, .cm.handoff { border-left-color: var(--line2); } .cm.status .x { color: var(--muted); }
+  .cm.handoff .who { color: var(--green); }
   .kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .kcol { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-height: 110px; max-height: 460px; overflow: auto; }
   .kcol h4 { margin: 2px 4px 8px; font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
@@ -229,6 +237,7 @@
         <div class="panel"><div class="ph"><h2>Work queue</h2><span class="meta" id="wqMeta"></span></div><div class="pb" id="workQueue"></div></div>
         <div class="panel"><div class="ph"><h2>Throughput</h2><span class="meta">tokens per model call</span></div><div class="pb" id="throughput"></div></div>
         <div class="panel"><div class="ph"><h2>Run</h2><span class="meta" id="runMeta"></span></div><div class="pb" id="runCtl"></div></div>
+        <div class="panel"><div class="ph"><h2>Team chat</h2><span class="meta">agents talking to each other</span></div><div class="pb"><div class="chat" id="chat"></div></div></div>
       </div>
       <div class="col">
         <div class="panel" id="floorPanel">
@@ -292,6 +301,20 @@
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="runStay" checked style="width:auto"> Keep running after done, to take new work from this dashboard and new GitHub issues</label>
   <div class="msg" id="runMsg"></div>
   <div class="acts-right"><button id="runCancel">Cancel</button><button class="gold" id="runGo">Start run</button></div>
+</dialog>
+<dialog id="fixDlg">
+  <h3>Fix the repository and start again</h3>
+  <div class="muted">The factory could not clone the repository. Use the repository’s clone URL (it ends in .git) or a local folder. A GitHub Projects board link does not work.</div>
+  <label>Repository</label><input id="fixRepo" placeholder="https://github.com/owner/repo.git">
+  <div class="msg" id="fixMsg"></div>
+  <div class="acts-right"><button id="fixCancel">Cancel</button><button class="gold" id="fixGo">Start again</button></div>
+</dialog>
+<dialog id="delDlg">
+  <h3>Delete this run?</h3>
+  <div class="muted">This removes the run’s local folder: its clone, logs, task board and saved state. The remote repository and anything already pushed are not touched. This cannot be undone.</div>
+  <label>Type <b class="mono" id="delName"></b> to confirm</label><input id="delConfirm" autocomplete="off">
+  <div class="msg" id="delMsg"></div>
+  <div class="acts-right"><button id="delCancel">Cancel</button><button class="danger" id="delGo" style="border-color:var(--red)">🗑 Delete run</button></div>
 </dialog>
 <dialog id="taskDlg">
   <h3>Edit task</h3>
@@ -372,7 +395,8 @@ function render() {
   const working = running.reduce((a, p) => a + p.activeAgents.length, 0);
   paint('onlineChip', [running.length, working], () => [h('span', { class: 'dot ' + (running.length ? 'green pulse' : '') }), h('span', {}, running.length ? `${running.length} live · ${working} working` : 'no runs live')]);
   const m = MODEL?.model || DATA.config.model;
-  paint('modelChip', [m, MODEL?.host, MODEL?.online, MODEL?.local], () => m ? [h('span', { class: 'dot ' + (MODEL?.online ? 'green' : MODEL ? 'red' : '') }), `${MODEL?.local ? 'local' : 'hosted'} · ${m}`] : ['no model set']);
+  const workers = cur()?.live?.workers;
+  paint('modelChip', [m, MODEL?.host, MODEL?.online, MODEL?.local, workers], () => m ? [h('span', { class: 'dot ' + (MODEL?.online ? 'green' : MODEL ? 'red' : '') }), h('span', { title: MODEL?.host ? `${MODEL.local ? 'local' : 'hosted'} · ${MODEL.host}` : '' }, m), workers ? h('span', { class: 'muted' }, ` · workers ${workers}`) : null] : ['no model set']);
   paint('eventBadge', DATA.config.eventMode, () => DATA.config.eventMode ? h('span', { class: 'badge b-event', title: 'After the reveal: watch, restart and answer questions only' }, '🔒 EVENT MODE') : null);
   $('stopAllBtn').disabled = !running.length;
   $('clock').textContent = timeS(new Date());
@@ -410,7 +434,7 @@ function renderBanners(p) {
 function renderFloorTab(p) {
   const st = statusOf(p);
   $('floorStage').textContent = `${STAGE_LABEL[p.live.stage] || 'Not started'} (${(STATUS_TEXT[st] || st).toLowerCase()})`;
-  renderQueue(p); renderThroughput(p); renderRun(p); renderFloor(p); renderTimeline(p); renderFleet(p); renderEngine(p); renderAgents(p); renderBoard(p); renderJobs(p); renderOperator(p); renderShots(p);
+  renderQueue(p); renderThroughput(p); renderRun(p); renderChat(p); renderFloor(p); renderTimeline(p); renderFleet(p); renderEngine(p); renderAgents(p); renderBoard(p); renderJobs(p); renderOperator(p); renderShots(p);
 }
 
 function renderQueue(p) {
@@ -455,20 +479,43 @@ function renderRun(p) {
   const st = statusOf(p), lk = locked(p);
   const tests = p.live.tests || p.jobs.at(-1)?.finalTests || p.baseline?.tests;
   const finished = p.doneAt && (!p.running || p.live.status === 'done');
+  // A run that is not running stops its clock at its last update.
+  const endAt = finished ? p.doneAt : !p.running ? (p.live.updatedAt || p.startedAt) : null;
+  const badRepo = !p.running && /clone failed|not found|No repository/i.test(p.live.now || '');
+  const note = RUNMSG.get(p.id);
   $('runMeta').textContent = p.live.updatedAt && p.running ? `updated ${ago(p.live.updatedAt)} ago` : '';
-  paint('runCtl', [p.id, st, p.running, p.live.paused, p.live.now, tests, p.interventions, p.restarts, lk, finished ? 'f' : Math.floor(Date.now() / 1000)], () => [
+  paint('runCtl', [p.id, st, p.running, p.live.paused, p.live.now, tests, p.interventions, p.restarts, lk, p.deletable, note, endAt || Math.floor(Date.now() / 1000)], () => [
     h('div', { class: 'row', style: 'margin-bottom:10px' }, badge(st), h('span', { class: 'muted', style: 'font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: p.live.now || '' }, p.running ? (p.live.now || '…') : (p.doneAt ? 'Finished' : 'Not running'))),
     h('div', { class: 'kv' }, h('span', { class: 'muted' }, 'Tests'), h('b', {}, tests ? `${tests.passed}/${tests.passed + tests.failed} passing` : '–'),
       h('span', { class: 'muted' }, 'Human interventions'), h('b', {}, `${p.interventions} · ${p.restarts} restart(s)`),
-      h('span', { class: 'muted' }, 'Elapsed'), h('b', {}, elapsed(p.startedAt, finished ? p.doneAt : null)),
+      h('span', { class: 'muted' }, 'Elapsed'), h('b', {}, elapsed(p.startedAt, endAt)),
       h('span', { class: 'muted' }, 'Repository'), h('b', { class: 'mono', style: 'font-size:11.5px;overflow:hidden;text-overflow:ellipsis;max-width:150px;white-space:nowrap', title: p.live.repo || '' }, (p.live.repo || '–').split('/').slice(-2).join('/'))),
     h('div', { class: 'row', style: 'margin-top:12px' },
       p.running && !p.live.paused ? h('button', { class: 'small', disabled: lk, title: lk ? 'Locked in event mode' : 'Agents stop at the next safe point', onclick: () => cmd(p, { type: 'pause' }) }, '⏸ Pause') : null,
       p.running && p.live.paused ? h('button', { class: 'small gold', onclick: () => cmd(p, { type: 'resume' }) }, '▶ Resume') : null,
-      h('button', { class: 'small danger', disabled: !p.running, title: p.running ? 'Stop this factory; it saves its state' : 'This run is not running', onclick: () => confirm('Stop this factory? It saves its state and can be restarted later.') && api('/api/stop', { project: p.id }).catch((e) => alert(e.message)) }, '■ Stop'),
-      h('button', { class: 'small', onclick: () => confirm(p.running ? 'Restart this factory? It resumes from its saved state.' : 'Start this factory again? It resumes from its saved state.') && api('/api/restart', { project: p.id }).catch((e) => alert(e.message)) }, p.running ? '↻ Restart' : '▶ Start again')),
+      h('button', { class: 'small danger', disabled: !p.running, title: p.running ? 'Stop this factory; it saves its state' : 'Nothing to stop: this run is not running', onclick: () => confirm('Stop this factory? It saves its state and can be restarted later.') && runAction(p, '/api/stop', {}, 'Stopping…') }, '■ Stop'),
+      badRepo ? h('button', { class: 'small gold', title: 'The repository could not be cloned. Correct it and start again.', onclick: () => openFix(p) }, '✎ Fix repo & start')
+        : h('button', { class: 'small', onclick: () => confirm(p.running ? 'Restart this factory? It resumes from its saved state.' : 'Start this factory again? It resumes from its saved state.') && runAction(p, '/api/restart', {}, 'Starting…') }, p.running ? '↻ Restart' : '▶ Start again'),
+      !p.running && p.deletable ? h('button', { class: 'small danger', disabled: lk, title: lk ? 'Locked in event mode' : 'Delete this run’s local folder', onclick: () => openDelete(p) }, '🗑 Delete') : null),
+    note ? h('div', { class: note.err ? 'msg err' : 'msg ok' }, note.text) : null,
   ]);
 }
+
+const RUNMSG = new Map();
+async function runAction(p, path, body, busy) {
+  RUNMSG.set(p.id, { text: busy }); render();
+  try {
+    const r = await api(path, { project: p.id, ...body });
+    RUNMSG.set(p.id, { text: path.endsWith('stop') ? (r.stopped === false ? 'It was not running.' : 'Stopped. Its state is saved.') : `Started (process ${r.pid}). It shows as running in a few seconds.` });
+  } catch (e) { RUNMSG.set(p.id, { text: e.message, err: true }); }
+  render();
+  setTimeout(() => { RUNMSG.delete(p.id); render(); }, 8000);
+}
+function repoOf(p) { const a = p.live.argv || []; const i = a.indexOf('--repo'); return i >= 0 ? a[i + 1] || '' : ''; }
+let fixing = null;
+function openFix(p) { fixing = p; $('fixRepo').value = repoOf(p); $('fixMsg').textContent = ''; $('fixDlg').showModal(); }
+let deleting = null;
+function openDelete(p) { deleting = p; $('delName').textContent = p.name; $('delConfirm').value = ''; $('delMsg').textContent = ''; $('delGo').disabled = true; $('delDlg').showModal(); }
 
 // Isometric factory floor: the lead's core in the middle, a glowing pipe to each agent
 // station, and a conveyor carrying work past the stations in pipeline order.
@@ -479,7 +526,9 @@ function renderFloor(p) {
   if (working && !act.size && STAGE_ROLE[p.live.stage]) act.add(STAGE_ROLE[p.live.stage]);
   const books = Object.fromEntries(p.team.map((r) => [r.key, r]));
   const sel = MODE === 'agent' || MODE === 'task' ? ROLE : '';
-  paint('floor', [p.id, [...act].sort(), working, p.running, p.team.map((r) => r.runs), sel], () => {
+  const busyCount = (role) => p.activeAgents.filter((a) => a.role === role).length;
+  const talk = (p.chat || []).filter((m) => m.kind !== 'status' && Date.now() - Date.parse(m.at) < 60000).slice(-4);
+  paint('floor', [p.id, [...act].sort(), p.activeAgents.map((a) => a.name), working, p.running, p.team.map((r) => r.runs), sel, talk.map((m) => m.id)], () => {
     const S = 19, W = 780, H = 470, cx = W / 2, cy = 245;
     const iso = (x, y, z = 0) => [cx + (x - y) * 0.866 * S, cy + (x + y) * 0.5 * S - z * S];
     const pt = (a) => a.map((v) => v.toFixed(1)).join(',');
@@ -507,7 +556,7 @@ function renderFloor(p) {
     for (const [role, x, y] of STATIONS.slice().sort((a, b) => (a[1] + a[2]) - (b[1] + b[2]))) {
       if (!coreDone && x + y > 0) { svg += core(); coreDone = true; }
       const b = books[role] || {}, isAct = act.has(role), isDone = !isAct && b.runs > 0;
-      const state = isAct ? 'working' : isDone ? `${b.runs} run${b.runs > 1 ? 's' : ''}` : 'idle';
+      const state = isAct ? (busyCount(role) > 1 ? `${busyCount(role)} working` : 'working') : isDone ? `${b.runs} run${b.runs > 1 ? 's' : ''}` : 'idle';
       let g = `<g class="st-g ${isAct ? 'active' : ''} ${isDone ? 'done' : ''} ${sel === role ? 'sel' : ''}" data-role="${role}"><title>${TITLE[role]}: ${state} · click to instruct</title>`;
       g += box(x - 1.5, y - 1.5, 3, 3, 0.7);
       let top = 1.3;
@@ -522,12 +571,30 @@ function renderFloor(p) {
       svg += g;
     }
     if (!coreDone) svg += core();
-    svg += `<g class="labels">${labels}</g></svg>`;
+    // Agents talking: a glowing arc from the sender's station to the receiver's (the core when it is for everyone).
+    const spot = Object.fromEntries(STATIONS.map(([r, x, y]) => [r, iso(x, y, 2.6)]));
+    const hub = iso(0, 0, 3.2);
+    let talkSvg = '';
+    for (const m of talk) {
+      const a = spot[m.fromRole]; if (!a) continue;
+      const b = spot[m.to] || hub;
+      const mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - 55;
+      const d = `M${pt(a)} Q${mx.toFixed(1)},${my.toFixed(1)} ${pt(b)}`;
+      talkSvg += `<path class="talk" d="${d}"/><circle class="talk-dot" r="3.5"><animateMotion dur="1.6s" repeatCount="indefinite" path="${d}"/></circle><text class="bubble" x="${a[0] + 30}" y="${a[1] + 4}">💬</text>`;
+    }
+    svg += `<g class="labels">${labels}</g>${talkSvg}</svg>`;
     const wrap = h('div');
     wrap.innerHTML = svg; // built only from the fixed role names and numbers above, never from run data
     wrap.querySelectorAll('[data-role]').forEach((g) => g.addEventListener('click', () => { if (locked(cur())) { setMode('ask'); } else setMode(MODE === 'task' ? 'task' : 'agent', g.dataset.role); $('cmdText').focus(); }));
     return wrap;
   });
+}
+
+function renderChat(p) {
+  const msgs = (p.chat || []).slice(-40).reverse();
+  paint('chat', [p.id, msgs.map((m) => m.id)], () => msgs.length ? msgs.map((m) => h('div', { class: 'cm ' + (m.kind || 'message') },
+    h('span', { class: 'tm' }, time(m.at)), h('span', { class: 'who' }, m.from), h('span', { class: 'to' }, m.to && m.to !== 'all' ? ` → ${m.to}` : m.kind === 'message' ? ' → everyone' : ''),
+    h('div', { class: 'x' }, m.text))) : h('div', { class: 'muted' }, 'No messages yet. Agents post here when they start and finish tasks, and when they need each other.'));
 }
 
 function renderTimeline(p) {
@@ -544,9 +611,9 @@ function renderTimeline(p) {
 
 function renderFleet(p) {
   const roles = p.team.filter((r) => r.key !== 'lead');
-  const working = new Set(p.activeAgents.map((a) => a.role)).size;
+  const working = p.activeAgents.length, busyRoles = new Set(p.activeAgents.map((a) => a.role)).size;
   const waiting = p.questions.length, queued = p.board.filter((t) => t.status === 'todo').length + p.queue.length;
-  const online = p.running ? roles.length : 0, idle = Math.max(0, online - working);
+  const online = p.running ? roles.length + Math.max(0, working - busyRoles) : 0, idle = Math.max(0, online - working);
   $('fleetMeta').textContent = p.running ? (p.live.paused ? 'paused' : 'running') : 'stopped';
   paint('fleet', [working, waiting, queued, idle, online], () => [
     h('div', { class: 'big', style: 'margin-bottom:4px' }, String(online), h('small', {}, 'agents online')),
@@ -633,7 +700,7 @@ function renderConsole(p) {
   const feedEl = $('feed'), keep = feedEl.scrollTop;
   paint('feed', [p.id, p.events.length, p.events.at(-1)?.t], () => p.events.length ? p.events.slice().reverse().map((e) => h('div', { class: 'fe ' + e.kind },
     h('span', { class: 'faint mono' }, timeS(e.t)), h('span', { class: 'a mono', title: e.agent }, e.agent || e.kind),
-    h('span', { class: 'x' }, e.kind === 'tool' ? `${e.tool} ${e.args || ''}` : e.kind === 'agent_start' ? 'started' : e.kind === 'agent_finish' ? 'finished ✓' : e.kind === 'operator' ? `you: ${e.text}` : e.kind === 'stuck' ? `stuck: ${e.text}` : e.kind === 'decision' ? `decided: ${e.text} → ${e.extra}` : e.text))) : h('div', { class: 'muted' }, 'No activity yet.'));
+    h('span', { class: 'x' }, e.kind === 'tool' ? `${e.tool} ${e.args || ''}` : e.kind === 'agent_start' ? 'started' : e.kind === 'agent_finish' ? 'finished ✓' : e.kind === 'operator' ? `you: ${e.text}` : e.kind === 'stuck' ? `stuck: ${e.text}` : e.kind === 'decision' ? `decided: ${e.text} → ${e.extra}` : e.kind === 'chat' ? `💬 → ${e.to}: ${e.text}` : e.text))) : h('div', { class: 'muted' }, 'No activity yet.'));
   feedEl.scrollTop = keep;
   paint('runlog', [p.id, p.log], (el) => { el.textContent = p.log || p.console || 'No log yet.'; el.scrollTop = el.scrollHeight; });
   paint('decisions', [p.id, p.decisions], (el) => { el.textContent = p.decisions || 'None yet.'; });
@@ -732,6 +799,18 @@ $('runGo').onclick = async () => {
 };
 $('stopAllBtn').onclick = async () => { const live = DATA.projects.filter((p) => p.running); if (!live.length || !confirm(`Stop all ${live.length} running factor${live.length > 1 ? 'ies' : 'y'}? Each saves its state and can be restarted.`)) return; for (const p of live) await api('/api/stop', { project: p.id }).catch(() => {}); };
 $('shotClose').onclick = () => $('shotDlg').close();
+$('fixCancel').onclick = () => $('fixDlg').close();
+$('fixGo').onclick = async () => {
+  const repo = $('fixRepo').value.trim();
+  if (/github\.com\/(users|orgs)\/[^/]+\/projects\//i.test(repo)) { $('fixMsg').textContent = 'That is a GitHub Projects board, not a repository. Use the clone URL (…/owner/repo.git).'; $('fixMsg').className = 'msg err'; return; }
+  $('fixDlg').close(); DISMISSED.clear(); runAction(fixing, '/api/restart', { repo }, 'Starting with the new repository…');
+};
+$('delCancel').onclick = () => $('delDlg').close();
+$('delConfirm').oninput = () => { $('delGo').disabled = $('delConfirm').value.trim() !== deleting?.name; };
+$('delGo').onclick = async () => {
+  try { await api('/api/delete', { project: deleting.id, confirm: $('delConfirm').value.trim() }); $('delDlg').close(); SEL = null; localStorage.removeItem('assembly.sel'); painted.clear(); }
+  catch (e) { $('delMsg').textContent = e.message; $('delMsg').className = 'msg err'; }
+};
 // Full screen: the browser's own full screen when allowed, else the floor fills the window.
 function fsLabel() { const on = document.fullscreenElement === $('floorPanel') || $('floorPanel').classList.contains('fs'); $('fsBtn').textContent = on ? '✕ Exit full screen' : '⛶ Full screen'; }
 function setWindowFs(on) { $('floorPanel').classList.toggle('fs', on); document.body.style.overflow = on ? 'hidden' : ''; fsLabel(); }
