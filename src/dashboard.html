@@ -187,6 +187,15 @@
   .task.in_progress { border-color: var(--gold); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent) inset; }
   .task.approved { border-color: color-mix(in srgb, var(--green, #4cc38a) 55%, transparent); } .task.changes_requested, .task.blocked { border-color: color-mix(in srgb, var(--red) 45%, transparent); } .task.under_review { border-color: var(--gold); }
   .tag.st-approved { color: var(--green, #4cc38a); } .tag.st-changes_requested, .tag.st-blocked { color: var(--red); }
+  .deptgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .dcard { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: color-mix(in srgb, var(--panel, #1a1f27) 60%, transparent); }
+  .dcard.live { border-color: var(--gold); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent) inset; }
+  .dcard h4 { margin: 0 0 6px; font-size: 12.5px; display: flex; gap: 6px; align-items: baseline; } .dcard h4 .n { margin-left: auto; font-weight: 400; color: var(--faint); font-size: 11px; }
+  .dchips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .chip2 { font-size: 10.5px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .chip2.seat { border-color: var(--gold); color: var(--text); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+  .chip2.on { background: var(--gold); color: #1a1405; border-color: var(--gold); animation: pulse 1.2s infinite; }
+  .chip2:hover { border-color: var(--text); }
   .orgd summary { cursor: pointer; padding: 6px 0; font-weight: 600; } .orgd .seat { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 4px; padding: 0 4px; } .orgd li { font-size: 12.5px; margin: 2px 0; }
   .task.failed { border-color: color-mix(in srgb, var(--red) 50%, transparent); } .task.cancelled { opacity: .55; text-decoration: line-through; }
   .tag { padding: 0 6px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); }
@@ -269,6 +278,7 @@
         <div class="panel"><div class="ph"><h2>Agents</h2><span class="meta">click to instruct</span></div><div class="pb" id="agents" style="padding-top:6px"></div></div>
       </div>
     </div>
+    <div class="panel" style="margin-top:14px"><div class="ph"><h2>Departments on the floor</h2><span class="meta" id="deptMeta"></span><span class="faint" style="margin-left:auto;font-size:11.5px">lit = working now · gold = runs as an agent in this profile · click any agent for its profile</span></div><div class="pb"><div class="deptgrid" id="deptFloor"></div></div></div>
     <div class="panel" style="margin-top:14px"><div class="ph"><h2>Task board</h2><span class="meta" id="boardMeta"></span><button class="small" id="orgBtn" style="margin-left:auto">Organisation</button></div><div class="pb" id="board"></div></div>
     <div class="panel" style="margin-top:14px" id="shotsPanel" hidden><div class="ph"><h2>Browser screenshots</h2><span class="meta">taken by the QA agent</span></div><div class="pb" id="shots"></div></div>
   </section>
@@ -523,7 +533,34 @@ function renderBanners(p) {
 function renderFloorTab(p) {
   const st = statusOf(p);
   $('floorStage').textContent = `${STAGE_LABEL[p.live.stage] || 'Not started'} (${(STATUS_TEXT[st] || st).toLowerCase()})`;
-  renderQueue(p); renderRun(p); renderFloor(p); renderAgents(p); renderBoard(p); renderShots(p);
+  renderQueue(p); renderRun(p); renderFloor(p); renderAgents(p); renderDepts(p); renderBoard(p); renderShots(p);
+}
+
+// Every department with all of its agents. The ones that run in this project's profile are gold;
+// the ones working right now are lit.
+const ORGFLOOR = {};
+function renderDepts(p) {
+  const profile = p.orgProfile || 'lean';
+  if (!ORGFLOOR[profile]) {
+    ORGFLOOR[profile] = 'loading';
+    apiGet('/api/org?profile=' + profile).then((o) => { ORGFLOOR[profile] = o; painted.delete('deptFloor'); render(); }).catch(() => { ORGFLOOR[profile] = null; });
+    return;
+  }
+  const o = ORGFLOOR[profile];
+  if (!o || o === 'loading') return;
+  const act = new Set(p.activeAgents.map((a) => a.role));
+  const doing = Object.fromEntries(p.activeAgents.map((a) => [a.role, a.doing]));
+  paint('deptFloor', [p.id, profile, [...act].sort()], () => {
+    $('deptMeta').textContent = `${o.departments.length} departments · ${o.roles} agents · ${o.seats.length} run in “${profile}”${act.size ? ` · ${act.size} working now` : ''}`;
+    return o.departments.map((d) => {
+      const roles = d.teams.flatMap((t) => t.roles);
+      const working = roles.filter((r) => r.seat && act.has(r.seat)).length;
+      const order = (r) => (r.seat ? 0 : 1) * 10 - r.level;
+      return h('div', { class: 'dcard' + (working ? ' live' : '') },
+        h('h4', {}, `${d.letter ? d.letter + '. ' : ''}${d.name}`, h('span', { class: 'n' }, `${roles.length} agents${working ? ` · ${working} working` : ''}`)),
+        h('div', { class: 'dchips' }, [...roles].sort((a, b) => order(a) - order(b)).map((r) => h('span', { class: 'chip2' + (r.seat ? ' seat' : '') + (r.seat && act.has(r.seat) ? ' on' : ''), title: `${r.title} · L${r.level}${r.reportsTo ? ' · reports to ' + r.reportsTo : ''}${r.seat ? ' · runs as “' + r.seat + '”' : ''}${r.seat && doing[r.seat] ? ' · now: ' + doing[r.seat] : ''}`, onclick: () => { setView('org'); openRole(r.id); } }, r.title))));
+    });
+  });
 }
 
 function renderQueue(p) {
